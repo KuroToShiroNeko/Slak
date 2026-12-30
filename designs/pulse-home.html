@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slak — Pulse Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0D1F17; color: #F4F5F7; margin: 0; }
+        .tabular-nums { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+        .slak-card { 
+            background: linear-gradient(135deg, #1A3A28 0%, #152E20 100%); 
+            border: 1px solid #264D3A; 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); 
+            backdrop-filter: blur(4px);
+        }
+        .slak-glow-lime { text-shadow: 0 0 15px rgba(232, 217, 73, 0.4); }
+        .slak-scrollbar::-webkit-scrollbar { width: 0px; height: 0px; }
+        .glossy-overlay { background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%); }
+        .dot-pattern { background-image: radial-gradient(#264D3A 1px, transparent 1px); background-size: 24px 24px; }
+        
+        /* View Transition Styles */
+        @view-transition {
+            navigation: auto;
+        }
+        ::view-transition-old(main-content) {
+            animation: 0.25s ease-out both fade-out;
+        }
+        ::view-transition-new(main-content) {
+            animation: 0.25s ease-in 0.1s both fade-in;
+        }
+        @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="w-full h-screen flex flex-col bg-[#0F2F1F] relative overflow-hidden" data-sd-id="1">
+        <!-- Dynamic Header -->
+        <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" style="view-transition-name: page-header"></sd-component>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto px-6 pb-40 slak-scrollbar" style="view-transition-name: main-content" data-sd-id="2">
+            
+            <!-- Hero Card: Safe-to-Spend -->
+            <div class="slak-card rounded-[40px] p-8 mb-6 relative overflow-hidden" data-sd-id="3">
+                <div class="glossy-overlay absolute inset-0 pointer-events-none" data-sd-id="4"></div>
+                <p class="text-xs text-[#A8B8A8] uppercase tracking-[0.2em] mb-3 font-semibold" data-sd-id="5">Safe-to-Spend Today</p>
+                <div class="flex items-baseline gap-2 mb-6" data-sd-id="6">
+                    <span class="text-6xl font-bold tabular-nums text-[#E8D949] slak-glow-lime" data-sd-id="7">₹640</span>
+                    <span class="text-[#A8B8A8] text-sm font-medium" data-sd-id="8">INR</span>
+                </div>
+                
+                <!-- Smooth Wave Graphic (SVG Hero Curve) -->
+                <div class="h-16 w-full mb-6" data-sd-id="9">
+                    <svg class="w-full h-full" viewBox="0 0 100 20" preserveAspectRatio="none" data-sd-id="10">
+                        <defs>
+                            <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#22C55E;stop-opacity:0.2"></stop>
+                                <stop offset="50%" style="stop-color:#E8D949;stop-opacity:0.8"></stop>
+                                <stop offset="100%" style="stop-color:#22C55E;stop-opacity:0.2"></stop>
+                            </linearGradient>
+                        </defs>
+                        <path d="M0 15 Q 25 2, 50 15 T 100 8" stroke="#E8D949" fill="transparent" stroke-width="2.5" stroke-linecap="round"></path>
+                        <circle cx="50" cy="15" r="3" fill="#E8D949" class="animate-pulse"></circle>
+                    </svg>
+                </div>
+
+                <div class="flex justify-between items-center" data-sd-id="11">
+                    <p class="text-[12px] text-[#A8B8A8] font-medium tracking-wide" data-sd-id="12">₹18,400 safe for next 14 days</p>
+                    <div class="bg-[#E8D949]/10 px-3 py-1 rounded-full" data-sd-id="13">
+                        <span class="text-[10px] text-[#E8D949] font-bold tracking-widest uppercase" data-sd-id="14">Steady</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Net Spend Strip -->
+            <div class="grid grid-cols-2 gap-4 mb-10" data-sd-id="15">
+                <a href="#owed-receivables" class="slak-card rounded-[32px] p-5 border-l-4 border-l-[#22C55E] group" data-sd-id="16">
+                    <p class="text-[10px] text-[#A8B8A8] uppercase tracking-widest mb-1" data-sd-id="17">Owed to You</p>
+                    <span class="text-[#22C55E] font-bold tabular-nums text-xl group-hover:slak-glow-lime transition-all" data-sd-id="18">+₹4,250</span>
+                </a>
+                <a href="#owe-payables" class="slak-card rounded-[32px] p-5 border-l-4 border-l-[#EF4444] group" data-sd-id="19">
+                    <p class="text-[10px] text-[#A8B8A8] uppercase tracking-widest mb-1" data-sd-id="20">You Owe</p>
+                    <span class="text-[#EF4444] font-bold tabular-nums text-xl group-hover:text-red-400 transition-all" data-sd-id="21">-₹850</span>
+                </a>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="mb-10" data-sd-id="22">
+                <div class="flex justify-between items-center mb-6 px-1" data-sd-id="23">
+                    <h3 class="text-xs font-mono text-[#A8B8A8] uppercase tracking-[0.25em]" data-sd-id="24">Recent Activity</h3>
+                    <iconify-icon icon="lucide:sliders-horizontal" class="text-[#A8B8A8] text-lg opacity-60"></iconify-icon>
+                </div>
+                
+                <div class="space-y-4" data-sd-id="25">
+                    <!-- Swiggy Entry -->
+                    <div class="slak-card p-5 rounded-[32px] flex items-center gap-5" data-sd-id="26">
+                        <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shrink-0 shadow-[0_8px_16px_rgba(252,128,25,0.15)]" data-sd-id="27">
+                            <iconify-icon icon="simple-icons:swiggy" class="text-[#fc8019] text-2xl"></iconify-icon>
+                        </div>
+                        <div class="flex-1" data-sd-id="28">
+                            <div class="flex justify-between items-start" data-sd-id="29">
+                                <span class="font-semibold text-[15px]" data-sd-id="30">Swiggy</span>
+                                <span class="font-bold tabular-nums text-[#F4F5F7]" data-sd-id="31">₹500</span>
+                            </div>
+                            <div class="flex justify-between items-center mt-1" data-sd-id="32">
+                                <div class="flex items-center gap-2" data-sd-id="33">
+                                    <span class="text-[11px] text-[#A8B8A8]" data-sd-id="34">Food &amp; Dining</span>
+                                    <span class="w-1 h-1 bg-[#264D3A] rounded-full" data-sd-id="35"></span>
+                                    <span class="text-[10px] text-[#22C55E] font-bold uppercase tracking-widest" data-sd-id="36">Split 4</span>
+                                </div>
+                                <span class="text-[9px] text-[#64748B] font-mono" data-sd-id="37">PAID ₹2,000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Uber Entry -->
+                    <div class="slak-card p-5 rounded-[32px] flex items-center gap-5 opacity-90" data-sd-id="38">
+                        <div class="w-12 h-12 rounded-2xl bg-black border border-[#264D3A] flex items-center justify-center shrink-0 shadow-lg" data-sd-id="39">
+                            <iconify-icon icon="simple-icons:uber" class="text-white text-2xl"></iconify-icon>
+                        </div>
+                        <div class="flex-1" data-sd-id="40">
+                            <div class="flex justify-between items-start" data-sd-id="41">
+                                <span class="font-semibold text-[15px]" data-sd-id="42">Uber</span>
+                                <span class="font-bold tabular-nums text-[#EF4444]" data-sd-id="43">₹240</span>
+                            </div>
+                            <div class="flex justify-between items-center mt-1" data-sd-id="44">
+                                <span class="text-[11px] text-[#A8B8A8]" data-sd-id="45">Transport</span>
+                                <span class="text-[10px] text-[#A8B8A8] opacity-60 font-bold uppercase tracking-widest" data-sd-id="46">Personal</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sinking Fund Peek (From Budget Hub Context) -->
+            <div class="slak-card p-6 rounded-[32px] border-dashed border-[#264D3A]" data-sd-id="47">
+                <div class="flex justify-between items-center mb-4" data-sd-id="48">
+                    <div class="flex items-center gap-3" data-sd-id="49">
+                        <iconify-icon icon="lucide:mountain" class="text-[#E8D949] text-xl"></iconify-icon>
+                        <span class="text-xs font-bold uppercase tracking-widest" data-sd-id="50">Ladakh Trip 2024</span>
+                    </div>
+                    <span class="text-[10px] font-mono text-[#22C55E]" data-sd-id="51">76%</span>
+                </div>
+                <div class="h-1.5 bg-[#0F2F1F] rounded-full overflow-hidden mb-2" data-sd-id="52">
+                    <div class="w-[76%] h-full bg-[#E8D949] rounded-full" data-sd-id="53"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Floating Action Layer -->
+        <sd-component componentid="1d58a073-5026-4fe4-af7a-4d4ded6ae583" name="NLPQuickBar" class="z-30" style="view-transition-name: nlp-bar"></sd-component>
+
+        <!-- Persistent Footer Navigation -->
+        <footer class="shrink-0 pb-[34px] bg-[#0F2F1F]/90 backdrop-blur-md z-40" data-sd-id="54">
+            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;pulse&quot;,&quot;pulseHref&quot;:&quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;,&quot;activityHref&quot;:&quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;,&quot;vaultHref&quot;:&quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;,&quot;privacyHref&quot;:&quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;}" style="view-transition-name: main-nav"></sd-component>
+        </footer>
+    </div>
+
+</body></html>

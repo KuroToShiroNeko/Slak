@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slak — Flow Forecast</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <meta name="view-transition" content="same-origin">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0F2F1F; color: #F4F5F7; margin: 0; }
+        .tabular-nums { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+        .slak-card {
+            background: linear-gradient(135deg, #1A3A28 0%, #152E20 100%);
+            border: 1px solid #264D3A;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            position: relative;
+            overflow: hidden;
+        }
+        .glossy-overlay {
+            background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .slak-glow-lime { text-shadow: 0 0 15px rgba(232, 217, 73, 0.4); }
+        .slak-scrollbar::-webkit-scrollbar { width: 0px; height: 0px; }
+
+        @view-transition {
+            navigation: auto;
+        }
+        ::view-transition-old(main-content) {
+            animation: 0.25s ease-out both fade-out;
+        }
+        ::view-transition-new(main-content) {
+            animation: 0.25s ease-in 0.1s both fade-in;
+        }
+        @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+        .pulse-dot {
+            animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="w-full h-screen bg-[#0F2F1F] flex flex-col" data-sd-id="1">
+        <!-- Header component -->
+        <div class="shrink-0 pt-14" data-sd-id="2">
+            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;May 2024&quot;, &quot;userAvatarUrl&quot;: &quot;https://api.dicebear.com/7.x/avataaars/svg?seed=Daniel&quot;}">
+            </sd-component>
+        </div>
+
+        <main class="flex-1 overflow-y-auto px-6 py-4 slak-scrollbar" style="view-transition-name: main-content" data-sd-id="3">
+            <div class="mb-8" data-sd-id="4">
+                <h1 class="text-2xl font-bold italic tracking-tighter uppercase text-[#F4F5F7]" data-sd-id="5">Flow Forecast</h1>
+                <p class="text-[#A8B8A8] text-xs uppercase tracking-widest mt-1" data-sd-id="6">Spending trends &amp; insights</p>
+            </div>
+
+            <!-- Smooth Wave Chart -->
+            <div class="slak-card rounded-[32px] p-6 mb-8" data-sd-id="7">
+                <div class="glossy-overlay" data-sd-id="8"></div>
+                <div class="flex justify-between items-start mb-6" data-sd-id="9">
+                    <div data-sd-id="10">
+                        <p class="text-[10px] font-mono text-[#A8B8A8] uppercase tracking-widest" data-sd-id="11">Trend Pulse</p>
+                        <h3 class="text-2xl font-bold tabular-nums text-[#E8D949] slak-glow-lime mt-1" data-sd-id="12">+12.4%</h3>
+                    </div>
+                    <div class="bg-[#264D3A]/40 px-3 py-1 rounded-full" data-sd-id="13">
+                        <span class="text-[10px] font-bold text-[#E8D949] uppercase tracking-wider" data-sd-id="14">High Velocity</span>
+                    </div>
+                </div>
+
+                <div class="h-40 w-full relative" data-sd-id="15">
+                    <svg class="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none" data-sd-id="16">
+                        <defs>
+                            <linearGradient id="waveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#E8D949;stop-opacity:0.2"></stop>
+                                <stop offset="100%" style="stop-color:#E8D949;stop-opacity:0"></stop>
+                            </linearGradient>
+                        </defs>
+                        <!-- Area Fill -->
+                        <path d="M0 40 L0 30 Q 15 10, 30 25 T 60 15 T 100 5 L 100 40 Z" fill="url(#waveGradient)"></path>
+                        <!-- Stroke Line -->
+                        <path d="M0 30 Q 15 10, 30 25 T 60 15 T 100 5" stroke="#E8D949" fill="transparent" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                        
+                        <!-- Pulse Indicator at current point -->
+                        <g transform="translate(100, 5)">
+                            <circle r="4" fill="#E8D949" class="pulse-dot"></circle>
+                            <circle r="2" fill="#E8D949"></circle>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="mt-6 flex justify-between text-[10px] text-[#A8B8A8] font-mono tracking-widest uppercase" data-sd-id="17">
+                    <span data-sd-id="18">Apr</span>
+                    <span data-sd-id="19">May</span>
+                    <span class="text-[#E8D949]" data-sd-id="20">Jun (Est)</span>
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div class="space-y-4" data-sd-id="21">
+                <h4 class="text-[10px] font-mono text-[#A8B8A8] uppercase tracking-[0.2em] mb-4" data-sd-id="22">Active Insights</h4>
+
+                <!-- Burn Velocity Card -->
+                <div class="slak-card p-5 rounded-[28px] flex gap-4 border-l-4 border-l-[#FF5C5C]" data-sd-id="23">
+                    <div class="glossy-overlay" data-sd-id="24"></div>
+                    <div class="w-10 h-10 bg-[#FF5C5C]/10 border border-[#FF5C5C]/20 rounded-full flex items-center justify-center shrink-0" data-sd-id="25">
+                        <iconify-icon icon="lucide:flame" class="text-[#FF5C5C] text-xl"></iconify-icon>
+                    </div>
+                    <div class="flex-1" data-sd-id="26">
+                        <h4 class="text-sm font-bold text-[#F4F5F7]" data-sd-id="27">Burn Velocity</h4>
+                        <p class="text-xs text-[#A8B8A8] mt-1 leading-relaxed" data-sd-id="28">Dining spend is 22% higher than seasonal norms. You might hit your limit by the 20th.</p>
+                    </div>
+                </div>
+
+                <!-- Pattern Spotted Card -->
+                <div class="slak-card p-5 rounded-[28px] flex gap-4 border-l-4 border-l-[#22C55E]" data-sd-id="29">
+                    <div class="glossy-overlay" data-sd-id="30"></div>
+                    <div class="w-10 h-10 bg-[#22C55E]/10 border border-[#22C55E]/20 rounded-full flex items-center justify-center shrink-0" data-sd-id="31">
+                        <iconify-icon icon="lucide:sparkles" class="text-[#22C55E] text-xl"></iconify-icon>
+                    </div>
+                    <div class="flex-1" data-sd-id="32">
+                        <h4 class="text-sm font-bold text-[#F4F5F7]" data-sd-id="33">Pattern Spotted</h4>
+                        <p class="text-xs text-[#A8B8A8] mt-1 leading-relaxed" data-sd-id="34">Weekend poker settlement average +₹2.4k. This recurring inflow covers your travel sub-budget.</p>
+                    </div>
+                </div>
+
+                <!-- Budget Health Hint -->
+                <div class="bg-[#1A3A28]/30 border border-dashed border-[#264D3A] p-6 rounded-[32px] text-center" data-sd-id="35">
+                    <iconify-icon icon="lucide:sprout" class="text-3xl text-[#E8D949] mb-3 opacity-40"></iconify-icon>
+                    <p class="text-[11px] leading-relaxed text-[#A8B8A8]" data-sd-id="36">
+                        Forecast models suggest shifting ₹1,200 from <span class="text-white font-bold" data-sd-id="37">Entertainment</span> to <span class="text-white font-bold" data-sd-id="38">Dining</span> to stay green.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bottom Spacer for Floating Input -->
+            <div class="h-24" data-sd-id="39"></div>
+        </main>
+
+        <!-- Bottom Navigation component -->
+        <div class="shrink-0 pb-[34px] bg-[#0F2F1F]/90 backdrop-blur-md" data-sd-id="40">
+            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{
+                    &quot;activeItem&quot;: &quot;vault&quot;,
+                    &quot;pulseHref&quot;: &quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;,
+                    &quot;activityHref&quot;: &quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;,
+                    &quot;vaultHref&quot;: &quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;,
+                    &quot;privacyHref&quot;: &quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;
+                }">
+            </sd-component>
+        </div>
+    </div>
+
+</body></html>

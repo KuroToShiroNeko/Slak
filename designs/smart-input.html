@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slak — Smart Input</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0D1F17; color: #F4F5F7; margin: 0; }
+        .tabular-nums { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+        .slak-card { 
+            background: linear-gradient(135deg, #1A3A28 0%, #152E20 100%); 
+            border: 1px solid #264D3A; 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); 
+            backdrop-filter: blur(4px);
+        }
+        .slak-glow-lime { text-shadow: 0 0 15px rgba(232, 217, 73, 0.4); }
+        .slak-glow-btn { box-shadow: 0 10px 30px rgba(232, 217, 73, 0.3); }
+        .slak-scrollbar::-webkit-scrollbar { width: 0px; height: 0px; }
+        .dot-pattern { background-image: radial-gradient(#264D3A 1px, transparent 1px); background-size: 24px 24px; }
+        .glossy-overlay { background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%); }
+        
+        /* Custom animation for the sheet */
+        @keyframes slide-up {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .animate-slide-up { animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body>
+    <div class="w-full h-screen overflow-hidden flex flex-col relative bg-[#0F2F1F] dot-pattern" data-sd-id="1">
+        
+        <!-- Background/Source Page Content (Blurred) -->
+        <div class="flex-1 blur-[8px] pointer-events-none filter" data-sd-id="2">
+            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;May 2024&quot;}"></sd-component>
+            
+            <main class="px-6 py-4 space-y-4" data-sd-id="3">
+                <div class="slak-card rounded-[32px] p-6 h-32" data-sd-id="4"></div>
+                <div class="grid grid-cols-2 gap-3" data-sd-id="5">
+                    <div class="slak-card rounded-3xl p-4 h-24" data-sd-id="6"></div>
+                    <div class="slak-card rounded-3xl p-4 h-24" data-sd-id="7"></div>
+                </div>
+                <div class="slak-card rounded-[32px] p-6 h-64" data-sd-id="8"></div>
+            </main>
+        </div>
+
+        <!-- Modal Backdrop Overlay -->
+        <div class="absolute inset-0 bg-black/70 z-30 transition-opacity duration-300" data-sd-id="9"></div>
+
+        <!-- Bottom Sheet Modal -->
+        <div class="absolute inset-x-0 bottom-0 z-40 bg-[#1A3A28] rounded-t-[48px] border-t border-[#264D3A] flex flex-col pt-4 px-6 pb-[34px] shadow-2xl animate-slide-up" data-sd-id="10">
+            <div class="glossy-overlay absolute inset-0 pointer-events-none rounded-t-[48px]" data-sd-id="11"></div>
+            
+            <!-- Drag Handle -->
+            <div class="w-12 h-1.5 bg-[#264D3A] rounded-full mx-auto mb-8 relative z-10" data-sd-id="12"></div>
+            
+            <!-- Parsed NLP Input Area -->
+            <div class="mb-8 relative z-10" data-sd-id="13">
+                <div class="flex items-start gap-3 mb-6" data-sd-id="14">
+                    <div class="w-10 h-10 rounded-2xl bg-[#E8D949] flex items-center justify-center shrink-0" data-sd-id="15">
+                        <iconify-icon icon="lucide:message-square-plus" class="text-[#0D1F17] text-xl"></iconify-icon>
+                    </div>
+                    <p class="text-[#F4F5F7] text-xl font-medium leading-tight tracking-tight pt-1" data-sd-id="16">
+                        1200 dinner split <span class="text-[#E8D949]" data-sd-id="17">arav yash dhruv</span>
+                    </p>
+                </div>
+
+                <!-- Interactive Smart Chips -->
+                <div class="flex flex-wrap gap-2" data-sd-id="18">
+                    <div class="bg-[#22C55E]/10 border border-[#22C55E]/30 px-4 py-2 rounded-full text-xs text-[#22C55E] font-semibold tabular-nums flex items-center gap-1.5" data-sd-id="19">
+                        <iconify-icon icon="lucide:banknote" class="text-sm"></iconify-icon>
+                        ₹1,200
+                    </div>
+                    <div class="bg-white/5 border border-white/10 px-4 py-2 rounded-full text-xs text-[#A8B8A8] font-medium flex items-center gap-1.5" data-sd-id="20">
+                        <iconify-icon icon="lucide:utensils" class="text-sm"></iconify-icon>
+                        Food &amp; Dining
+                    </div>
+                    <div class="bg-white/5 border border-white/10 px-4 py-2 rounded-full text-xs text-[#A8B8A8] font-medium flex items-center gap-1.5" data-sd-id="21">
+                        <iconify-icon icon="lucide:wallet" class="text-sm"></iconify-icon>
+                        Paid by: You (UPI)
+                    </div>
+                    <div class="bg-[#E8D949]/20 border border-[#E8D949]/30 px-4 py-2 rounded-full text-[10px] text-[#E8D949] font-bold uppercase tracking-widest flex items-center gap-1.5" data-sd-id="22">
+                        3 friends • ₹400 ea.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Split Mode Segmented Control -->
+            <div class="mb-8 relative z-10" data-sd-id="23">
+                <p class="text-[10px] text-[#A8B8A8] uppercase tracking-widest mb-3 ml-2" data-sd-id="24">Split Calculation</p>
+                <div class="bg-[#0F2F1F]/60 backdrop-blur-md rounded-[20px] p-1.5 flex border border-[#264D3A]" data-sd-id="25">
+                    <button class="flex-1 py-3 text-[11px] font-bold uppercase tracking-widest bg-[#E8D949] text-[#0D1F17] rounded-[14px] shadow-sm transition-all duration-200" data-sd-id="26">Equal</button>
+                    <button class="flex-1 py-3 text-[11px] font-bold uppercase tracking-widest text-[#A8B8A8] hover:text-white transition-colors duration-200" data-sd-id="27">Exact</button>
+                    <button class="flex-1 py-3 text-[11px] font-bold uppercase tracking-widest text-[#A8B8A8] hover:text-white transition-colors duration-200" data-sd-id="28">Shares</button>
+                </div>
+            </div>
+
+            <!-- Contact Picker -->
+            <div class="mb-10 relative z-10" data-sd-id="29">
+                <p class="text-[10px] text-[#A8B8A8] uppercase tracking-widest mb-4 ml-2" data-sd-id="30">Participants</p>
+                <div class="flex gap-5 px-1 overflow-x-auto slak-scrollbar" data-sd-id="31">
+                    <!-- Participant Arav -->
+                    <div class="flex flex-col items-center shrink-0" data-sd-id="32">
+                        <div class="w-[60px] h-[60px] rounded-full border-[3px] border-[#E8D949] p-0.5 flex items-center justify-center bg-[#1A3A28] shadow-[0_4px_12px_rgba(232,217,73,0.2)]" data-sd-id="33">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Arav" class="w-full h-full rounded-full" alt="Arav" data-sd-id="34">
+                        </div>
+                        <span class="text-[10px] mt-3 font-semibold text-[#F4F5F7] tracking-wide" data-sd-id="35">Arav</span>
+                    </div>
+                    <!-- Participant Yash -->
+                    <div class="flex flex-col items-center shrink-0" data-sd-id="36">
+                        <div class="w-[60px] h-[60px] rounded-full border-[3px] border-[#E8D949] p-0.5 flex items-center justify-center bg-[#1A3A28] shadow-[0_4px_12px_rgba(232,217,73,0.2)]" data-sd-id="37">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Yash" class="w-full h-full rounded-full" alt="Yash" data-sd-id="38">
+                        </div>
+                        <span class="text-[10px] mt-3 font-semibold text-[#F4F5F7] tracking-wide" data-sd-id="39">Yash</span>
+                    </div>
+                    <!-- Participant Dhruv -->
+                    <div class="flex flex-col items-center shrink-0" data-sd-id="40">
+                        <div class="w-[60px] h-[60px] rounded-full border-[3px] border-[#E8D949] p-0.5 flex items-center justify-center bg-[#1A3A28] shadow-[0_4px_12px_rgba(232,217,73,0.2)]" data-sd-id="41">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dhruv" class="w-full h-full rounded-full" alt="Dhruv" data-sd-id="42">
+                        </div>
+                        <span class="text-[10px] mt-3 font-semibold text-[#F4F5F7] tracking-wide" data-sd-id="43">Dhruv</span>
+                    </div>
+                    <!-- Add Friend Action -->
+                    <div class="flex flex-col items-center shrink-0" data-sd-id="44">
+                        <div class="w-[60px] h-[60px] rounded-full border-[3px] border-dashed border-[#264D3A] flex items-center justify-center bg-white/5" data-sd-id="45">
+                            <iconify-icon icon="lucide:plus" class="text-2xl text-[#A8B8A8]"></iconify-icon>
+                        </div>
+                        <span class="text-[10px] mt-3 font-semibold text-[#A8B8A8] tracking-wide" data-sd-id="46">More</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main CTA -->
+            <div class="relative z-10" data-sd-id="47">
+                <button class="w-full bg-[#E8D949] text-[#0D1F17] font-bold py-5 rounded-[24px] flex justify-between px-8 items-center slak-glow-btn hover:brightness-105 active:scale-[0.98] transition-all duration-200 group" data-sd-id="48">
+                    <div class="flex flex-col items-start" data-sd-id="49">
+                        <span class="uppercase tracking-widest text-[10px] opacity-70 leading-none mb-1" data-sd-id="50">Confirm Split</span>
+                        <span class="text-base tracking-tight tabular-nums" data-sd-id="51">Log ₹300 Net Spend</span>
+                    </div>
+                    <div class="w-10 h-10 bg-[#0D1F17]/10 rounded-full flex items-center justify-center group-hover:translate-x-1 transition-transform duration-300" data-sd-id="52">
+                        <iconify-icon icon="lucide:arrow-right" class="text-xl"></iconify-icon>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <footer class="shrink-0 z-50" data-sd-id="53">
+            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{
+                &quot;activeItem&quot;: &quot;activity&quot;,
+                &quot;pulseHref&quot;: &quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;,
+                &quot;activityHref&quot;: &quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;,
+                &quot;vaultHref&quot;: &quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;,
+                &quot;privacyHref&quot;: &quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;
+            }"></sd-component>
+        </footer>
+    </div>
+",
+  </body></html>
