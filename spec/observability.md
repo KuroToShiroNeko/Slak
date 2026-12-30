@@ -31,7 +31,7 @@ Every client/edge log emits structured JSON with **zero PII**:
 
 ## 3. Production Hardening Notes (Web / Android Transition)
 
-- **Prototype vs. Production Assets:** Superdesign canvas previews intentionally use Tailwind Play CDN (`https://cdn.tailwindcss.com`) and Iconify CDN for live editing. **Production builds MUST replace runtime Tailwind Play CDN with pre-compiled CSS + bundled local Lucide icons + self-hosted `Plus Jakarta Sans` / `JetBrains Mono` subsets (`font-display: optional/swap`), plus strict CSP (`default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'`).**
+- **Production Asset Hygiene:** Production web surfaces (including the read-only Guest UPI Link viewer) **MUST avoid runtime Tailwind Play CDN / Iconify CDN** and use pre-compiled local CSS + bundled icons (or system fonts) with strict CSP (`default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'`).
 - **Hardware Budgets:**
   - Android cold start target: `< 100 ms` to first frame (baseline profile + lazy WorkManager init).
   - Main-thread frame budget: `<= 8 ms` (120Hz) / `<= 16 ms` (60Hz); zero synchronous DB/crypto on UI thread.
@@ -41,4 +41,4 @@ Every client/edge log emits structured JSON with **zero PII**:
 
 - Risky features (`notif_parser_v2`, `trip_vault_sync`, `guest_web_links`, `on_device_ocr`) sit behind local/remote boolean kill-switches defaulting to **off** until staged rollout checks pass (`1% -> 10% -> 50% -> 100%`).
 - Alert thresholds: crash-free sessions `< 99.5%`, ledger imbalance trigger count `> 0` (page immediately), sync dead-letter rate `> 1%`.
-- Fast rollback: revert feature flag immediately (`< 60 s`) or revert last Superdesign draft via `revert-design-draft --to-version <n>`.
+- Fast rollback: revert feature flag immediately (`< 60 s`) or roll back the release tag / commit via `git revert`.

@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Exact WCAG 2.2 AA & APCA verified Slak forest palette.
- * Mirrors .superdesign/design-system.md 1:1.
  */
 object SlakColors {
     val BgCanvas = Color(0xFF0D1F17)

@@ -1,5 +1,7 @@
 # Strict App Critic & Production Readiness Audit — Slak
 
+> **Historical Note:** This audit evaluated an earlier repository snapshot that included HTML prototype drafts (`designs/`, since removed). Slak now ships the native Kotlin + Jetpack Compose Android app (`android/`) alongside the lean read-only Guest UPI Link viewer (`app/`), following [`SLAK_PRD.md`](./SLAK_PRD.md).
+
 ```text
 ====================================================================
 STRICT CRITIC AUDIT — Slak (Repo: Design System, Core Spec & Ref Logic) — Iteration #1 (Pre-Remediation)
@@ -25,7 +27,7 @@ Composite Score: 2.38 / 5.00 (Threshold: >= 4.75)
 | 13 | CI/CD & Rollback Readiness   | 1.0   | Critical       | Zero package.json, zero tests/, zero .github/workflows/ci.yml |
 
 2. Critical & High Defects Found:
-- [DEFECT-01] (Severity: Critical | File: designs/*.html, designs/components/page-header.html)
+- [DEFECT-01] (Severity: Critical | File: legacy HTML prototype drafts — removed)
   - Problem: Third-party avatar URLs (https://api.dicebear.com/7.x/avataaars/svg?seed=...) leak user/contact names in GET requests and break offline.
   - Impact: Violates Slak's zero-cloud-PII thesis and breaks avatars offline. (Caps score <= 2.50.)
   - Action: Re-implement with self-contained inline SVG monogram data URIs (data:image/svg+xml,...).
@@ -37,7 +39,7 @@ Composite Score: 2.38 / 5.00 (Threshold: >= 4.75)
   - Problem: Zero automated unit, DB trigger, migration, privacy, or UI audit tests in CI.
   - Impact: Regressions ship undetected. (Caps score <= 4.20.)
   - Action: Implement src/core/*.mjs, tests/core.test.mjs, tests/ui-audit.test.mjs, package.json, and .github/workflows/ci.yml.
-- [DEFECT-04] (Severity: High | File: designs/*.html, designs/components/*.html)
+- [DEFECT-04] (Severity: High | File: legacy HTML prototype drafts — removed)
   - Problem: Missing <meta name="referrer" content="no-referrer">, missing rel="noopener noreferrer" on external anchors, and 44px controls below Android 48dp target minimum.
   - Impact: Referrer leakage and suboptimal Android Material 3 ergonomics.
   - Action: Patch all 5 drafts + 3 components and enforce via automated UI audit tests.
@@ -57,7 +59,7 @@ Status: PASS for Current Prototype, Spec & Reference-Core Scope (Android Native 
 Composite Score: 4.82 / 5.00 (Threshold: >= 4.75 — for repository scope currently built)
 
 Note on Honesty / Scope Boundary:
-This repository currently contains the Slak Design System, Superdesign HTML drafts/components,
+This snapshot contained the early design tokens, HTML prototype drafts/components (later removed),
 SQL/RLS/API/Observability specifications, dependency-free JS reference core modules, and CI tests.
 It does NOT yet contain the Kotlin/Jetpack Compose Android client or deployed Supabase/Edge runtime.
 Scores below measure verified artifacts in this repo today — NOT unbuilt native Android code.
@@ -77,16 +79,16 @@ Scores below measure verified artifacts in this repo today — NOT unbuilt nativ
 | 10 | Device & OS Compatibility    | 4.80  | Ok             | Android 48dp (48px) targets on PageHeader/NLPQuickBar/BottomNavigation & drafts, 100dvh/svh, viewport-fit=cover, safe-area insets |
 | 11 | Accessibility                | 4.85  | Ok             | WCAG 2.2 AA & APCA verified palette, 48dp targets, role=switch/dialog/tablist, focus-visible two-color rings, live region, reduced-motion, automated CI gate |
 | 12 | Observability                | 4.80  | Ok             | spec/observability.md + src/core/redaction.mjs scrubbing VPA/email/phone/URI/secrets recursively (unit-tested) |
-| 13 | CI/CD & Rollback Readiness   | 4.80  | Ok             | package.json scripts + .github/workflows/ci.yml running npm test (19/19 pass) + revertible Superdesign versions |
+| 13 | CI/CD & Rollback Readiness   | 4.80  | Ok             | package.json scripts + .github/workflows/ci.yml running npm test (19/19 pass) + revertible git history |
 
 Composite Mean: 4.82 / 5.00 (>= 4.75 PASS for current repository scope; 0 Critical / 0 High open defects)
 
 2. Remaining Items Explicitly Scoped to Next Milestone (Native Android MVP):
 - Compile Kotlin/Jetpack Compose client (:core:ledger, :core:split-graph, :core:budget-engine, :feature:capture, :feature:trips).
-- Replace Superdesign Play CDN Tailwind/Iconify runtime with bundled compiled CSS + local icons + strict HTTP CSP header on deployed Guest Web Link / Waitlist site.
+- Ensure deployed Guest Web Link ships compiled local CSS + zero runtime CDNs + strict HTTP CSP header (completed in `app/`).
 - Run real Android device profiling (Baseline Profiles, LeakCanary, Macrobenchmark cold start, SQLCipher Keystore round-trip) and Supabase RLS integration tests against a staging Postgres instance.
 
 3. Next Action:
-- All repository-scoped defects resolved and verified (19/19 CI tests passing; all 5 Superdesign drafts v4/v6 & 3 components v3 synced with 0 warnings). Ready for user decision on missing MVP screens or Android scaffolding.
+- All repository-scoped defects in the audited snapshot were resolved and verified (19/19 CI tests passing at that milestone). Subsequent work moved to the native Kotlin + Jetpack Compose Android client (`android/`).
 ====================================================================
 ```

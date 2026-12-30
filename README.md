@@ -10,19 +10,10 @@ Split group bills without wrecking your personal budget — built natively in **
 [![CI](https://github.com/KuroToShiroNeko/Slak/actions/workflows/ci.yml/badge.svg)](https://github.com/KuroToShiroNeko/Slak/actions/workflows/ci.yml)
 [![Deploy Guest Link](https://github.com/KuroToShiroNeko/Slak/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/KuroToShiroNeko/Slak/actions/workflows/deploy-pages.yml)
 ![Platform](https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-4ADE80?style=flat&labelColor=0D1F17)
-![Screens](https://img.shields.io/badge/superdesign-11%20MVP%20screens-E8D949?style=flat&labelColor=0D1F17)
 
-**[Download Latest Android APK](https://github.com/KuroToShiroNeko/Slak/releases/latest)** · **[Guest UPI Link Viewer](https://kurotoshironeko.github.io/Slak/)** · **[Superdesign Canvas](https://superdesign.dev/teams/ff370325-16eb-4027-8391-27688d1b7f3e/projects/aa34e592-6330-4a97-899b-cfc497a39154)** · **[Master PRD](./docs/SLAK_PRD.md)**
+**[Download Latest Android APK](https://github.com/KuroToShiroNeko/Slak/releases/latest)** · **[Guest UPI Link Viewer](https://kurotoshironeko.github.io/Slak/)** · **[Master PRD](./docs/SLAK_PRD.md)**
 
 </div>
-
----
-
-## Preview
-
-| Core Screens Showcase (`1280×800`) | Smart Input Split Sheet (`375×812`) |
-| :---: | :---: |
-| ![Slak Core Screens Showcase](./docs/assets/showcase-board.png) | ![Slak Smart Input Split Sheet](./docs/assets/smart-input.png) |
 
 ---
 
@@ -72,9 +63,8 @@ Per the PRD, friends without Slak shouldn't need an app install to settle up. [`
 | [`app/`](./app) | Ultra-lean read-only **Guest UPI Settlement Link** web viewer (`index.html`, `styles.css`, `guest.mjs`, `parser.mjs`) |
 | [`src/core/`](./src/core) | Mirror JS reference modules powering the Guest Link + fast Node CI contract checks |
 | [`spec/`](./spec) | Canonical SQLite schema (`schema.sql`), reversible migrations (`0001_initial.{sql,down.sql}`), Supabase RLS (`supabase_rls.sql`), API contracts (`api-contracts.json`), observability/redaction spec |
-| [`designs/`](./designs) | All **11 synced Superdesign UI drafts**, reusable `v3` components, and polish audit report |
-| [`tests/`](./tests) | Automated unit, SQLite trigger/migration, guest-link, privacy, and UI/a11y/48dp audit suites (`31/31` passing) |
-| [`docs/`](./docs) | Master PRD ([`SLAK_PRD.md`](./docs/SLAK_PRD.md)), Strict Critic Audit ([`STRICT_CRITIC_AUDIT.md`](./docs/STRICT_CRITIC_AUDIT.md)), and screenshots |
+| [`tests/`](./tests) | Automated unit, SQLite trigger/migration, guest-link, and privacy test suites (`17/17` passing) |
+| [`docs/`](./docs) | Master PRD ([`SLAK_PRD.md`](./docs/SLAK_PRD.md)) and Strict Critic Audit ([`STRICT_CRITIC_AUDIT.md`](./docs/STRICT_CRITIC_AUDIT.md)) |
 | [`.github/workflows/`](./.github/workflows) | `android-ci.yml` (Kotlin tests + APK release), `ci.yml` (contract/UI gates), `deploy-pages.yml` (Guest Link viewer) |
 
 ---

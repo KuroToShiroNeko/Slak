@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Tests, SQLite Schema, UI Audit & Build
+    name: Tests, SQLite Schema & Guest Link Build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -28,8 +28,8 @@ jobs:
         with:
           node-version: 24
 
-      - name: Run automated tests (core, SQLite, parser, privacy & UI gates)
+      - name: Run automated tests (core, SQLite, parser & privacy gates)
         run: npm test
 
-      - name: Build zero-stock-data production bundle
+      - name: Build zero-stock-data Guest Web Link bundle
         run: npm run build
