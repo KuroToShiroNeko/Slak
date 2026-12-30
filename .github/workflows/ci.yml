@@ -5,14 +5,20 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: slak-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
     name: Tests, SQLite Schema, UI Audit & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
