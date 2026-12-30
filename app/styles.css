@@ -552,6 +552,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .toast.is-visible { opacity: 1; }
 
+.guest-wrap {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+
+.guest-shell {
+  width: 100%;
+  max-width: 460px;
+}
+
 .checkbox-row {
   display: flex;
   align-items: flex-start;

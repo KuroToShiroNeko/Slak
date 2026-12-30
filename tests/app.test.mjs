@@ -67,14 +67,14 @@ describe('app:parser — NLP quick expense parsing', () => {
   });
 });
 
-describe('app:production — zero stock data & CSP hygiene', () => {
-  it('ships strict CSP, no runtime CDNs, and zero stock sample fixtures', () => {
+describe('guest-link:production — zero stock data & CSP hygiene', () => {
+  it('ships strict CSP, no runtime CDNs, no innerHTML, and zero stock sample fixtures', () => {
     const html = fs.readFileSync('app/index.html', 'utf8');
-    const js = fs.readFileSync('app/main.mjs', 'utf8');
+    const js = fs.readFileSync('app/guest.mjs', 'utf8');
     assert.match(html, /Content-Security-Policy/);
     assert.match(html, /name="referrer"\s+content="no-referrer"/);
     assert.doesNotMatch(html, /cdn\.tailwindcss\.com|iconify|dicebear|placehold\.co/i);
-    assert.doesNotMatch(js, /innerHTML/);
+    assert.doesNotMatch(js, /innerHTML|localStorage/);
     assert.doesNotMatch(js, /Swiggy|Uber|Chai Point|Rohan Mehta|Ladakh/i);
     assert.doesNotMatch(html, /Swiggy|Uber|Chai Point|Rohan Mehta|Ladakh/i);
   });

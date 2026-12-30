@@ -698,6 +698,7 @@ fun PrivacyScreen(holder: SlakStateHolder, state: SlakUiState, onEditBudget: () 
                     Text("Manage opt-in UPI listener", color = SlakColors.TextPrimary)
                 }
                 Text("Zero READ_SMS · Zero READ_CONTACTS · Zero cloud PII", color = SlakColors.PositiveEmerald, fontSize = 12.sp)
+                Text("Slak Android v1.0.0", color = SlakColors.TextDim, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
             }
         }
 
