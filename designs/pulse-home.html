@@ -141,7 +141,7 @@
         </div>
 
         <!-- Main Content Area -->
-        <main id="main-content" tabindex="-1" class="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-40 slak-scrollbar" style="view-transition-name: main-content" data-sd-id="3">
+        <main id="main-content" tabindex="-1" class="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-6 slak-scrollbar" style="view-transition-name: main-content" data-sd-id="3">
 
             <!-- Quiet Local-First Status Bar -->
             <div class="flex items-center justify-between gap-2 mb-4 px-1" data-sd-id="4">
@@ -169,44 +169,50 @@
                         <span class="text-[#B8CBB8] text-sm font-medium" translate="no" data-sd-id="15">INR</span>
                     </div>
 
-                    <!-- Smooth Wave Graphic (SVG Hero Curve) -->
-                    <div class="h-14 w-full mb-4" data-sd-id="16">
-                        <svg class="w-full h-full" viewBox="0 0 100 20" preserveAspectRatio="none" role="img" aria-labelledby="hero-wave-title" data-sd-id="17">
+                    <!-- Smooth Wave Graphic (SVG curve + non-distorted HTML pulsing dot) -->
+                    <div class="h-14 w-full mb-4 relative" data-sd-id="16">
+                        <svg class="w-full h-full overflow-visible" viewBox="0 0 100 20" preserveAspectRatio="none" role="img" aria-labelledby="hero-wave-title" data-sd-id="17">
                             <title id="hero-wave-title">Safe-to-spend pace steady over the next 14 days</title>
                             <defs>
                                 <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" style="stop-color:#4ADE80;stop-opacity:0.35"></stop>
-                                    <stop offset="50%" style="stop-color:#E8D949;stop-opacity:0.9"></stop>
-                                    <stop offset="100%" style="stop-color:#4ADE80;stop-opacity:0.35"></stop>
+                                    <stop offset="0%" style="stop-color:#4ADE80;stop-opacity:0.4"></stop>
+                                    <stop offset="50%" style="stop-color:#E8D949;stop-opacity:0.95"></stop>
+                                    <stop offset="100%" style="stop-color:#4ADE80;stop-opacity:0.4"></stop>
                                 </linearGradient>
                             </defs>
                             <path d="M0 15 Q 25 3, 50 14 T 100 8" stroke="url(#curveGrad)" fill="transparent" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
-                            <g transform="translate(50, 14)">
-                                <circle r="3" fill="#E8D949" class="svg-pulse-group"></circle>
-                                <circle r="2.2" fill="#E8D949"></circle>
-                            </g>
                         </svg>
+                        <span class="pointer-events-none absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center" aria-hidden="true">
+                            <span class="w-3 h-3 rounded-full bg-[#E8D949] svg-pulse-group absolute"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#E8D949] relative"></span>
+                        </span>
                     </div>
 
                     <p class="text-xs text-[#B8CBB8] leading-normal tabular-nums" data-sd-id="18">₹18,400 safe for next 14&nbsp;days after fixed bills</p>
                 </div>
             </section>
 
-            <!-- Net Spend Strip (Color + Icon + Text per SC 1.4.1) -->
+            <!-- Net Spend Strip (Color + Icon + Text per SC 1.4.1; inset accent bars prevent corner tip bleed) -->
             <div class="grid grid-cols-2 gap-3 mb-7" data-sd-id="19">
-                <a id="owed-receivables-link" href="#owed-receivables" class="slak-card interactive-control interactive-card rounded-[24px] p-4 border-l-[3px] border-l-[#4ADE80] flex flex-col min-w-0 min-h-[84px]" data-sd-id="20">
-                    <span class="inline-flex items-center gap-1.5 text-xs text-[#B8CBB8] font-medium mb-2 whitespace-nowrap" data-sd-id="21">
-                        <iconify-icon icon="lucide:arrow-down-left" class="text-[#4ADE80] text-sm shrink-0" aria-hidden="true"></iconify-icon>
-                        Owed to you
+                <a id="owed-receivables-link" href="#owed-receivables" class="slak-card interactive-control interactive-card rounded-[24px] p-4 flex items-stretch gap-3 min-w-0 min-h-[84px]" data-sd-id="20">
+                    <span class="w-1 rounded-full bg-[#4ADE80] shrink-0 relative z-10" aria-hidden="true"></span>
+                    <span class="flex flex-col min-w-0 flex-1 relative z-10">
+                        <span class="inline-flex items-center gap-1 text-xs text-[#B8CBB8] font-medium mb-2 whitespace-nowrap" data-sd-id="21">
+                            <iconify-icon icon="lucide:arrow-down-left" class="text-[#4ADE80] text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                            Owed to you
+                        </span>
+                        <span class="text-[#4ADE80] font-bold tabular-nums text-xl leading-none mt-auto" data-sd-id="22">+₹4,250</span>
                     </span>
-                    <span class="text-[#4ADE80] font-bold tabular-nums text-xl leading-none mt-auto" data-sd-id="22">+₹4,250</span>
                 </a>
-                <a id="owe-payables-link" href="#owe-payables" class="slak-card interactive-control interactive-card rounded-[24px] p-4 border-l-[3px] border-l-[#FF7A7A] flex flex-col min-w-0 min-h-[84px]" data-sd-id="23">
-                    <span class="inline-flex items-center gap-1.5 text-xs text-[#B8CBB8] font-medium mb-2 whitespace-nowrap" data-sd-id="24">
-                        <iconify-icon icon="lucide:arrow-up-right" class="text-[#FCA5A5] text-sm shrink-0" aria-hidden="true"></iconify-icon>
-                        You owe
+                <a id="owe-payables-link" href="#owe-payables" class="slak-card interactive-control interactive-card rounded-[24px] p-4 flex items-stretch gap-3 min-w-0 min-h-[84px]" data-sd-id="23">
+                    <span class="w-1 rounded-full bg-[#FF7A7A] shrink-0 relative z-10" aria-hidden="true"></span>
+                    <span class="flex flex-col min-w-0 flex-1 relative z-10">
+                        <span class="inline-flex items-center gap-1 text-xs text-[#B8CBB8] font-medium mb-2 whitespace-nowrap" data-sd-id="24">
+                            <iconify-icon icon="lucide:arrow-up-right" class="text-[#FCA5A5] text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                            You owe
+                        </span>
+                        <span class="text-[#FCA5A5] font-bold tabular-nums text-xl leading-none mt-auto" data-sd-id="25">−₹850</span>
                     </span>
-                    <span class="text-[#FCA5A5] font-bold tabular-nums text-xl leading-none mt-auto" data-sd-id="25">−₹850</span>
                 </a>
             </div>
 
@@ -216,7 +222,7 @@
                     <div class="min-w-0 flex-1" data-sd-id="28">
                         <p class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#E8D949] uppercase tracking-[0.14em] mb-1" data-sd-id="29">
                             <iconify-icon icon="lucide:zap" class="text-xs shrink-0" aria-hidden="true"></iconify-icon>
-                            <span translate="no">UPI</span> detected · 1&nbsp;alert merged
+                            <span><span translate="no">UPI</span> detected · 1&nbsp;alert merged</span>
                         </p>
                         <p class="text-sm font-semibold text-[#EBF2EC] leading-snug" data-sd-id="30">₹180 at Chai Point</p>
                     </div>
@@ -227,7 +233,7 @@
                         <iconify-icon icon="lucide:check" class="text-sm shrink-0" aria-hidden="true"></iconify-icon>
                         Log food
                     </button>
-                    <a id="pending-upi-split-link" href="https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#1A3A28] border border-[rgba(184,203,184,0.18)] text-[#EBF2EC] text-xs font-medium leading-none whitespace-nowrap inline-flex items-center gap-1.5" data-sd-id="34">
+                    <a id="pending-upi-split-link" href="https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#1A3A28] border border-[rgba(184,203,184,0.18)] text-[#EBF2EC] text-xs font-medium leading-none whitespace-nowrap inline-flex items-center gap-1.5" data-sd-id="34">
                         <iconify-icon icon="lucide:users" class="text-sm text-[#4ADE80] shrink-0" aria-hidden="true"></iconify-icon>
                         Split bill
                     </a>
@@ -248,7 +254,7 @@
                     <!-- Swiggy Split Entry -->
                     <article class="slak-card rounded-[24px] p-4 flex items-center gap-3.5" data-sd-id="41">
                         <div class="w-11 h-11 rounded-[12px] bg-[#EBF2EC] flex items-center justify-center shrink-0" data-sd-id="42">
-                            <iconify-icon icon="simple-icons:swiggy" class="text-[#D9650E] text-xl" aria-hidden="true"></iconify-icon>
+                            <iconify-icon icon="simple-icons:swiggy" class="text-[#A94705] text-xl" aria-hidden="true"></iconify-icon>
                         </div>
                         <div class="flex-1 min-w-0 relative z-10" data-sd-id="43">
                             <div class="flex justify-between items-baseline gap-2" data-sd-id="44">
@@ -303,14 +309,14 @@
             </section>
         </main>
 
-        <!-- Floating Action Layer -->
-        <div class="z-30 shrink-0" style="view-transition-name: nlp-bar" data-sd-id="69">
-            <sd-component componentid="1d58a073-5026-4fe4-af7a-4d4ded6ae583" name="NLPQuickBar"></sd-component>
+        <!-- Flow-Safe NLP Quick Bar (never occluded behind bottom nav) -->
+        <div class="shrink-0 relative z-30" style="view-transition-name: nlp-bar" data-sd-id="69">
+            <sd-component componentid="1d58a073-5026-4fe4-af7a-4d4ded6ae583" name="NLPQuickBar" props="{&quot;sheetHref&quot;: &quot;https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248&quot;}"></sd-component>
         </div>
 
-        <!-- Persistent Footer Navigation -->
-        <footer class="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#0F2F1F]/95 backdrop-blur-md border-t border-[rgba(184,203,184,0.1)] z-40" data-sd-id="70">
-            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;pulse&quot;,&quot;pulseHref&quot;:&quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;,&quot;activityHref&quot;:&quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;,&quot;vaultHref&quot;:&quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;,&quot;privacyHref&quot;:&quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;}" style="view-transition-name: main-nav"></sd-component>
+        <!-- Persistent Footer Navigation (border + safe-area padding owned inside BottomNavigation) -->
+        <footer class="shrink-0 relative z-40" data-sd-id="70">
+            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;pulse&quot;,&quot;pulseHref&quot;:&quot;https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435&quot;,&quot;activityHref&quot;:&quot;https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248&quot;,&quot;vaultHref&quot;:&quot;https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c&quot;,&quot;privacyHref&quot;:&quot;https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d&quot;}" style="view-transition-name: main-nav"></sd-component>
         </footer>
     </div>
 </body>

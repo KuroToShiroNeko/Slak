@@ -166,11 +166,11 @@
                             </defs>
                             <path d="M0 40 L0 30 Q 15 10, 30 25 T 60 15 T 96 6 L96 40 Z" fill="url(#waveGradient)"></path>
                             <path d="M0 30 Q 15 10, 30 25 T 60 15 T 96 6" stroke="#E8D949" fill="transparent" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
-                            <g transform="translate(96, 6)">
-                                <circle r="3.5" fill="#E8D949" class="svg-pulse-group"></circle>
-                                <circle r="2.2" fill="#E8D949"></circle>
-                            </g>
                         </svg>
+                        <span class="pointer-events-none absolute left-[96%] top-[15%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center" aria-hidden="true">
+                            <span class="w-3.5 h-3.5 rounded-full bg-[#E8D949] svg-pulse-group absolute"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#E8D949] relative"></span>
+                        </span>
                     </div>
 
                     <div class="mt-4 flex justify-between text-[11px] text-[#B8CBB8] font-mono tabular-nums tracking-wider uppercase" data-sd-id="17">
@@ -186,11 +186,12 @@
             <section aria-labelledby="active-insights-heading" class="space-y-3.5" data-sd-id="22">
                 <h2 id="active-insights-heading" class="text-[11px] font-mono text-[#B8CBB8] uppercase tracking-[0.16em] px-1" data-sd-id="23">Active insights</h2>
 
-                <!-- Burn Velocity Alert -->
-                <article class="slak-card p-4 rounded-[24px] flex gap-3.5 border-l-[3px] border-l-[#FF7A7A]" data-sd-id="24">
+                <!-- Burn Velocity Alert (inset rounded accent bar avoids corner tip bleed) -->
+                <article class="slak-card p-4 rounded-[24px] flex items-stretch gap-3" data-sd-id="24">
                     <div class="glossy-overlay" data-sd-id="25"></div>
-                    <div class="w-10 h-10 bg-[#FF7A7A]/15 border border-[#FF7A7A]/30 rounded-full flex items-center justify-center shrink-0 relative z-10" aria-hidden="true">
-                        <iconify-icon icon="lucide:flame" class="text-[#FCA5A5] text-lg"></iconify-icon>
+                    <span class="w-1 rounded-full bg-[#FF7A7A] shrink-0 relative z-10" aria-hidden="true"></span>
+                    <div class="w-10 h-10 bg-[#FF7A7A]/15 border border-[#FF7A7A]/30 rounded-full flex items-center justify-center shrink-0 self-start relative z-10" aria-hidden="true">
+                        <iconify-icon icon="lucide:flame" class="text-[#FCA5A5] text-lg" aria-hidden="true"></iconify-icon>
                     </div>
                     <div class="flex-1 min-w-0 relative z-10">
                         <div class="flex items-center gap-2 flex-wrap">
@@ -202,10 +203,11 @@
                 </article>
 
                 <!-- Pattern Spotted Card -->
-                <article class="slak-card p-4 rounded-[24px] flex gap-3.5 border-l-[3px] border-l-[#4ADE80]" data-sd-id="29">
+                <article class="slak-card p-4 rounded-[24px] flex items-stretch gap-3" data-sd-id="29">
                     <div class="glossy-overlay" data-sd-id="30"></div>
-                    <div class="w-10 h-10 bg-[#4ADE80]/15 border border-[#4ADE80]/30 rounded-full flex items-center justify-center shrink-0 relative z-10" aria-hidden="true">
-                        <iconify-icon icon="lucide:repeat" class="text-[#4ADE80] text-lg"></iconify-icon>
+                    <span class="w-1 rounded-full bg-[#4ADE80] shrink-0 relative z-10" aria-hidden="true"></span>
+                    <div class="w-10 h-10 bg-[#4ADE80]/15 border border-[#4ADE80]/30 rounded-full flex items-center justify-center shrink-0 self-start relative z-10" aria-hidden="true">
+                        <iconify-icon icon="lucide:repeat" class="text-[#4ADE80] text-lg" aria-hidden="true"></iconify-icon>
                     </div>
                     <div class="flex-1 min-w-0 relative z-10">
                         <div class="flex items-center gap-2 flex-wrap">
@@ -229,9 +231,9 @@
             </section>
         </main>
 
-        <!-- Bottom Navigation component -->
-        <footer class="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#0F2F1F]/95 backdrop-blur-md border-t border-[rgba(184,203,184,0.1)]" data-sd-id="40">
-            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;vault&quot;,&quot;pulseHref&quot;:&quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;,&quot;activityHref&quot;:&quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;,&quot;vaultHref&quot;:&quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;,&quot;privacyHref&quot;:&quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;}"></sd-component>
+        <!-- Bottom Navigation component (border + safe-area padding owned inside BottomNavigation) -->
+        <footer class="shrink-0 relative z-40" data-sd-id="40">
+            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;vault&quot;,&quot;pulseHref&quot;:&quot;https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435&quot;,&quot;activityHref&quot;:&quot;https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248&quot;,&quot;vaultHref&quot;:&quot;https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c&quot;,&quot;privacyHref&quot;:&quot;https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d&quot;}"></sd-component>
         </footer>
     </div>
 </body>

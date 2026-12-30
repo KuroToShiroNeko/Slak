@@ -70,6 +70,29 @@
 ## Needs Input / Asset Missing
 
 - **Brand Logo Asset:** No custom SVG logo uploaded to Superdesign Brand Assets yet (`list-brand-assets` is empty); drafts currently use `lucide:leaf`.
-- **Reusable Component Internal Templates:** `PageHeader`, `NLPQuickBar`, and `BottomNavigation` (`v1`) live server-side in Superdesign; `list-components` does not expose their raw HTML source for local editing, so run a manual visual check inside the Superdesign canvas to verify their internal contrast/44px touch targets match the polished screens.
 - **Shipping Web Assets (when launching Waitlist / Guest Web Link):** Real `1200×630` OG image (`og:image` absolute `https://` URL, `< 300 KB`), favicon, `apple-touch-icon`, `manifest.webmanifest`, `robots.txt`, and `sitemap.xml`.
-- **Live Browser Render Verification:** Source HTML/CSS and static contrast/lint assertions passed; please review rendered `375px`, `768px`, `1280px`, and `1920px+` views on the Superdesign canvas.
+- **Live Browser Render Verification (Round 2 Completed):** All 5 updated drafts (`v3`/`v5`) and all 3 reusable components (`v2`) were audited and re-verified live at `375×812` and `1280×800` with zero console errors, zero horizontal overflow, and zero overlaps.
+
+---
+
+## Round 2: Deep Static + Live Browser Pixel Fault Audit & Fixes
+
+Every fault uncovered by `deep_audit.js` and live browser inspection of the rendered pages was fixed in strict order (shared components first, then each screen), re-imported into Superdesign (0 credits spent, 0 warnings), and live-verified:
+
+### Shared Reusable Components (`v1` → `v2`)
+- **Fixed:** `components/page-header.html` - `[Touch Targets & Semantics]` `<div class="cursor-pointer">` controls (`20px`, `20px`, `36px`) and `opacity-50` bell -> Upgraded to semantic `<button type="button">` (`107×44px` month selector, `44×44px` bell, `44×44px` profile link), `#B8CBB8` bell icon, `width`/`height`/`alt` on avatar, and `seed=Rohan` default.
+- **Fixed:** `components/nlp-quick-bar.html` - `[Occlusion & Overlap Blocker]` `absolute bottom-8` occluded `NLPQuickBar` behind `BottomNavigation` on Pulse Home and overlapped nav icons on Showcase Board card 01; `14px` `<input>` (`20px` tall) and bare `20px` icons -> Refactored to flow-safe sibling layout sitting flush above `BottomNavigation` (`0px` overlap), `16px` `min-h-[44px]` input with `<label class="sr-only">`, and `44×44px` `+` link & receipt scan button.
+- **Fixed:** `components/bottom-navigation.html` - `[Double Border, Bottom Gap & Center Hole]` `40×40px` unlabeled links, awkward empty `w-6` spacer, duplicate `border-t`, `12–16px` dark bottom gap, and subdomain draft links -> Upgraded to 5-slot grid (`Pulse`, `Split`, `48×48px` `#E8D949` `+` FAB, `Forecast`, `Privacy`), `48px`-tall labeled tabs with `aria-current="page"`, single top border + `env(safe-area-inset-bottom)` owned by `<nav>`, and canonical `https://p.superdesign.dev/draft/...` links.
+
+### Screen-by-Screen Deep Fixes (`v2`/`v4` → `v3`/`v5`)
+- **Fixed:** `smart-input.html` - `[Brittle Offset / Overlap]` `bottom-[76px]` tucked sheet `16.8px` behind `BottomNavigation`; `bg-[#0D1F17]/12` and `bg-[#07130D]/72` invalid Tailwind v3 opacity modifiers failed to render; `opacity-85` on CTA sublabel; `<input>` only `22px` tall; empty `PageHeader` attributes + `seed=Daniel`; missing `aria-hidden` on `sparkles` & `arrow-right` -> Moved sheet into normal flex flow (`0px` overlap, `0px` gap), replaced `/12` → `/15` & `/72` → `/70`, replaced `opacity-85` → `#1A3A28`, set `min-h-[44px]` on input, restored proper `PageHeader` (`Rohan`, `Dec 2026`), wrapped `You (UPI)` span cleanly, added `aria-hidden="true"`.
+- **Fixed:** `profile.html` - `[Invalid Tailwind v3 /12 & Awkward Wrapping]` `bg-[#4ADE80]/12` and `bg-[#FF7A7A]/12` rendered transparent; `"Active now · Android 16"` and `"Last seen 3 h ago · Web Vault"` broke mid-bullet; missing `aria-hidden` on `smartphone` & `tablet` -> Changed `/12` → `/15` (rich tinted fills verified live), split device status into clean 2-line hierarchy (`Active now` / `Android 16`, `Last seen 3 h ago` / `Web Vault`), wrapped `Slak Pro · Annual` span cleanly, added `aria-hidden="true"`, removed duplicate footer border/padding.
+- **Fixed:** `pulse-home.html` - `[Occlusion, Contrast & SVG Clip]` `NLPQuickBar` hidden behind `BottomNavigation`; Swiggy icon `#D9650E` (`3.17:1` on `#EBF2EC`); missing `overflow-visible` on Hero SVG; `border-l-[3px]` corner tip bleed on Net Spend cards -> Switched to flow-safe sibling layout (`0px` overlap), darkened Swiggy icon to `#A94705` (`5.14:1`), added `overflow-visible` + HTML/CSS circular pulsing dot, converted Net Spend stripes to inset `w-1 rounded-full` bars, wrapped `UPI detected` span cleanly, updated canonical links.
+- **Fixed:** `flow-forecast.html` - `[Corner Bleed, Oval Dot & Icons]` `border-l-[3px]` tips bled past `24px` corners; SVG circle stretched slightly on wide ratios; missing `aria-hidden` on `flame` & `repeat` -> Replaced with inset `w-1 rounded-full` accent bars, HTML/CSS circular pulsing dot at `(96%, 15%)`, added `aria-hidden="true"`, removed duplicate footer border/padding, updated canonical links.
+- **Fixed:** `nav-perf-update.html` - `[Overlap, Oval Dot, Flex Gap & Tap Targets]` Card `01 · Pulse` `NLPQuickBar` overlapped `BottomNavigation`; Card `06` endpoint dot squished into an oval; Card `10` flex-gap double spacing around `OCR`; `"Full screen"` links `60.9×16px`; Swiggy `#D9650E`; `border-l-[3px]` corner bleed; missing `aria-hidden` on `flame` & `repeat` -> Fixed all 7 defects and verified live at both `375×812` and `1280×800` (`"Full screen"` links now `76.88×44px`).
+
+### Round 2 Verification Summary
+- `verify_polish.js`: **`TOTAL ISSUES: 0`**
+- `deep_audit.js`: **`TOTAL DEEP FAULTS FOUND: 0`**
+- **Live Browser (`375×812` all 5 + `1280×800` Showcase):** **PASS on all 5 pages** — `0` console errors, `0` horizontal overflow, `0px` component overlap, all interactive touch targets `>= 44px`, all Tailwind `/15` tinted surfaces rendered, all pulsing dots circular.
+

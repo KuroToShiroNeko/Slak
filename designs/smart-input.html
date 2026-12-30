@@ -119,31 +119,32 @@
         <!-- Skip link -->
         <a id="skip-to-sheet-input" href="#nlp-expense-input" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-[#E8D949] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0D1F17]">Jump to expense input</a>
 
-        <!-- Background/Source Page Preview (Dimmed & Inert) -->
-        <div class="flex-1 blur-[6px] pointer-events-none select-none" aria-hidden="true" data-sd-id="2">
-            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;}"></sd-component>
-            <main class="px-5 py-4 space-y-4" data-sd-id="3">
+        <!-- Background/Source Page Preview (Dimmed & Inert, positioned absolutely so sheet sits cleanly above footer in flex flow) -->
+        <div class="absolute inset-0 blur-[6px] pointer-events-none select-none overflow-hidden" aria-hidden="true" data-sd-id="2">
+            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;, &quot;userAvatarUrl&quot;: &quot;https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan&quot;}"></sd-component>
+            <div class="px-5 py-4 space-y-4" data-sd-id="3">
                 <div class="slak-card rounded-[32px] p-6 h-32" data-sd-id="4"></div>
                 <div class="grid grid-cols-2 gap-3" data-sd-id="5">
                     <div class="slak-card rounded-[24px] p-4 h-20" data-sd-id="6"></div>
                     <div class="slak-card rounded-[24px] p-4 h-20" data-sd-id="7"></div>
                 </div>
                 <div class="slak-card rounded-[24px] p-6 h-56" data-sd-id="8"></div>
-            </main>
+            </div>
         </div>
 
         <!-- Modal Backdrop Overlay -->
         <div class="absolute inset-0 bg-[#07130D]/70 z-30" aria-hidden="true" data-sd-id="9"></div>
 
-        <!-- Accessible Bottom Sheet Dialog -->
-        <section role="dialog" aria-modal="true" aria-labelledby="smart-input-heading" class="absolute inset-x-0 bottom-[76px] z-40 slak-sheet rounded-t-[36px] flex flex-col pt-3 px-6 pb-6 animate-sheet-enter max-h-[calc(100dvh-96px)] overflow-y-auto slak-scrollbar" data-sd-id="10">
+        <!-- Accessible Bottom Sheet Dialog (Flex flow: never overlaps footer at any height or safe-area inset) -->
+        <main id="main-content" class="flex-1 min-h-0 flex flex-col justify-end relative z-40 pt-[max(1rem,env(safe-area-inset-top))]">
+        <section role="dialog" aria-modal="true" aria-labelledby="smart-input-heading" class="relative w-full slak-sheet rounded-t-[36px] flex flex-col pt-3 px-6 pb-5 animate-sheet-enter max-h-full overflow-y-auto slak-scrollbar" data-sd-id="10">
             <div class="glossy-overlay absolute inset-0 pointer-events-none rounded-t-[36px]" data-sd-id="11"></div>
 
             <!-- Drag Handle & Close Action -->
             <div class="relative z-10 flex items-center justify-between mb-4" data-sd-id="12">
                 <span class="w-11 h-11 shrink-0" aria-hidden="true"></span>
                 <div class="w-11 h-1.5 bg-[#B8CBB8]/30 rounded-full" aria-hidden="true" data-sd-id="13"></div>
-                <a id="close-smart-input" href="https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev" aria-label="Close quick entry" class="interactive-control w-11 h-11 rounded-full bg-[#0F2F1F]/70 border border-[rgba(184,203,184,0.16)] flex items-center justify-center text-[#B8CBB8] shrink-0" data-sd-id="14">
+                <a id="close-smart-input" href="https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435" aria-label="Close quick entry" class="interactive-control w-11 h-11 rounded-full bg-[#0F2F1F]/70 border border-[rgba(184,203,184,0.16)] flex items-center justify-center text-[#B8CBB8] shrink-0" data-sd-id="14">
                     <iconify-icon icon="lucide:x" class="text-lg" aria-hidden="true"></iconify-icon>
                 </a>
             </div>
@@ -154,11 +155,11 @@
                 <!-- NLP Quick Entry Input -->
                 <div data-sd-id="16">
                     <label for="nlp-expense-input" class="block text-[11px] font-mono text-[#B8CBB8] uppercase tracking-[0.14em] mb-2">Type naturally</label>
-                    <div class="flex items-center gap-3 rounded-[20px] bg-[#0F2F1F]/90 border border-[rgba(184,203,184,0.2)] px-3.5 py-2.5">
+                    <div class="flex items-center gap-3 rounded-[20px] bg-[#0F2F1F]/90 border border-[rgba(184,203,184,0.2)] px-3.5 py-1.5">
                         <div class="w-9 h-9 rounded-[12px] bg-[#E8D949] flex items-center justify-center shrink-0" aria-hidden="true">
-                            <iconify-icon icon="lucide:sparkles" class="text-[#0D1F17] text-lg"></iconify-icon>
+                            <iconify-icon icon="lucide:sparkles" class="text-[#0D1F17] text-lg" aria-hidden="true"></iconify-icon>
                         </div>
-                        <input id="nlp-expense-input" name="expense" type="text" value="1200 dinner split arav yash dhruv" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="e.g. 450 chai split arav yash" class="nlp-input flex-1 min-w-0 bg-transparent text-[#EBF2EC] placeholder:text-[#9DB4A0] font-medium leading-snug">
+                        <input id="nlp-expense-input" name="expense" type="text" value="1200 dinner split arav yash dhruv" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="e.g. 450 chai split arav yash" class="nlp-input flex-1 min-w-0 min-h-[44px] bg-transparent text-[#EBF2EC] placeholder:text-[#9DB4A0] font-medium leading-snug">
                     </div>
 
                     <!-- Parsed Chips (Concentric & Accurate 4-way Math) -->
@@ -173,7 +174,7 @@
                         </span>
                         <span class="bg-[#152E20] border border-[rgba(184,203,184,0.16)] px-3 py-1.5 rounded-full text-xs text-[#B8CBB8] font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
                             <iconify-icon icon="lucide:wallet" class="text-xs shrink-0" aria-hidden="true"></iconify-icon>
-                            You (<span translate="no">UPI</span>)
+                            <span>You (<span translate="no">UPI</span>)</span>
                         </span>
                         <span class="bg-[#E8D949]/15 border border-[#E8D949]/35 px-3 py-1.5 rounded-full text-xs text-[#E8D949] font-semibold tabular-nums inline-flex items-center gap-1.5 whitespace-nowrap">
                             4&nbsp;people · ₹300 each
@@ -240,19 +241,20 @@
                 <!-- Main Submit CTA -->
                 <button type="submit" class="interactive-control interactive-btn slak-cta w-full min-h-[56px] bg-[#E8D949] text-[#0D1F17] font-semibold py-3 rounded-[20px] flex justify-between px-6 items-center" data-sd-id="48">
                     <span class="flex flex-col items-start text-left">
-                        <span class="text-[11px] font-medium leading-tight opacity-85">Confirm 4-way split</span>
+                        <span class="text-[11px] font-medium leading-tight text-[#1A3A28]">Confirm 4-way split</span>
                         <span class="text-base font-bold leading-tight tabular-nums whitespace-nowrap">Log ₹300 net spend</span>
                     </span>
-                    <span class="w-10 h-10 bg-[#0D1F17]/12 rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
-                        <iconify-icon icon="lucide:arrow-right" class="text-xl"></iconify-icon>
+                    <span class="w-10 h-10 bg-[#0D1F17]/15 rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
+                        <iconify-icon icon="lucide:arrow-right" class="text-xl" aria-hidden="true"></iconify-icon>
                     </span>
                 </button>
             </form>
         </section>
+        </main>
 
-        <!-- Bottom Navigation -->
-        <footer class="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#0F2F1F]/95 backdrop-blur-md border-t border-[rgba(184,203,184,0.1)] z-50" data-sd-id="53">
-            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;activity&quot;,&quot;pulseHref&quot;:&quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;,&quot;activityHref&quot;:&quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;,&quot;vaultHref&quot;:&quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;,&quot;privacyHref&quot;:&quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;}"></sd-component>
+        <!-- Bottom Navigation (border + safe-area padding owned inside BottomNavigation) -->
+        <footer class="shrink-0 relative z-50" data-sd-id="53">
+            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;activity&quot;,&quot;pulseHref&quot;:&quot;https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435&quot;,&quot;activityHref&quot;:&quot;https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248&quot;,&quot;vaultHref&quot;:&quot;https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c&quot;,&quot;privacyHref&quot;:&quot;https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d&quot;}"></sd-component>
         </footer>
     </div>
 </body>

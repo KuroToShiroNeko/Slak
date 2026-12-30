@@ -94,12 +94,12 @@ All neutrals, borders, shadows, and text share one cool-forest hue family (elimi
 
 | Component | ID | Version | Notes |
 | :--- | :--- | :---: | :--- |
-| `PageHeader` | `95322cf4-5470-46bf-9f04-f4f56f05be79` | v1 | Date selector, notifications, profile avatar |
-| `NLPQuickBar` | `1d58a073-5026-4fe4-af7a-4d4ded6ae583` | v1 | Floating quick input bar |
-| `BottomNavigation` | `5712b431-1bb6-4caa-af09-847454b97916` | v1 | 4 tabs + center action (consistent URLs below) |
+| `PageHeader` | `95322cf4-5470-46bf-9f04-f4f56f05be79` | v2 | Semantic `<button>` header (`44px+`), month selector, bell, Rohan avatar |
+| `NLPQuickBar` | `1d58a073-5026-4fe4-af7a-4d4ded6ae583` | v2 | Flow-safe `16px` quick input bar (`44px+` controls) above bottom nav |
+| `BottomNavigation` | `5712b431-1bb6-4caa-af09-847454b97916` | v2 | 5-slot nav (`Pulse`, `Split`, `+` FAB, `Forecast`, `Privacy`) with safe-area padding |
 
 Canonical `BottomNavigation` URLs:
-- `pulseHref`: `https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev`
-- `activityHref`: `https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev`
-- `vaultHref`: `https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev`
-- `privacyHref`: `https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev`
+- `pulseHref`: `https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435`
+- `activityHref`: `https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248`
+- `vaultHref`: `https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c`
+- `privacyHref`: `https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d`

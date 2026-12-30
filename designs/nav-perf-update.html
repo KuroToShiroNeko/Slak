@@ -11,10 +11,10 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="view-transition" content="same-origin">
-    <link rel="prefetch" href="https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev" as="document">
-    <link rel="prefetch" href="https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev" as="document">
-    <link rel="prefetch" href="https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev" as="document">
-    <link rel="prefetch" href="https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev" as="document">
+    <link rel="prefetch" href="https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435" as="document">
+    <link rel="prefetch" href="https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248" as="document">
+    <link rel="prefetch" href="https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c" as="document">
+    <link rel="prefetch" href="https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d" as="document">
     <title>Slak — Core Screens Showcase</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
@@ -142,11 +142,11 @@
                 </p>
             </div>
             <div class="flex flex-wrap gap-2 shrink-0">
-                <a id="open-pulse-draft" href="https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#E8D949] text-[#0D1F17] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+                <a id="open-pulse-draft" href="https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#E8D949] text-[#0D1F17] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
                     Open Pulse
                     <iconify-icon icon="lucide:arrow-up-right" class="text-sm" aria-hidden="true"></iconify-icon>
                 </a>
-                <a id="open-profile-draft" href="https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#152E20] border border-[rgba(184,203,184,0.18)] text-[#EBF2EC] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+                <a id="open-profile-draft" href="https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#152E20] border border-[rgba(184,203,184,0.18)] text-[#EBF2EC] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
                     Privacy &amp; profile
                 </a>
             </div>
@@ -157,14 +157,14 @@
 
             <!-- Screen 01: Pulse Home -->
             <section class="w-full flex flex-col items-center">
-                <div class="w-full max-w-[375px] flex items-center justify-between mb-4 px-1">
+                <div class="w-full max-w-[375px] flex items-center justify-between mb-2 px-1">
                     <span class="text-xs font-mono text-[#B8CBB8] uppercase tracking-[0.16em]">01 · Pulse</span>
-                    <a id="showcase-pulse-link" href="https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev" class="interactive-control text-xs font-medium text-[#E8D949] whitespace-nowrap">Full screen</a>
+                    <a id="showcase-pulse-link" href="https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435" class="interactive-control min-h-[44px] inline-flex items-center px-2 text-xs font-medium text-[#E8D949] whitespace-nowrap">Full screen</a>
                 </div>
                 <div class="mobile-frame flex flex-col">
                     <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;, &quot;userAvatarUrl&quot;: &quot;https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan&quot;}"></sd-component>
 
-                    <div class="flex-1 px-5 pb-6 overflow-y-auto slak-scrollbar">
+                    <div class="flex-1 px-5 pb-4 overflow-y-auto slak-scrollbar">
                         <div class="slak-card rounded-[32px] p-6 mb-3">
                             <div class="glossy-overlay absolute inset-0 pointer-events-none"></div>
                             <div class="relative z-10">
@@ -173,27 +173,33 @@
                                     <span class="text-5xl font-bold leading-none tabular-nums text-[#E8D949] slak-glow-lime">₹640</span>
                                     <span class="text-[#B8CBB8] text-xs font-medium">left</span>
                                 </div>
-                                <div class="h-12 w-full mb-3">
-                                    <svg class="w-full h-full" viewBox="0 0 100 20" preserveAspectRatio="none" role="img" aria-label="Safe-to-spend trend curve">
+                                <div class="h-12 w-full mb-3 relative">
+                                    <svg class="w-full h-full overflow-visible" viewBox="0 0 100 20" preserveAspectRatio="none" role="img" aria-label="Safe-to-spend trend curve">
                                         <path d="M0 15 Q 25 5, 50 14 T 96 9" stroke="#E8D949" fill="transparent" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
-                                        <g transform="translate(96, 9)">
-                                            <circle r="3" fill="#E8D949" class="svg-pulse-group"></circle>
-                                            <circle r="2" fill="#E8D949"></circle>
-                                        </g>
                                     </svg>
+                                    <span class="pointer-events-none absolute left-[96%] top-[45%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center" aria-hidden="true">
+                                        <span class="w-3 h-3 rounded-full bg-[#E8D949] svg-pulse-group absolute"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-[#E8D949] relative"></span>
+                                    </span>
                                 </div>
                                 <p class="text-xs text-[#B8CBB8] tabular-nums">₹18,400 safe for next 14&nbsp;days</p>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3 mb-6">
-                            <div class="slak-card rounded-[24px] p-4 border-l-[3px] border-l-[#4ADE80]">
-                                <p class="text-xs text-[#B8CBB8] mb-1.5 relative z-10">Owed to you</p>
-                                <span class="text-[#4ADE80] font-bold tabular-nums text-lg relative z-10">+₹4,250</span>
+                            <div class="slak-card rounded-[24px] p-4 flex items-stretch gap-2.5">
+                                <span class="w-1 rounded-full bg-[#4ADE80] shrink-0 relative z-10" aria-hidden="true"></span>
+                                <div class="relative z-10 min-w-0">
+                                    <p class="text-xs text-[#B8CBB8] mb-1.5">Owed to you</p>
+                                    <span class="text-[#4ADE80] font-bold tabular-nums text-lg">+₹4,250</span>
+                                </div>
                             </div>
-                            <div class="slak-card rounded-[24px] p-4 border-l-[3px] border-l-[#FF7A7A]">
-                                <p class="text-xs text-[#B8CBB8] mb-1.5 relative z-10">You owe</p>
-                                <span class="text-[#FCA5A5] font-bold tabular-nums text-lg relative z-10">−₹850</span>
+                            <div class="slak-card rounded-[24px] p-4 flex items-stretch gap-2.5">
+                                <span class="w-1 rounded-full bg-[#FF7A7A] shrink-0 relative z-10" aria-hidden="true"></span>
+                                <div class="relative z-10 min-w-0">
+                                    <p class="text-xs text-[#B8CBB8] mb-1.5">You owe</p>
+                                    <span class="text-[#FCA5A5] font-bold tabular-nums text-lg">−₹850</span>
+                                </div>
                             </div>
                         </div>
 
@@ -201,7 +207,7 @@
                         <div class="space-y-3">
                             <div class="slak-card rounded-[24px] p-4 flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-[12px] bg-[#EBF2EC] flex items-center justify-center shrink-0 relative z-10">
-                                    <iconify-icon icon="simple-icons:swiggy" class="text-[#D9650E] text-xl" aria-hidden="true"></iconify-icon>
+                                    <iconify-icon icon="simple-icons:swiggy" class="text-[#A94705] text-xl" aria-hidden="true"></iconify-icon>
                                 </div>
                                 <div class="flex-1 min-w-0 relative z-10">
                                     <div class="flex justify-between items-baseline gap-2">
@@ -232,16 +238,16 @@
                         </div>
                     </div>
 
-                    <sd-component componentid="1d58a073-5026-4fe4-af7a-4d4ded6ae583" name="NLPQuickBar" props="{&quot;showQuickBar&quot;: true}"></sd-component>
-                    <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;: &quot;pulse&quot;, &quot;pulseHref&quot;: &quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;, &quot;activityHref&quot;: &quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;, &quot;vaultHref&quot;: &quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;, &quot;privacyHref&quot;: &quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;}"></sd-component>
+                    <sd-component componentid="1d58a073-5026-4fe4-af7a-4d4ded6ae583" name="NLPQuickBar" props="{&quot;sheetHref&quot;: &quot;https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248&quot;}"></sd-component>
+                    <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;: &quot;pulse&quot;, &quot;pulseHref&quot;: &quot;https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435&quot;, &quot;activityHref&quot;: &quot;https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248&quot;, &quot;vaultHref&quot;: &quot;https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c&quot;, &quot;privacyHref&quot;: &quot;https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d&quot;}"></sd-component>
                 </div>
             </section>
 
             <!-- Screen 02: Smart Input -->
             <section class="w-full flex flex-col items-center">
-                <div class="w-full max-w-[375px] flex items-center justify-between mb-4 px-1">
+                <div class="w-full max-w-[375px] flex items-center justify-between mb-2 px-1">
                     <span class="text-xs font-mono text-[#B8CBB8] uppercase tracking-[0.16em]">02 · Smart input</span>
-                    <a id="showcase-input-link" href="https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev" class="interactive-control text-xs font-medium text-[#E8D949] whitespace-nowrap">Full screen</a>
+                    <a id="showcase-input-link" href="https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248" class="interactive-control min-h-[44px] inline-flex items-center px-2 text-xs font-medium text-[#E8D949] whitespace-nowrap">Full screen</a>
                 </div>
                 <div class="mobile-frame flex flex-col justify-end">
                     <div class="absolute inset-0 bg-[#07130D]/65" aria-hidden="true"></div>
@@ -288,7 +294,7 @@
                                 <span class="text-xs mt-1.5 text-[#EBF2EC]">Dhruv</span>
                             </div>
                         </div>
-                        <a id="smart-input-cta" href="https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev" class="interactive-control interactive-btn w-full min-h-[52px] bg-[#E8D949] text-[#0D1F17] font-semibold rounded-[20px] flex justify-between px-6 items-center">
+                        <a id="smart-input-cta" href="https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248" class="interactive-control interactive-btn w-full min-h-[52px] bg-[#E8D949] text-[#0D1F17] font-semibold rounded-[20px] flex justify-between px-6 items-center">
                             <span class="text-sm tabular-nums whitespace-nowrap">Log ₹300 net spend</span>
                             <iconify-icon icon="lucide:arrow-right" class="text-lg shrink-0" aria-hidden="true"></iconify-icon>
                         </a>
@@ -298,9 +304,9 @@
 
             <!-- Screen 06: Flow Forecast -->
             <section class="w-full flex flex-col items-center">
-                <div class="w-full max-w-[375px] flex items-center justify-between mb-4 px-1">
+                <div class="w-full max-w-[375px] flex items-center justify-between mb-2 px-1">
                     <span class="text-xs font-mono text-[#B8CBB8] uppercase tracking-[0.16em]">06 · Flow forecast</span>
-                    <a id="showcase-forecast-link" href="https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev" class="interactive-control text-xs font-medium text-[#E8D949] whitespace-nowrap">Full screen</a>
+                    <a id="showcase-forecast-link" href="https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c" class="interactive-control min-h-[44px] inline-flex items-center px-2 text-xs font-medium text-[#E8D949] whitespace-nowrap">Full screen</a>
                 </div>
                 <div class="mobile-frame flex flex-col p-6 pt-10">
                     <h2 class="text-2xl font-bold tracking-tight text-[#EBF2EC] mb-1">Flow forecast</h2>
@@ -320,11 +326,11 @@
                                     </defs>
                                     <path d="M0 40 L0 30 Q 15 10, 30 25 T 60 15 T 96 6 L96 40 Z" fill="url(#waveGrad)"></path>
                                     <path d="M0 30 Q 15 10, 30 25 T 60 15 T 96 6" stroke="#E8D949" fill="transparent" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
-                                    <g transform="translate(96, 6)">
-                                        <circle r="3.5" fill="#E8D949" class="svg-pulse-group"></circle>
-                                        <circle r="2.2" fill="#E8D949"></circle>
-                                    </g>
                                 </svg>
+                                <span class="pointer-events-none absolute left-[96%] top-[15%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center" aria-hidden="true">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#E8D949] svg-pulse-group absolute"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#E8D949] relative"></span>
+                                </span>
                             </div>
                             <div class="mt-4 flex justify-between text-[11px] text-[#B8CBB8] font-mono uppercase">
                                 <span>Oct</span>
@@ -336,18 +342,20 @@
                     </div>
 
                     <div class="space-y-3">
-                        <div class="slak-card p-4 rounded-[24px] flex gap-3.5 border-l-[3px] border-l-[#FF7A7A]">
-                            <div class="w-10 h-10 bg-[#FF7A7A]/15 border border-[#FF7A7A]/30 rounded-full flex items-center justify-center shrink-0 relative z-10" aria-hidden="true">
-                                <iconify-icon icon="lucide:flame" class="text-[#FCA5A5]"></iconify-icon>
+                        <div class="slak-card p-4 rounded-[24px] flex items-stretch gap-3">
+                            <span class="w-1 rounded-full bg-[#FF7A7A] shrink-0 relative z-10" aria-hidden="true"></span>
+                            <div class="w-10 h-10 bg-[#FF7A7A]/15 border border-[#FF7A7A]/30 rounded-full flex items-center justify-center shrink-0 self-start relative z-10" aria-hidden="true">
+                                <iconify-icon icon="lucide:flame" class="text-[#FCA5A5]" aria-hidden="true"></iconify-icon>
                             </div>
                             <div class="flex-1 min-w-0 relative z-10">
                                 <h3 class="text-sm font-semibold text-[#EBF2EC]">Dining pace alert (+22%)</h3>
                                 <p class="text-xs text-[#B8CBB8] mt-1 leading-relaxed">Dining spend is 22% above your 3-month average.</p>
                             </div>
                         </div>
-                        <div class="slak-card p-4 rounded-[24px] flex gap-3.5 border-l-[3px] border-l-[#4ADE80]">
-                            <div class="w-10 h-10 bg-[#4ADE80]/15 border border-[#4ADE80]/30 rounded-full flex items-center justify-center shrink-0 relative z-10" aria-hidden="true">
-                                <iconify-icon icon="lucide:repeat" class="text-[#4ADE80]"></iconify-icon>
+                        <div class="slak-card p-4 rounded-[24px] flex items-stretch gap-3">
+                            <span class="w-1 rounded-full bg-[#4ADE80] shrink-0 relative z-10" aria-hidden="true"></span>
+                            <div class="w-10 h-10 bg-[#4ADE80]/15 border border-[#4ADE80]/30 rounded-full flex items-center justify-center shrink-0 self-start relative z-10" aria-hidden="true">
+                                <iconify-icon icon="lucide:repeat" class="text-[#4ADE80]" aria-hidden="true"></iconify-icon>
                             </div>
                             <div class="flex-1 min-w-0 relative z-10">
                                 <h3 class="text-sm font-semibold text-[#EBF2EC]">Recurring inflow (+₹2,400)</h3>
@@ -360,7 +368,7 @@
 
             <!-- Screen 10: Slak Pro (PRD Pricing) -->
             <section class="w-full flex flex-col items-center">
-                <div class="w-full max-w-[375px] flex items-center justify-between mb-4 px-1">
+                <div class="w-full max-w-[375px] flex items-center justify-between mb-2 px-1 min-h-[44px]">
                     <span class="text-xs font-mono text-[#B8CBB8] uppercase tracking-[0.16em]">10 · <span translate="no">Slak</span> Pro</span>
                     <span class="text-xs font-medium text-[#9DB4A0]">Free tier unlimited</span>
                 </div>
@@ -390,7 +398,7 @@
                                 </li>
                                 <li class="flex items-center gap-2.5">
                                     <iconify-icon icon="lucide:check" class="text-[#4ADE80] text-sm shrink-0" aria-hidden="true"></iconify-icon>
-                                    On-device <span translate="no">OCR</span> receipts (post-MVP)
+                                    <span>On-device <span translate="no">OCR</span> receipts (post-MVP)</span>
                                 </li>
                             </ul>
                         </div>

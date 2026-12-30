@@ -6,23 +6,23 @@
 - **Design System:** [`.superdesign/design-system.md`](../.superdesign/design-system.md)
 - **Polish Audit Report:** [`designs/POLISH_AUDIT.md`](./POLISH_AUDIT.md)
 
-## Existing Drafts (Synced to Superdesign)
+## Existing Drafts (Synced & Live-Verified in Superdesign)
 
 | File | Draft Title | Draft ID | Version | Preview URL |
 | :--- | :--- | :--- | :---: | :--- |
-| [`pulse-home.html`](./pulse-home.html) | Slak — Pulse Home | `4eb2ef74-26d2-4176-8331-677e23513435` | **v2** (Polished) | https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435 |
-| [`smart-input.html`](./smart-input.html) | Slak — Smart Input | `7fec2aef-9e5b-475a-8b3f-2a75c5e03248` | **v2** (Polished) | https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248 |
-| [`flow-forecast.html`](./flow-forecast.html) | Flow Forecast — Slak | `f1351aba-a4a5-4b32-ae7f-f7349acbe65c` | **v2** (Polished) | https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c |
-| [`profile.html`](./profile.html) | Slak Profile | `bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d` | **v2** (Polished) | https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d |
-| [`nav-perf-update.html`](./nav-perf-update.html) | Slak — Navigation & Performance Update | `f8fd7b1e-a2f2-4542-9b98-ac2ee4ab270b` | **v4** (Polished) | https://p.superdesign.dev/draft/f8fd7b1e-a2f2-4542-9b98-ac2ee4ab270b |
+| [`pulse-home.html`](./pulse-home.html) | Slak — Pulse Home | `4eb2ef74-26d2-4176-8331-677e23513435` | **v3** (Live PASS) | https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435 |
+| [`smart-input.html`](./smart-input.html) | Slak — Smart Input | `7fec2aef-9e5b-475a-8b3f-2a75c5e03248` | **v3** (Live PASS) | https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248 |
+| [`flow-forecast.html`](./flow-forecast.html) | Flow Forecast — Slak | `f1351aba-a4a5-4b32-ae7f-f7349acbe65c` | **v3** (Live PASS) | https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c |
+| [`profile.html`](./profile.html) | Slak Profile | `bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d` | **v3** (Live PASS) | https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d |
+| [`nav-perf-update.html`](./nav-perf-update.html) | Slak — Navigation & Performance Update | `f8fd7b1e-a2f2-4542-9b98-ac2ee4ab270b` | **v5** (Live PASS) | https://p.superdesign.dev/draft/f8fd7b1e-a2f2-4542-9b98-ac2ee4ab270b |
 
-## Reusable Components
+## Reusable Components (Synced & Live-Verified)
 
-| Name | Component ID | Version | Description |
-| :--- | :--- | :---: | :--- |
-| `PageHeader` | `95322cf4-5470-46bf-9f04-f4f56f05be79` | v1 | Top header with date selector, notifications, and user profile avatar |
-| `NLPQuickBar` | `1d58a073-5026-4fe4-af7a-4d4ded6ae583` | v1 | Floating NLP quick input bar for fast transaction entry |
-| `BottomNavigation` | `5712b431-1bb6-4caa-af09-847454b97916` | v1 | Bottom navigation bar with 4 main tabs + floating center action area |
+| Name | Source Template | Component ID | Version | Description |
+| :--- | :--- | :--- | :---: | :--- |
+| `PageHeader` | [`components/page-header.html`](./components/page-header.html) | `95322cf4-5470-46bf-9f04-f4f56f05be79` | **v2** (Live PASS) | Semantic `<button>` header (`44px+`), month selector, bell, Rohan avatar |
+| `NLPQuickBar` | [`components/nlp-quick-bar.html`](./components/nlp-quick-bar.html) | `1d58a073-5026-4fe4-af7a-4d4ded6ae583` | **v2** (Live PASS) | Flow-safe `16px` quick input bar sitting flush above `BottomNavigation` |
+| `BottomNavigation` | [`components/bottom-navigation.html`](./components/bottom-navigation.html) | `5712b431-1bb6-4caa-af09-847454b97916` | **v2** (Live PASS) | 5-slot nav (`Pulse`, `Split`, `+` FAB, `Forecast`, `Privacy`) with safe-area padding |
 
 ## Missing MVP Screens (Next Up, From `docs/SLAK_PRD.md`)
 
