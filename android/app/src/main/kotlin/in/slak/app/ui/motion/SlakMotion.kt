@@ -1,6 +1,11 @@
 package `in`.slak.app.ui.motion
 
 import android.provider.Settings
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -82,21 +87,32 @@ object SlakMotionTokens {
 
 /**
  * Dual-track reduced-motion check mirroring CSS `prefers-reduced-motion: reduce`.
- * Checks Android Settings.Global.ANIMATOR_DURATION_SCALE cleanly without crashing in previews.
+ * Re-checks Android Settings.Global.ANIMATOR_DURATION_SCALE on every ON_RESUME so
+ * toggling "Remove animations" in system settings takes effect immediately.
  */
 @Composable
 fun rememberReducedMotion(): Boolean {
     val context = LocalContext.current
-    return remember(context) {
-        runCatching {
-            val scale = Settings.Global.getFloat(
-                context.contentResolver,
-                Settings.Global.ANIMATOR_DURATION_SCALE,
-                1f,
-            )
-            scale == 0f
-        }.getOrDefault(false)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    fun readScale(): Boolean = runCatching {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+    }.getOrDefault(false)
+
+    var reduced by remember(context) { mutableStateOf(readScale()) }
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                reduced = readScale()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    return reduced
 }
 
 /**
@@ -260,8 +276,8 @@ fun SlakCollapsibleSection(
 }
 
 /**
- * Data Feedback — GPU-composited progress bar using scaleX (transform-origin 0, 0.5).
- * Never animates layout width directly.
+ * Data Feedback — GPU-composited progress bar using scaleX (transform-origin 0, 0.5)
+ * with a subtle top specular sheen highlight. Never animates layout width directly.
  */
 @Composable
 fun SlakProgressBar(
@@ -300,7 +316,15 @@ fun SlakProgressBar(
                 }
                 .clip(CircleShape)
                 .background(color),
-        )
+        ) {
+            // Subtle top specular highlight sheen
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.5.dp)
+                    .background(Color.White.copy(alpha = 0.22f)),
+            )
+        }
     }
 }
 

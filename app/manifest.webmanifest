@@ -1,0 +1,9 @@
+{
+  "name": "Slak — Guest UPI Settlement",
+  "short_name": "Slak",
+  "description": "Zero-login read-only UPI settlement links from Slak Android.",
+  "display": "standalone",
+  "background_color": "#0D1F17",
+  "theme_color": "#0F2F1F",
+  "start_url": "./"
+}

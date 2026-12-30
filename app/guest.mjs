@@ -93,13 +93,13 @@ function renderFromHash() {
     }
 
     list.append(
-      el('div', { class: 'entry-item', style: 'flex-direction:column; gap:10px;' }, [
-        el('div', { class: 'row-between', style: 'width:100%;' }, [
-          el('div', { style: 'display:flex; align-items:center; gap:10px; min-width:0;' }, [
+      el('div', { class: 'entry-item' }, [
+        el('div', { class: 'row-between' }, [
+          el('div', { class: 'entry-party' }, [
             el('span', { class: 'avatar-mono', role: 'img', 'aria-label': b.from, text: getInitials(b.from) }),
             el('span', { class: 'text-sm font-semibold truncate', text: `${b.from} → ${b.to}` }),
           ]),
-          el('span', { class: 'stat-value text-accent', style: 'font-size:1.1rem;', text: formatInr(b.amountPaise) }),
+          el('span', { class: 'stat-value text-accent', text: formatInr(b.amountPaise) }),
         ]),
         actions,
       ])

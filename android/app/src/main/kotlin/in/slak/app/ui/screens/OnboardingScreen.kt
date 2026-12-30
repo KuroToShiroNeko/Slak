@@ -35,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,9 +50,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import `in`.slak.app.SlakStateHolder
 import `in`.slak.app.SlakUiState
 import `in`.slak.app.ui.components.SlakCard
@@ -94,6 +97,14 @@ fun OnboardingScreen(
     var days by remember(existing) { mutableStateOf(existing?.remainingDays?.toString() ?: "30") }
     var ageOk by remember(existing) { mutableStateOf(existing?.age18Verified ?: false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var justSaved by remember { mutableStateOf(false) }
+
+    LaunchedEffect(justSaved) {
+        if (justSaved) {
+            delay(360)
+            onSaved()
+        }
+    }
 
     val initials = name.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.take(2)
         .joinToString("") { it.first().uppercase() }.ifEmpty { "SL" }
@@ -220,6 +231,7 @@ fun OnboardingScreen(
                                     onValueChange = { name = it; error = null },
                                     label = { Text("Display name") },
                                     singleLine = true,
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                                     colors = slakTextFieldColors(),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -228,6 +240,7 @@ fun OnboardingScreen(
                                     onValueChange = { upi = it; error = null },
                                     label = { Text("UPI handle (optional, e.g. you@okaxis)") },
                                     singleLine = true,
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                     colors = slakTextFieldColors(),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -268,7 +281,7 @@ fun OnboardingScreen(
                                     onValueChange = { income = it; error = null },
                                     label = { Text("Monthly income / allowance (₹)") },
                                     singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                                     colors = slakTextFieldColors(),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -277,7 +290,7 @@ fun OnboardingScreen(
                                     onValueChange = { bills = it; error = null },
                                     label = { Text("Fixed bills & rent (₹)") },
                                     singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                                     colors = slakTextFieldColors(),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -286,7 +299,7 @@ fun OnboardingScreen(
                                     onValueChange = { savings = it; error = null },
                                     label = { Text("Savings goal (₹)") },
                                     singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                                     colors = slakTextFieldColors(),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -295,7 +308,7 @@ fun OnboardingScreen(
                                     onValueChange = { days = it; error = null },
                                     label = { Text("Remaining days in cycle") },
                                     singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                                     colors = slakTextFieldColors(),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -408,7 +421,7 @@ fun OnboardingScreen(
             SlakMorphSubmitButton(
                 label = "Launch my local ledger",
                 confirmedLabel = "Ledger ready",
-                isConfirmed = false,
+                isConfirmed = justSaved,
                 onClick = {
                     val incomePaise = if (income.isBlank()) 0L else MoneyCodec.parseRupeesToPaise(income, allowZero = true) ?: 0L
                     val billsPaise = if (bills.isBlank()) 0L else MoneyCodec.parseRupeesToPaise(bills, allowZero = true) ?: 0L
@@ -422,7 +435,7 @@ fun OnboardingScreen(
                         remainingDays = days.toIntOrNull() ?: 30,
                         age18 = ageOk,
                     )
-                    if (error == null) onSaved()
+                    if (error == null) justSaved = true
                 },
             )
         }

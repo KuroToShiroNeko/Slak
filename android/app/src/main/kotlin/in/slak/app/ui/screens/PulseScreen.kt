@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,12 +41,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.slak.app.SlakStateHolder
@@ -58,6 +62,7 @@ import `in`.slak.app.ui.components.SlakErrorText
 import `in`.slak.app.ui.components.SlakHeroCard
 import `in`.slak.app.ui.components.SlakIcons
 import `in`.slak.app.ui.components.SlakScreenTitle
+import `in`.slak.app.ui.components.SlakStatusBadge
 import `in`.slak.app.ui.components.slakTextFieldColors
 import `in`.slak.app.ui.motion.SlakBadgePop
 import `in`.slak.app.ui.motion.SlakCheckmarkDraw
@@ -76,6 +81,7 @@ import `in`.slak.core.split.SplitEngine
 fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val haptics = LocalHapticFeedback.current
     var showGoalForm by rememberSaveable { mutableStateOf(false) }
     var goalName by rememberSaveable { mutableStateOf("") }
     var goalTarget by rememberSaveable { mutableStateOf("") }
@@ -143,13 +149,16 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                         SlakOdometerText(
                             text = formatPaiseInr(state.safeToSpend.dailySafe.value),
                             color = if (state.safeToSpend.status == BudgetStatus.OVER_BUDGET) SlakColors.NegativeCoral else SlakColors.AccentLime,
-                            fontSize = 38.sp,
+                            fontSize = 36.sp,
                         )
+                        SlakStatusBadge(label = statusLabel, accent = statusCol)
                         Text(
                             "${formatPaiseInr(state.safeToSpend.poolPaise)} pool · ${state.safeToSpend.effectiveDays}d left",
                             color = SlakColors.TextMuted,
                             fontSize = 11.sp,
                             fontFamily = FontFamily.Monospace,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(start = 12.dp)) {
@@ -200,10 +209,12 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                                 confirmValueChange = { value ->
                                     when (value) {
                                         SwipeToDismissBoxValue.StartToEnd -> {
+                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                             holder.approvePendingAlert(alert)
                                             true
                                         }
                                         SwipeToDismissBoxValue.EndToStart -> {
+                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                             holder.dismissPendingAlert(alert.id)
                                             true
                                         }
@@ -268,7 +279,7 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
             }
         }
 
-        // Owed / Owe Strip with Odometer Transitions
+        // Owed / Owe Strip with Accent Stripes + Odometer Transitions
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Surface(
@@ -276,9 +287,12 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                     shape = RoundedCornerShape(20.dp),
                     color = SlakColors.Surface1,
                 ) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Owed to you", color = SlakColors.TextMuted, fontSize = 12.sp)
-                        SlakOdometerText(formatPaiseInr(state.owedToYouPaise, showPlus = true), SlakColors.PositiveEmerald, 18.sp)
+                    Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(4.dp).height(38.dp).clip(RoundedCornerShape(999.dp)).background(SlakColors.PositiveEmerald))
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Owed to you", color = SlakColors.TextMuted, fontSize = 11.sp, maxLines = 1)
+                            SlakOdometerText(formatPaiseInr(state.owedToYouPaise, showPlus = true), SlakColors.PositiveEmerald, 17.sp)
+                        }
                     }
                 }
                 Surface(
@@ -286,13 +300,16 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                     shape = RoundedCornerShape(20.dp),
                     color = SlakColors.Surface1,
                 ) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("You owe", color = SlakColors.TextMuted, fontSize = 12.sp)
-                        SlakOdometerText(
-                            if (state.youOwePaise > 0L) formatPaiseInr(-state.youOwePaise) else "₹0",
-                            SlakColors.NegativeCoral,
-                            18.sp,
-                        )
+                    Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(4.dp).height(38.dp).clip(RoundedCornerShape(999.dp)).background(SlakColors.NegativeCoral))
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("You owe", color = SlakColors.TextMuted, fontSize = 11.sp, maxLines = 1)
+                            SlakOdometerText(
+                                if (state.youOwePaise > 0L) formatPaiseInr(-state.youOwePaise) else "₹0",
+                                SlakColors.NegativeCoral,
+                                17.sp,
+                            )
+                        }
                     }
                 }
             }
@@ -419,11 +436,11 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                 SlakCard(modifier = Modifier.animateItem()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                            Column(Modifier.weight(1f)) {
-                                Text(e.merchantDisplay, color = SlakColors.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                                Text("${e.entryKind.name.replace('_', ' ')} · ${rec.category}", color = SlakColors.TextDim, fontSize = 11.sp)
+                            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                                Text(e.merchantDisplay, color = SlakColors.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("${e.entryKind.name.replace('_', ' ')} · ${rec.category}", color = SlakColors.TextDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Text(amtStr, color = amtColor, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                            Text(amtStr, color = amtColor, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             TextButton(onClick = { expandedId = if (expandedId == e.id) null else e.id }, modifier = Modifier.heightIn(min = 48.dp)) {

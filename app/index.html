@@ -8,18 +8,21 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
   <meta name="description" content="Slak read-only guest settlement link. Settle shared trip balances in 1 tap via UPI with no account required.">
-  <meta property="og:title" content="Slak — Guest UPI Settlement">
+  <meta property="og:title" content="Slak: Guest UPI Settlement">
   <meta property="og:description" content="View shared balances and pay via UPI without creating an account.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <title>Slak — Guest UPI Settlement</title>
+  <title>Slak · Guest UPI Settlement</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23E8D949'/%3E%3Cpath d='M20 42c1-12 10-21 24-22-1 14-10 23-24 22Z' fill='none' stroke='%230D1F17' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
   <div class="guest-wrap">
-    <main class="guest-shell" tabindex="-1">
-      <header class="topbar" style="position: static; border: 0; background: transparent; padding: 0 0 1rem;">
+    <div class="guest-shell">
+      <header class="topbar">
         <div class="brand">
           <span class="brand-mark" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -32,26 +35,29 @@
         <span class="badge badge-positive">Read-only · No login</span>
       </header>
 
-      <section class="card card-hero stack" aria-labelledby="guest-heading">
-        <div>
-          <p class="eyebrow">Android companion · Guest view</p>
-          <h1 id="guest-heading" style="font-size: 1.55rem; font-weight: 700; margin-top: 6px;">Shared UPI settlement</h1>
-          <p id="guest-subtitle" class="text-sm text-muted" style="margin-top: 6px;">
-            Open a share link generated from the Slak Android app to view simplified balances and pay via UPI. Zero personal budget data is ever shared.
-          </p>
-        </div>
+      <main id="main-content" tabindex="-1">
+        <section class="card card-hero stack" aria-labelledby="guest-heading">
+          <div class="hero-copy">
+            <p class="eyebrow">Android companion · Guest view</p>
+            <h1 id="guest-heading" class="hero-title">Shared UPI settlement</h1>
+            <p id="guest-subtitle" class="text-sm text-muted measure">
+              Open a share link generated from the <span translate="no">Slak</span> Android app to view simplified balances and pay via UPI. Zero personal budget data is ever shared.
+            </p>
+          </div>
 
-        <div id="guest-balances" class="stack-sm"></div>
+          <div id="guest-balances" class="stack-sm"></div>
 
-        <hr class="divider">
+          <hr class="divider">
 
-        <div class="stack-sm">
-          <p class="text-xs text-dim">Want local-first budgeting &amp; instant bill splitting on Android?</p>
-          <a class="btn btn-primary btn-full" href="https://github.com/KuroToShiroNeko/Slak/releases/latest" rel="noopener noreferrer">Download Slak Android APK</a>
-        </div>
-      </section>
-    </main>
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+          <div class="stack-sm">
+            <p class="text-xs text-dim">Want local-first budgeting and instant bill splitting on Android?</p>
+            <a class="btn btn-primary btn-full" href="https://github.com/KuroToShiroNeko/Slak/releases/latest" rel="noopener noreferrer">Download Slak Android APK</a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <script type="module" src="./guest.mjs"></script>

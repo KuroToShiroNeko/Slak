@@ -5,6 +5,8 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -45,8 +50,10 @@ import `in`.slak.app.BuildConfig
 import `in`.slak.app.SlakStateHolder
 import `in`.slak.app.SlakUiState
 import `in`.slak.app.ui.components.SlakCard
+import `in`.slak.app.ui.components.SlakIcons
 import `in`.slak.app.ui.components.SlakScreenTitle
 import `in`.slak.app.ui.components.slakTextFieldColors
+import `in`.slak.app.ui.motion.SlakMotionTokens
 import `in`.slak.app.ui.motion.slakPressScale
 import `in`.slak.app.ui.theme.SlakColors
 
@@ -55,12 +62,13 @@ fun PrivacyScreen(
     holder: SlakStateHolder,
     state: SlakUiState,
     isDarkTheme: Boolean = true,
-    onToggleTheme: () -> Unit = {},
+    onToggleTheme: (Offset?) -> Unit = {},
     onReplayWelcome: () -> Unit = {},
     onEditBudget: () -> Unit,
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    var switchCenter by remember { mutableStateOf<Offset?>(null) }
     var armedDelete by remember { mutableStateOf(false) }
     var showBackupExportDialog by remember { mutableStateOf(false) }
     var showBackupRestoreDialog by remember { mutableStateOf(false) }
@@ -239,11 +247,22 @@ fun PrivacyScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("APPEARANCE & PRIVACY", color = SlakColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Dark forest theme", color = SlakColors.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                        Text(if (isDarkTheme) "Deep forest · High contrast lime" else "Light botanical · High contrast", color = SlakColors.TextDim, fontSize = 11.sp)
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (isDarkTheme) SlakIcons.Moon(color = SlakColors.AccentLime, size = 18.dp)
+                        else SlakIcons.Sun(color = SlakColors.AccentLime, size = 18.dp)
+                        Column {
+                            Text("Dark forest theme", color = SlakColors.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(if (isDarkTheme) "Deep forest · High contrast lime" else "Light botanical · High contrast", color = SlakColors.TextDim, fontSize = 11.sp)
+                        }
                     }
-                    Switch(checked = isDarkTheme, onCheckedChange = { onToggleTheme() })
+                    Switch(
+                        checked = isDarkTheme,
+                        onCheckedChange = { onToggleTheme(switchCenter) },
+                        modifier = Modifier.onGloballyPositioned { coords ->
+                            val pos = coords.positionInRoot()
+                            switchCenter = Offset(pos.x + coords.size.width / 2f, pos.y + coords.size.height / 2f)
+                        },
+                    )
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -280,7 +299,7 @@ fun PrivacyScreen(
             }
         }
 
-        SlakCard {
+        SlakCard(modifier = Modifier.animateContentSize(tween(SlakMotionTokens.UI_MS, easing = SlakMotionTokens.EaseOutQuint))) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("ZERO-KNOWLEDGE BACKUP (DRIVE / FILES)", color = SlakColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                 val exportInteraction = remember { MutableInteractionSource() }

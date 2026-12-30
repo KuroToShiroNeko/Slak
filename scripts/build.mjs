@@ -6,7 +6,7 @@ fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(path.join(distDir, 'core'), { recursive: true });
 
 // Copy lean read-only Guest Web Link companion assets
-for (const file of ['index.html', 'styles.css', 'parser.mjs', 'guest.mjs']) {
+for (const file of ['index.html', 'styles.css', 'parser.mjs', 'guest.mjs', 'manifest.webmanifest']) {
   fs.copyFileSync(path.join('app', file), path.join(distDir, file));
 }
 

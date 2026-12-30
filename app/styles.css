@@ -6,6 +6,7 @@
   --surface-2: #1A3A28;
   --surface-3: #214632;
   --border: rgba(184, 203, 184, 0.14);
+  --border-top: rgba(213, 232, 213, 0.24);
   --text-primary: #EBF2EC;
   --text-muted: #B8CBB8;
   --text-dim: #9DB4A0;
@@ -13,8 +14,8 @@
   --accent-ink: #0D1F17;
   --positive: #4ADE80;
   --positive-soft: rgba(74, 222, 128, 0.15);
-  --shadow-card: 0 1px 2px rgba(4, 16, 10, 0.55), 0 12px 32px -8px rgba(4, 16, 10, 0.65);
-  --shadow-cta: 0 2px 6px rgba(4, 16, 10, 0.4), 0 12px 28px -8px rgba(232, 217, 73, 0.28);
+  --shadow-card: 0 1px 2px rgba(4, 16, 10, 0.55), 0 16px 38px -10px rgba(4, 16, 10, 0.68);
+  --shadow-cta: 0 2px 6px rgba(4, 16, 10, 0.4), 0 12px 28px -8px rgba(232, 217, 73, 0.30);
   --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -25,7 +26,9 @@
   --duration-exit: 180ms;
   --duration-reduced: 120ms;
   --radius-hero: 28px;
-  --radius-card: 22px;
+  --radius-inset: 20px;
+  /* Concentric inner radius: max(12px, hero - inset padding) */
+  --radius-inner: 16px;
   --radius-control: 14px;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
@@ -44,13 +47,30 @@ html {
 body {
   margin: 0;
   min-height: 100svh;
-  background: radial-gradient(120% 80% at 50% 0%, #143726 0%, var(--bg-canvas) 62%);
+  background:
+    radial-gradient(70% 50% at 18% 8%, rgba(232, 217, 73, 0.08) 0%, transparent 65%),
+    radial-gradient(80% 60% at 85% 22%, rgba(74, 222, 128, 0.10) 0%, transparent 65%),
+    radial-gradient(120% 80% at 50% 0%, #143726 0%, var(--bg-canvas) 62%);
   color: var(--text-primary);
 }
 
 ::selection { background: var(--accent); color: var(--accent-ink); }
 h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 100;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+.skip-link:focus { left: 12px; }
 
 .guest-wrap {
   min-height: 100svh;
@@ -70,6 +90,7 @@ p { margin: 0; text-wrap: pretty; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 0 0 1rem;
 }
 
 .brand {
@@ -99,16 +120,15 @@ p { margin: 0; text-wrap: pretty; }
 }
 
 .card {
-  background: linear-gradient(145deg in oklab, #1C3E2B 0%, #193726 35%, #163122 70%, #132A1D 100%);
+  background: linear-gradient(145deg in oklab, #1E422E 0%, #173424 45%, #12281C 100%);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-top-color: var(--border-top);
+  border-radius: var(--radius-hero);
   box-shadow: var(--shadow-card);
-  padding: 1.25rem;
+  padding: var(--radius-inset);
 }
 
 .card-hero {
-  border-radius: var(--radius-hero);
-  padding: 1.5rem;
   animation: slak-card-enter var(--duration-enter) var(--ease-out-quint) both;
 }
 
@@ -123,10 +143,29 @@ p { margin: 0; text-wrap: pretty; }
   }
 }
 
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hero-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.measure {
+  max-width: 60ch;
+}
+
 .stack { display: flex; flex-direction: column; gap: 1rem; }
 .stack-sm { display: flex; flex-direction: column; gap: 0.65rem; }
-.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
 .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.entry-party { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 
 .eyebrow {
   font-family: var(--font-mono);
@@ -138,18 +177,21 @@ p { margin: 0; text-wrap: pretty; }
 
 .stat-value {
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.1;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .text-accent { color: var(--accent); }
 .text-muted { color: var(--text-muted); }
 .text-dim { color: var(--text-dim); }
-.text-sm { font-size: 0.875rem; line-height: 1.45; }
+.text-sm { font-size: 0.875rem; line-height: 1.5; }
 .text-xs { font-size: 0.78rem; line-height: 1.45; }
 .font-semibold { font-weight: 600; }
-.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
 .badge {
   display: inline-flex;
@@ -189,7 +231,8 @@ p { margin: 0; text-wrap: pretty; }
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--duration-micro) var(--ease-out-cubic),
               opacity var(--duration-ui) var(--ease-out-cubic),
-              background-color var(--duration-ui) var(--ease-out-cubic);
+              background-color var(--duration-ui) var(--ease-out-cubic),
+              border-color var(--duration-ui) var(--ease-out-cubic);
 }
 .btn:active { transform: scale(0.97); }
 .btn-full { width: 100%; }
@@ -198,8 +241,12 @@ p { margin: 0; text-wrap: pretty; }
 .btn-sm { min-height: 48px; padding: 0 14px; font-size: 0.8rem; }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover { opacity: 0.93; transform: translateY(-1px); }
-  .btn-ghost:hover { color: var(--text-primary); background: rgba(184, 203, 184, 0.08); }
+  .btn-primary:hover { opacity: 0.94; transform: translateY(-1px); }
+  .btn-ghost:hover {
+    color: var(--text-primary);
+    background: rgba(184, 203, 184, 0.08);
+    border-color: rgba(184, 203, 184, 0.28);
+  }
 }
 
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
@@ -210,12 +257,15 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 
 .entry-item {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 1rem;
-  border-radius: 20px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 0.95rem;
+  border-radius: var(--radius-inner);
   background: var(--surface-1);
   border: 1px solid var(--border);
+  border-top-color: rgba(213, 232, 213, 0.16);
+  animation: slak-card-enter var(--duration-enter) var(--ease-out-quint) both;
 }
 
 .avatar-mono {
@@ -282,7 +332,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-hero {
+  .card-hero, .entry-item {
     animation: slak-fade-only var(--duration-reduced) ease-out both;
   }
   .btn, .toast {

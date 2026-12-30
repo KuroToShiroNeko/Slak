@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -27,10 +28,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.slak.app.SlakStateHolder
@@ -58,6 +62,7 @@ fun SplitScreen(holder: SlakStateHolder, state: SlakUiState) {
     var error by remember { mutableStateOf<String?>(null) }
     var pendingDupConfirm by remember { mutableStateOf(false) }
     var justPosted by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
 
     val parsed = remember(input, state.rules) { ExpenseNlpParser.parse(input, state.rules).getOrNull() }
 
@@ -96,6 +101,7 @@ fun SplitScreen(holder: SlakStateHolder, state: SlakUiState) {
                     onValueChange = { input = it; error = null; pendingDupConfirm = false; justPosted = false },
                     label = { Text("e.g. 1200 dinner split friend1 friend2") },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     colors = slakTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -187,6 +193,7 @@ fun SplitScreen(holder: SlakStateHolder, state: SlakUiState) {
                         } else if (res != null) {
                             error = res
                         } else {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             input = ""
                             pendingDupConfirm = false
                             justPosted = true

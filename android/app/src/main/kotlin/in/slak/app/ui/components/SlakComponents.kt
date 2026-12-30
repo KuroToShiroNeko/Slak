@@ -30,12 +30,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SnackbarData
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -457,11 +461,82 @@ fun SlakMorphSubmitButton(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     SlakCheckmarkDraw(color = SlakColors.OnAccent, size = 18.dp, strokeWidth = 2.4.dp)
-                    Text(confirmedLabel, fontWeight = FontWeight.Bold)
+                    Text(
+                        confirmedLabel,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             } else {
-                Text(label, fontWeight = FontWeight.Bold)
+                Text(
+                    label,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
         }
+    }
+}
+
+/**
+ * Styled floating pill SnackbarHost matching the Slak forest design system.
+ */
+@Composable
+fun SlakSnackbarHost(hostState: SnackbarHostState) {
+    SnackbarHost(hostState = hostState) { data: SnackbarData ->
+        Box(
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(SlakColors.Surface3)
+                .border(1.dp, SlakColors.AccentLime.copy(alpha = 0.40f), RoundedCornerShape(999.dp))
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SlakIcons.Spark(color = SlakColors.AccentLime, size = 14.dp)
+                Text(
+                    text = data.visuals.message,
+                    color = SlakColors.TextPrimary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * WCAG SC 1.4.1 status badge: pairs color with explicit text label + dot indicator.
+ */
+@Composable
+fun SlakStatusBadge(
+    label: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(accent.copy(alpha = 0.14f))
+            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(999.dp))
+            .padding(horizontal = 9.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(accent))
+        Text(
+            text = label,
+            color = accent,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }

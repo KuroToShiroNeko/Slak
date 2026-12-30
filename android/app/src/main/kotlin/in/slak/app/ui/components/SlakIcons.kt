@@ -177,4 +177,70 @@ object SlakIcons {
             drawPath(p, color = color)
         }
     }
+
+    @Composable
+    fun Copy(color: Color, size: Dp = 16.dp, modifier: Modifier = Modifier) {
+        Canvas(modifier = modifier.size(size).clearAndSetSemantics {}) {
+            val w = this.size.width
+            val h = this.size.height
+            val sw = w * 0.10f
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(w * 0.34f, h * 0.34f),
+                size = Size(w * 0.52f, h * 0.52f),
+                cornerRadius = CornerRadius(w * 0.10f),
+                style = Stroke(width = sw),
+            )
+            val back = Path().apply {
+                moveTo(w * 0.28f, h * 0.64f)
+                lineTo(w * 0.20f, h * 0.64f)
+                lineTo(w * 0.20f, h * 0.20f)
+                lineTo(w * 0.64f, h * 0.20f)
+                lineTo(w * 0.64f, h * 0.28f)
+            }
+            drawPath(back, color = color, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
+
+    @Composable
+    fun Sun(color: Color, size: Dp = 18.dp, modifier: Modifier = Modifier) {
+        Canvas(modifier = modifier.size(size).clearAndSetSemantics {}) {
+            val w = this.size.width
+            val h = this.size.height
+            val c = Offset(w / 2f, h / 2f)
+            val sw = w * 0.10f
+            drawCircle(color, radius = w * 0.20f, center = c, style = Stroke(width = sw))
+            for (i in 0 until 8) {
+                val a = i * (kotlin.math.PI / 4.0)
+                val r1 = w * 0.33f
+                val r2 = w * 0.43f
+                drawLine(
+                    color,
+                    Offset(c.x + (kotlin.math.cos(a) * r1).toFloat(), c.y + (kotlin.math.sin(a) * r1).toFloat()),
+                    Offset(c.x + (kotlin.math.cos(a) * r2).toFloat(), c.y + (kotlin.math.sin(a) * r2).toFloat()),
+                    strokeWidth = sw,
+                    cap = StrokeCap.Round,
+                )
+            }
+        }
+    }
+
+    @Composable
+    fun Moon(color: Color, size: Dp = 18.dp, modifier: Modifier = Modifier) {
+        Canvas(modifier = modifier.size(size).clearAndSetSemantics {}) {
+            val w = this.size.width
+            val h = this.size.height
+            val sw = w * 0.10f
+            val moon = Path().apply {
+                moveTo(w * 0.78f, h * 0.60f)
+                cubicTo(w * 0.62f, h * 0.70f, w * 0.40f, h * 0.62f, w * 0.38f, h * 0.42f)
+                cubicTo(w * 0.36f, h * 0.28f, w * 0.45f, h * 0.17f, w * 0.56f, h * 0.13f)
+                cubicTo(w * 0.30f, h * 0.13f, w * 0.14f, h * 0.36f, w * 0.20f, h * 0.60f)
+                cubicTo(w * 0.27f, h * 0.84f, w * 0.56f, h * 0.92f, w * 0.76f, h * 0.74f)
+                cubicTo(w * 0.78f, h * 0.70f, w * 0.79f, h * 0.65f, w * 0.78f, h * 0.60f)
+                close()
+            }
+            drawPath(moon, color = color, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
 }

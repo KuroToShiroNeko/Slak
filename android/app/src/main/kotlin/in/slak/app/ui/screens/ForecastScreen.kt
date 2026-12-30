@@ -1,5 +1,7 @@
 package `in`.slak.app.ui.screens
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,7 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.slak.app.SlakStateHolder
@@ -36,6 +40,7 @@ import `in`.slak.app.ui.components.SlakCard
 import `in`.slak.app.ui.components.SlakErrorText
 import `in`.slak.app.ui.components.SlakScreenTitle
 import `in`.slak.app.ui.components.slakTextFieldColors
+import `in`.slak.app.ui.motion.SlakMotionTokens
 import `in`.slak.app.ui.motion.SlakOdometerText
 import `in`.slak.app.ui.motion.SlakProgressBar
 import `in`.slak.app.ui.motion.slakPressScale
@@ -74,7 +79,7 @@ fun ForecastScreen(holder: SlakStateHolder, state: SlakUiState) {
             }
         }
 
-        SlakCard {
+        SlakCard(modifier = Modifier.animateContentSize(tween(SlakMotionTokens.UI_MS, easing = SlakMotionTokens.EaseOutQuint))) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("CATEGORY ENVELOPES", color = SlakColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                 state.envelopes.forEach { env ->
@@ -84,7 +89,14 @@ fun ForecastScreen(holder: SlakStateHolder, state: SlakUiState) {
                     val pct = ((spent.toFloat() / env.capPaise.toFloat()) * 100f).toInt()
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("${env.category}: ${formatPaiseInr(spent)} / ${formatPaiseInr(env.capPaise)}", color = if (over) SlakColors.NegativeCoral else SlakColors.TextPrimary, fontSize = 12.sp)
+                            Text(
+                                "${env.category}: ${formatPaiseInr(spent)} / ${formatPaiseInr(env.capPaise)}",
+                                color = if (over) SlakColors.NegativeCoral else SlakColors.TextPrimary,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                            )
                             TextButton(onClick = { holder.removeEnvelope(env.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Remove", color = SlakColors.TextDim, fontSize = 11.sp) }
                         }
                         SlakProgressBar(
@@ -94,8 +106,8 @@ fun ForecastScreen(holder: SlakStateHolder, state: SlakUiState) {
                         )
                     }
                 }
-                OutlinedTextField(value = envCat, onValueChange = { envCat = it; envError = null }, label = { Text("Category") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = envCap, onValueChange = { envCap = it; envError = null }, label = { Text("Monthly cap (₹)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = envCat, onValueChange = { envCat = it; envError = null }, label = { Text("Category") }, singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = envCap, onValueChange = { envCap = it; envError = null }, label = { Text("Monthly cap (₹)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
                 SlakErrorText(envError)
                 val saveEnvInteraction = remember { MutableInteractionSource() }
                 OutlinedButton(
@@ -114,17 +126,24 @@ fun ForecastScreen(holder: SlakStateHolder, state: SlakUiState) {
             }
         }
 
-        SlakCard {
+        SlakCard(modifier = Modifier.animateContentSize(tween(SlakMotionTokens.UI_MS, easing = SlakMotionTokens.EaseOutQuint))) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("IF-THEN AUTO-RULES", color = SlakColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                 state.rules.forEach { r ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("If \"${r.keyword}\" → ${r.category}", color = SlakColors.TextPrimary, fontSize = 12.sp)
+                        Text(
+                            "If \"${r.keyword}\" → ${r.category}",
+                            color = SlakColors.TextPrimary,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp),
+                        )
                         TextButton(onClick = { holder.removeRule(r.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Remove", color = SlakColors.TextDim, fontSize = 11.sp) }
                     }
                 }
-                OutlinedTextField(value = ruleKey, onValueChange = { ruleKey = it; ruleError = null }, label = { Text("Keyword") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = ruleCat, onValueChange = { ruleCat = it; ruleError = null }, label = { Text("Target category") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = ruleKey, onValueChange = { ruleKey = it; ruleError = null }, label = { Text("Keyword") }, singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = ruleCat, onValueChange = { ruleCat = it; ruleError = null }, label = { Text("Target category") }, singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
                 SlakErrorText(ruleError)
                 val saveRuleInteraction = remember { MutableInteractionSource() }
                 OutlinedButton(

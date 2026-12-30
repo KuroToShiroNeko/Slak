@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,6 +57,7 @@ import androidx.glance.appwidget.updateAll
 import `in`.slak.app.data.SlakDatabase
 import `in`.slak.app.ui.components.SlakAuroraBackdrop
 import `in`.slak.app.ui.components.SlakIcons
+import `in`.slak.app.ui.components.SlakSnackbarHost
 import `in`.slak.app.ui.motion.SlakBadgePop
 import `in`.slak.app.ui.motion.SlakFadeThrough
 import `in`.slak.app.ui.motion.SlakMotionTokens
@@ -98,13 +98,15 @@ class MainActivity : ComponentActivity() {
             val wipeScope = rememberCoroutineScope()
             val wipeProgress = remember { Animatable(0f) }
             var wipeColor by remember { mutableStateOf(Color.Transparent) }
+            var wipeOrigin by remember { mutableStateOf<Offset?>(null) }
 
-            val toggleThemeWithWipe: () -> Unit = {
+            val toggleThemeWithWipe: (Offset?) -> Unit = { origin ->
                 val targetDark = !isDarkTheme
                 if (reducedMotion) {
                     isDarkTheme = targetDark
                     uiPrefs.edit().putBoolean(KEY_DARK_THEME, targetDark).apply()
                 } else {
+                    wipeOrigin = origin
                     wipeColor = if (targetDark) Color(0xFF0F2F1F) else Color(0xFFF5F9F6)
                     wipeScope.launch {
                         wipeProgress.snapTo(0f)
@@ -165,7 +167,7 @@ class MainActivity : ComponentActivity() {
                         (state.profile == null && showWelcome) || (showWelcome && !editingBudget && state.profile != null && uiPrefs.getBoolean(KEY_REPLAY_WELCOME, false)) -> {
                             Scaffold(
                                 containerColor = Color.Transparent,
-                                snackbarHost = { SnackbarHost(snackbars) },
+                                snackbarHost = { SlakSnackbarHost(snackbars) },
                             ) { innerPadding ->
                                 Box(Modifier.fillMaxSize().padding(innerPadding)) {
                                     WelcomeScreen(
@@ -183,7 +185,7 @@ class MainActivity : ComponentActivity() {
                         state.profile == null || editingBudget -> {
                             Scaffold(
                                 containerColor = Color.Transparent,
-                                snackbarHost = { SnackbarHost(snackbars) },
+                                snackbarHost = { SlakSnackbarHost(snackbars) },
                             ) { innerPadding ->
                                 Box(Modifier.fillMaxSize().padding(innerPadding)) {
                                     OnboardingScreen(
@@ -203,7 +205,7 @@ class MainActivity : ComponentActivity() {
                         else -> {
                             Scaffold(
                                 containerColor = Color.Transparent,
-                                snackbarHost = { SnackbarHost(snackbars) },
+                                snackbarHost = { SlakSnackbarHost(snackbars) },
                                 bottomBar = {
                                     SlakFloatingNavBar(
                                         activeTab = state.activeTab,
@@ -242,7 +244,7 @@ class MainActivity : ComponentActivity() {
                         val p = wipeProgress.value
                         val alpha = if (p <= 0.55f) p / 0.55f else (1f - p) / 0.45f
                         Canvas(modifier = Modifier.fillMaxSize().clearAndSetSemantics {}) {
-                            val origin = Offset(size.width * 0.85f, size.height * 0.35f)
+                            val origin = wipeOrigin ?: Offset(size.width * 0.85f, size.height * 0.35f)
                             val maxRadius = hypot(size.width, size.height)
                             drawCircle(
                                 color = wipeColor.copy(alpha = alpha * 0.92f),

@@ -2,7 +2,7 @@ package `in`.slak.app.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -38,6 +38,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -51,6 +54,7 @@ import `in`.slak.app.ui.motion.rememberReducedMotion
 import `in`.slak.app.ui.motion.slakPressScale
 import `in`.slak.app.ui.theme.SlakColors
 import kotlinx.coroutines.launch
+import kotlin.math.absoluteValue
 
 private data class WelcomeSlide(
     val eyebrow: String,
@@ -105,6 +109,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
     val pagerState = rememberPagerState(pageCount = { welcomeSlides.size })
     val scope = rememberCoroutineScope()
     val reduced = rememberReducedMotion()
+    val haptics = LocalHapticFeedback.current
     val ctaInteraction = remember { MutableInteractionSource() }
     val isLast = pagerState.currentPage == welcomeSlides.lastIndex
 
@@ -148,14 +153,25 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
             }
         }
 
-        // Interactive 3D Hero Pager
+        // Interactive 3D Hero Pager with Carousel Depth (#9: scale + alpha + parallax linked to offset)
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) { page ->
             val slide = welcomeSlides[page]
+            val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        if (!reduced) {
+                            val s = 1f - 0.08f * pageOffset
+                            scaleX = s
+                            scaleY = s
+                            alpha = 1f - 0.42f * pageOffset
+                            translationX = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction) * -28f
+                        }
+                    },
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 // Live 3D motion graphic centerpiece (drag to orbit!)
@@ -243,7 +259,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
 
         Spacer(Modifier.height(20.dp))
 
-        // Animated pill pagination indicator
+        // Compositor-only pagination indicator (scales via graphicsLayer, never animates layout width!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -251,20 +267,21 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
         ) {
             repeat(welcomeSlides.size) { index ->
                 val active = index == pagerState.currentPage
-                val dotWidth by animateDpAsState(
-                    targetValue = if (active) 28.dp else 8.dp,
+                val pillScale by animateFloatAsState(
+                    targetValue = if (active) 1f else 0.30f,
                     animationSpec = if (reduced) {
                         tween(SlakMotionTokens.REDUCED_FADE_MS)
                     } else {
                         spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMedium)
                     },
-                    label = "dotWidth",
+                    label = "pillScale",
                 )
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 4.dp)
+                        .padding(horizontal = 3.dp)
                         .height(8.dp)
-                        .width(dotWidth)
+                        .width(26.dp)
+                        .graphicsLayer { scaleX = pillScale }
                         .clip(CircleShape)
                         .background(if (active) SlakColors.AccentLime else SlakColors.Border),
                 )
@@ -273,9 +290,10 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
 
         Spacer(Modifier.height(18.dp))
 
-        // Primary Tactile CTA
+        // Primary Tactile CTA with Haptic Feedback
         Button(
             onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 if (isLast) {
                     onGetStarted()
                 } else {
