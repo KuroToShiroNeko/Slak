@@ -1,6 +1,16 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0F2F1F">
+    <meta name="description" content="Slak Pulse Home: Real-time Safe-to-Spend balance, net receivables, and recent split activity in a local-first ledger.">
+    <meta property="og:title" content="Slak — Pulse Home">
+    <meta property="og:description" content="See your true Safe-to-Spend balance and split group bills without wrecking your personal budget.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="view-transition" content="same-origin">
     <title>Slak — Pulse Home</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
@@ -8,155 +18,300 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0D1F17; color: #F4F5F7; margin: 0; }
-        .tabular-nums { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
-        .slak-card { 
-            background: linear-gradient(135deg, #1A3A28 0%, #152E20 100%); 
-            border: 1px solid #264D3A; 
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); 
-            backdrop-filter: blur(4px);
+        :root {
+            color-scheme: dark;
+            --slak-bg-canvas: #0D1F17;
+            --slak-bg-screen: #0F2F1F;
+            --slak-surface-1: #152E20;
+            --slak-surface-2: #1A3A28;
+            --slak-surface-3: #214632;
+            --slak-border: rgba(184, 203, 184, 0.14);
+            --slak-border-strong: #264D3A;
+            --slak-text-primary: #EBF2EC;
+            --slak-text-muted: #B8CBB8;
+            --slak-text-dim: #9DB4A0;
+            --slak-accent: #E8D949;
+            --slak-positive: #4ADE80;
+            --slak-negative: #FCA5A5;
+            --slak-negative-accent: #FF7A7A;
+            --slak-shadow: 0 1px 2px rgba(4, 16, 10, 0.55), 0 12px 32px -8px rgba(4, 16, 10, 0.65);
+            --slak-shadow-cta: 0 2px 6px rgba(4, 16, 10, 0.4), 0 12px 28px -8px rgba(232, 217, 73, 0.28);
+            --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
+            --radius-hero: 32px;
+            --radius-card: 24px;
+            --radius-icon: 12px;
         }
-        .slak-glow-lime { text-shadow: 0 0 15px rgba(232, 217, 73, 0.4); }
-        .slak-scrollbar::-webkit-scrollbar { width: 0px; height: 0px; }
-        .glossy-overlay { background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%); }
-        .dot-pattern { background-image: radial-gradient(#264D3A 1px, transparent 1px); background-size: 24px 24px; }
-        
-        /* View Transition Styles */
-        @view-transition {
-            navigation: auto;
+        html {
+            background-color: var(--slak-bg-canvas);
+            color: var(--slak-text-primary);
         }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--slak-bg-canvas);
+            color: var(--slak-text-primary);
+            margin: 0;
+            font-optical-sizing: auto;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        ::selection { background-color: var(--slak-accent); color: var(--slak-bg-canvas); }
+        h1, h2, h3 { text-wrap: balance; }
+        p { text-wrap: pretty; }
+        .tabular-nums { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+        .mono-id { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums slashed-zero; }
+        .slak-card {
+            background: linear-gradient(145deg in oklab, #1C3E2B 0%, #193726 32%, #163122 68%, #132A1D 100%);
+            border: 1px solid var(--slak-border);
+            box-shadow: var(--slak-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .slak-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .glossy-overlay {
+            background: linear-gradient(180deg in oklab, rgba(235, 242, 236, 0.06) 0%, rgba(235, 242, 236, 0.025) 30%, rgba(235, 242, 236, 0) 100%);
+        }
+        .slak-glow-lime { text-shadow: 0 0 18px rgba(232, 217, 73, 0.28); }
+        .slak-scrollbar {
+            scrollbar-width: none;
+            overscroll-behavior: contain;
+            scroll-padding-top: 16px;
+            scroll-padding-bottom: 160px;
+        }
+        .slak-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
+        .interactive-control {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            transition: transform 180ms var(--ease-out-ui), opacity 180ms var(--ease-out-ui);
+        }
+        .interactive-control:active { transform: scale(0.97); }
+        @media (hover: hover) {
+            .interactive-card:hover { background: linear-gradient(145deg in oklab, #214632 0%, #1C3E2B 35%, #173424 100%); }
+            .interactive-btn:hover { opacity: 0.92; }
+        }
+        a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+            outline: 2px solid var(--slak-accent);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 4px var(--slak-bg-canvas);
+        }
+        .svg-pulse-group {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: slak-pulse 2.2s var(--ease-out-ui) infinite;
+        }
+        @keyframes slak-pulse {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        @view-transition { navigation: auto; }
         ::view-transition-old(main-content) {
-            animation: 0.25s ease-out both fade-out;
+            animation: 160ms var(--ease-out-ui) both fade-out;
         }
         ::view-transition-new(main-content) {
-            animation: 0.25s ease-in 0.1s both fade-in;
+            animation: 220ms var(--ease-out-ui) 40ms both fade-in;
         }
         @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) {
+            .svg-pulse-group { animation: none; opacity: 0.35; }
+            .interactive-control { transition: opacity 120ms ease-out; }
+            .interactive-control:active { transform: none; }
+            ::view-transition-old(main-content),
+            ::view-transition-new(main-content) { animation-duration: 120ms; }
+        }
     </style>
 </head>
 <body>
-    <div class="w-full h-screen flex flex-col bg-[#0F2F1F] relative overflow-hidden" data-sd-id="1">
-        <!-- Dynamic Header -->
-        <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" style="view-transition-name: page-header"></sd-component>
+    <div class="w-full h-[100dvh] flex flex-col bg-[#0F2F1F] relative overflow-hidden" data-sd-id="1">
+        <!-- Skip link for keyboard navigation -->
+        <a id="skip-to-main-pulse" href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-[#E8D949] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0D1F17]">Skip to main content</a>
+
+        <!-- Live region for status updates -->
+        <div role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+        <!-- Persistent Header -->
+        <div class="shrink-0 pt-[env(safe-area-inset-top,0px)]" style="view-transition-name: page-header" data-sd-id="2">
+            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;, &quot;userAvatarUrl&quot;: &quot;https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan&quot;}"></sd-component>
+        </div>
 
         <!-- Main Content Area -->
-        <main class="flex-1 overflow-y-auto px-6 pb-40 slak-scrollbar" style="view-transition-name: main-content" data-sd-id="2">
-            
+        <main id="main-content" tabindex="-1" class="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-40 slak-scrollbar" style="view-transition-name: main-content" data-sd-id="3">
+
+            <!-- Quiet Local-First Status Bar -->
+            <div class="flex items-center justify-between gap-2 mb-4 px-1" data-sd-id="4">
+                <h1 class="text-lg font-semibold leading-tight tracking-tight text-[#EBF2EC]" data-sd-id="5">Pulse</h1>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#152E20] border border-[rgba(184,203,184,0.14)] px-3 py-1 text-[11px] font-medium text-[#B8CBB8] whitespace-nowrap shrink-0" data-sd-id="6">
+                    <iconify-icon icon="lucide:shield-check" class="text-[#4ADE80] text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                    Local-only · Saved
+                </span>
+            </div>
+
             <!-- Hero Card: Safe-to-Spend -->
-            <div class="slak-card rounded-[40px] p-8 mb-6 relative overflow-hidden" data-sd-id="3">
-                <div class="glossy-overlay absolute inset-0 pointer-events-none" data-sd-id="4"></div>
-                <p class="text-xs text-[#A8B8A8] uppercase tracking-[0.2em] mb-3 font-semibold" data-sd-id="5">Safe-to-Spend Today</p>
-                <div class="flex items-baseline gap-2 mb-6" data-sd-id="6">
-                    <span class="text-6xl font-bold tabular-nums text-[#E8D949] slak-glow-lime" data-sd-id="7">₹640</span>
-                    <span class="text-[#A8B8A8] text-sm font-medium" data-sd-id="8">INR</span>
-                </div>
-                
-                <!-- Smooth Wave Graphic (SVG Hero Curve) -->
-                <div class="h-16 w-full mb-6" data-sd-id="9">
-                    <svg class="w-full h-full" viewBox="0 0 100 20" preserveAspectRatio="none" data-sd-id="10">
-                        <defs>
-                            <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" style="stop-color:#22C55E;stop-opacity:0.2"></stop>
-                                <stop offset="50%" style="stop-color:#E8D949;stop-opacity:0.8"></stop>
-                                <stop offset="100%" style="stop-color:#22C55E;stop-opacity:0.2"></stop>
-                            </linearGradient>
-                        </defs>
-                        <path d="M0 15 Q 25 2, 50 15 T 100 8" stroke="#E8D949" fill="transparent" stroke-width="2.5" stroke-linecap="round"></path>
-                        <circle cx="50" cy="15" r="3" fill="#E8D949" class="animate-pulse"></circle>
-                    </svg>
-                </div>
-
-                <div class="flex justify-between items-center" data-sd-id="11">
-                    <p class="text-[12px] text-[#A8B8A8] font-medium tracking-wide" data-sd-id="12">₹18,400 safe for next 14 days</p>
-                    <div class="bg-[#E8D949]/10 px-3 py-1 rounded-full" data-sd-id="13">
-                        <span class="text-[10px] text-[#E8D949] font-bold tracking-widest uppercase" data-sd-id="14">Steady</span>
+            <section aria-labelledby="safe-spend-label" class="slak-card rounded-[32px] p-6 mb-4" data-sd-id="7">
+                <div class="glossy-overlay absolute inset-0 pointer-events-none" data-sd-id="8"></div>
+                <div class="relative z-10" data-sd-id="9">
+                    <div class="flex items-center justify-between gap-2 mb-2" data-sd-id="10">
+                        <p id="safe-spend-label" class="text-[11px] text-[#B8CBB8] uppercase tracking-[0.14em] font-medium" data-sd-id="11">Safe-to-spend today</p>
+                        <span class="inline-flex items-center gap-1 bg-[#E8D949]/15 border border-[#E8D949]/30 px-2.5 py-1 rounded-full text-[11px] text-[#E8D949] font-semibold whitespace-nowrap shrink-0" data-sd-id="12">
+                            <iconify-icon icon="lucide:check-circle-2" class="text-xs shrink-0" aria-hidden="true"></iconify-icon>
+                            Steady pace
+                        </span>
                     </div>
+
+                    <div class="flex items-baseline gap-2 mb-4" data-sd-id="13">
+                        <span class="text-5xl font-bold leading-none tabular-nums text-[#E8D949] slak-glow-lime" data-sd-id="14">₹640</span>
+                        <span class="text-[#B8CBB8] text-sm font-medium" translate="no" data-sd-id="15">INR</span>
+                    </div>
+
+                    <!-- Smooth Wave Graphic (SVG Hero Curve) -->
+                    <div class="h-14 w-full mb-4" data-sd-id="16">
+                        <svg class="w-full h-full" viewBox="0 0 100 20" preserveAspectRatio="none" role="img" aria-labelledby="hero-wave-title" data-sd-id="17">
+                            <title id="hero-wave-title">Safe-to-spend pace steady over the next 14 days</title>
+                            <defs>
+                                <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#4ADE80;stop-opacity:0.35"></stop>
+                                    <stop offset="50%" style="stop-color:#E8D949;stop-opacity:0.9"></stop>
+                                    <stop offset="100%" style="stop-color:#4ADE80;stop-opacity:0.35"></stop>
+                                </linearGradient>
+                            </defs>
+                            <path d="M0 15 Q 25 3, 50 14 T 100 8" stroke="url(#curveGrad)" fill="transparent" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                            <g transform="translate(50, 14)">
+                                <circle r="3" fill="#E8D949" class="svg-pulse-group"></circle>
+                                <circle r="2.2" fill="#E8D949"></circle>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <p class="text-xs text-[#B8CBB8] leading-normal tabular-nums" data-sd-id="18">₹18,400 safe for next 14&nbsp;days after fixed bills</p>
                 </div>
+            </section>
+
+            <!-- Net Spend Strip (Color + Icon + Text per SC 1.4.1) -->
+            <div class="grid grid-cols-2 gap-3 mb-7" data-sd-id="19">
+                <a id="owed-receivables-link" href="#owed-receivables" class="slak-card interactive-control interactive-card rounded-[24px] p-4 border-l-[3px] border-l-[#4ADE80] flex flex-col min-w-0 min-h-[84px]" data-sd-id="20">
+                    <span class="inline-flex items-center gap-1.5 text-xs text-[#B8CBB8] font-medium mb-2 whitespace-nowrap" data-sd-id="21">
+                        <iconify-icon icon="lucide:arrow-down-left" class="text-[#4ADE80] text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                        Owed to you
+                    </span>
+                    <span class="text-[#4ADE80] font-bold tabular-nums text-xl leading-none mt-auto" data-sd-id="22">+₹4,250</span>
+                </a>
+                <a id="owe-payables-link" href="#owe-payables" class="slak-card interactive-control interactive-card rounded-[24px] p-4 border-l-[3px] border-l-[#FF7A7A] flex flex-col min-w-0 min-h-[84px]" data-sd-id="23">
+                    <span class="inline-flex items-center gap-1.5 text-xs text-[#B8CBB8] font-medium mb-2 whitespace-nowrap" data-sd-id="24">
+                        <iconify-icon icon="lucide:arrow-up-right" class="text-[#FCA5A5] text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                        You owe
+                    </span>
+                    <span class="text-[#FCA5A5] font-bold tabular-nums text-xl leading-none mt-auto" data-sd-id="25">−₹850</span>
+                </a>
             </div>
 
-            <!-- Net Spend Strip -->
-            <div class="grid grid-cols-2 gap-4 mb-10" data-sd-id="15">
-                <a href="#owed-receivables" class="slak-card rounded-[32px] p-5 border-l-4 border-l-[#22C55E] group" data-sd-id="16">
-                    <p class="text-[10px] text-[#A8B8A8] uppercase tracking-widest mb-1" data-sd-id="17">Owed to You</p>
-                    <span class="text-[#22C55E] font-bold tabular-nums text-xl group-hover:slak-glow-lime transition-all" data-sd-id="18">+₹4,250</span>
-                </a>
-                <a href="#owe-payables" class="slak-card rounded-[32px] p-5 border-l-4 border-l-[#EF4444] group" data-sd-id="19">
-                    <p class="text-[10px] text-[#A8B8A8] uppercase tracking-widest mb-1" data-sd-id="20">You Owe</p>
-                    <span class="text-[#EF4444] font-bold tabular-nums text-xl group-hover:text-red-400 transition-all" data-sd-id="21">-₹850</span>
-                </a>
-            </div>
+            <!-- 1-Tap Pending UPI Capture (PRD Retention Loop) -->
+            <section aria-label="Pending UPI alert" class="mb-7 rounded-[24px] bg-[#152E20] border border-dashed border-[#264D3A] p-4" data-sd-id="26">
+                <div class="flex items-start justify-between gap-3 mb-3" data-sd-id="27">
+                    <div class="min-w-0 flex-1" data-sd-id="28">
+                        <p class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#E8D949] uppercase tracking-[0.14em] mb-1" data-sd-id="29">
+                            <iconify-icon icon="lucide:zap" class="text-xs shrink-0" aria-hidden="true"></iconify-icon>
+                            <span translate="no">UPI</span> detected · 1&nbsp;alert merged
+                        </p>
+                        <p class="text-sm font-semibold text-[#EBF2EC] leading-snug" data-sd-id="30">₹180 at Chai Point</p>
+                    </div>
+                    <span class="text-[11px] text-[#9DB4A0] mono-id shrink-0" data-sd-id="31">2&nbsp;m ago</span>
+                </div>
+                <div class="flex flex-wrap gap-2" data-sd-id="32">
+                    <button type="button" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#E8D949] text-[#0D1F17] text-xs font-semibold leading-none whitespace-nowrap inline-flex items-center gap-1.5" data-sd-id="33">
+                        <iconify-icon icon="lucide:check" class="text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                        Log food
+                    </button>
+                    <a id="pending-upi-split-link" href="https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#1A3A28] border border-[rgba(184,203,184,0.18)] text-[#EBF2EC] text-xs font-medium leading-none whitespace-nowrap inline-flex items-center gap-1.5" data-sd-id="34">
+                        <iconify-icon icon="lucide:users" class="text-sm text-[#4ADE80] shrink-0" aria-hidden="true"></iconify-icon>
+                        Split bill
+                    </a>
+                    <button type="button" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-transparent border border-[rgba(184,203,184,0.18)] text-[#B8CBB8] text-xs font-medium leading-none whitespace-nowrap" data-sd-id="35">Ignore</button>
+                </div>
+            </section>
 
             <!-- Activity Feed -->
-            <div class="mb-10" data-sd-id="22">
-                <div class="flex justify-between items-center mb-6 px-1" data-sd-id="23">
-                    <h3 class="text-xs font-mono text-[#A8B8A8] uppercase tracking-[0.25em]" data-sd-id="24">Recent Activity</h3>
-                    <iconify-icon icon="lucide:sliders-horizontal" class="text-[#A8B8A8] text-lg opacity-60"></iconify-icon>
+            <section aria-labelledby="recent-activity-heading" class="mb-7" data-sd-id="36">
+                <div class="flex justify-between items-center mb-3 px-1" data-sd-id="37">
+                    <h2 id="recent-activity-heading" class="text-[11px] font-mono text-[#B8CBB8] uppercase tracking-[0.16em]" data-sd-id="38">Recent activity</h2>
+                    <button type="button" aria-label="Filter recent activity" class="interactive-control min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[#B8CBB8]" data-sd-id="39">
+                        <iconify-icon icon="lucide:sliders-horizontal" class="text-lg shrink-0" aria-hidden="true"></iconify-icon>
+                    </button>
                 </div>
-                
-                <div class="space-y-4" data-sd-id="25">
-                    <!-- Swiggy Entry -->
-                    <div class="slak-card p-5 rounded-[32px] flex items-center gap-5" data-sd-id="26">
-                        <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shrink-0 shadow-[0_8px_16px_rgba(252,128,25,0.15)]" data-sd-id="27">
-                            <iconify-icon icon="simple-icons:swiggy" class="text-[#fc8019] text-2xl"></iconify-icon>
+
+                <div class="space-y-3" data-sd-id="40">
+                    <!-- Swiggy Split Entry -->
+                    <article class="slak-card rounded-[24px] p-4 flex items-center gap-3.5" data-sd-id="41">
+                        <div class="w-11 h-11 rounded-[12px] bg-[#EBF2EC] flex items-center justify-center shrink-0" data-sd-id="42">
+                            <iconify-icon icon="simple-icons:swiggy" class="text-[#D9650E] text-xl" aria-hidden="true"></iconify-icon>
                         </div>
-                        <div class="flex-1" data-sd-id="28">
-                            <div class="flex justify-between items-start" data-sd-id="29">
-                                <span class="font-semibold text-[15px]" data-sd-id="30">Swiggy</span>
-                                <span class="font-bold tabular-nums text-[#F4F5F7]" data-sd-id="31">₹500</span>
+                        <div class="flex-1 min-w-0 relative z-10" data-sd-id="43">
+                            <div class="flex justify-between items-baseline gap-2" data-sd-id="44">
+                                <span class="font-semibold text-[15px] text-[#EBF2EC] truncate" data-sd-id="45">Swiggy</span>
+                                <span class="font-bold tabular-nums text-[15px] text-[#EBF2EC] shrink-0" data-sd-id="46">₹500</span>
                             </div>
-                            <div class="flex justify-between items-center mt-1" data-sd-id="32">
-                                <div class="flex items-center gap-2" data-sd-id="33">
-                                    <span class="text-[11px] text-[#A8B8A8]" data-sd-id="34">Food &amp; Dining</span>
-                                    <span class="w-1 h-1 bg-[#264D3A] rounded-full" data-sd-id="35"></span>
-                                    <span class="text-[10px] text-[#22C55E] font-bold uppercase tracking-widest" data-sd-id="36">Split 4</span>
+                            <div class="flex justify-between items-center gap-2 mt-1" data-sd-id="47">
+                                <div class="flex items-center gap-2 min-w-0" data-sd-id="48">
+                                    <span class="text-xs text-[#B8CBB8] truncate" data-sd-id="49">Food &amp; dining</span>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#4ADE80]/15 px-2 py-0.5 text-[11px] text-[#4ADE80] font-medium whitespace-nowrap shrink-0" data-sd-id="50">
+                                        <iconify-icon icon="lucide:split" class="text-[11px] shrink-0" aria-hidden="true"></iconify-icon>
+                                        Split 4
+                                    </span>
                                 </div>
-                                <span class="text-[9px] text-[#64748B] font-mono" data-sd-id="37">PAID ₹2,000</span>
+                                <span class="text-[11px] text-[#9DB4A0] mono-id whitespace-nowrap shrink-0" data-sd-id="51">Paid ₹2,000</span>
                             </div>
                         </div>
-                    </div>
+                    </article>
 
-                    <!-- Uber Entry -->
-                    <div class="slak-card p-5 rounded-[32px] flex items-center gap-5 opacity-90" data-sd-id="38">
-                        <div class="w-12 h-12 rounded-2xl bg-black border border-[#264D3A] flex items-center justify-center shrink-0 shadow-lg" data-sd-id="39">
-                            <iconify-icon icon="simple-icons:uber" class="text-white text-2xl"></iconify-icon>
+                    <!-- Uber Personal Entry -->
+                    <article class="slak-card rounded-[24px] p-4 flex items-center gap-3.5" data-sd-id="52">
+                        <div class="w-11 h-11 rounded-[12px] bg-[#0D1F17] border border-[rgba(184,203,184,0.2)] flex items-center justify-center shrink-0" data-sd-id="53">
+                            <iconify-icon icon="simple-icons:uber" class="text-[#EBF2EC] text-xl" aria-hidden="true"></iconify-icon>
                         </div>
-                        <div class="flex-1" data-sd-id="40">
-                            <div class="flex justify-between items-start" data-sd-id="41">
-                                <span class="font-semibold text-[15px]" data-sd-id="42">Uber</span>
-                                <span class="font-bold tabular-nums text-[#EF4444]" data-sd-id="43">₹240</span>
+                        <div class="flex-1 min-w-0 relative z-10" data-sd-id="54">
+                            <div class="flex justify-between items-baseline gap-2" data-sd-id="55">
+                                <span class="font-semibold text-[15px] text-[#EBF2EC] truncate" data-sd-id="56">Uber</span>
+                                <span class="font-bold tabular-nums text-[15px] text-[#FCA5A5] shrink-0" data-sd-id="57">−₹240</span>
                             </div>
-                            <div class="flex justify-between items-center mt-1" data-sd-id="44">
-                                <span class="text-[11px] text-[#A8B8A8]" data-sd-id="45">Transport</span>
-                                <span class="text-[10px] text-[#A8B8A8] opacity-60 font-bold uppercase tracking-widest" data-sd-id="46">Personal</span>
+                            <div class="flex justify-between items-center gap-2 mt-1" data-sd-id="58">
+                                <span class="text-xs text-[#B8CBB8] truncate" data-sd-id="59">Transport</span>
+                                <span class="text-[11px] text-[#9DB4A0] font-medium whitespace-nowrap shrink-0" data-sd-id="60">Personal</span>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 </div>
-            </div>
+            </section>
 
-            <!-- Sinking Fund Peek (From Budget Hub Context) -->
-            <div class="slak-card p-6 rounded-[32px] border-dashed border-[#264D3A]" data-sd-id="47">
-                <div class="flex justify-between items-center mb-4" data-sd-id="48">
-                    <div class="flex items-center gap-3" data-sd-id="49">
-                        <iconify-icon icon="lucide:mountain" class="text-[#E8D949] text-xl"></iconify-icon>
-                        <span class="text-xs font-bold uppercase tracking-widest" data-sd-id="50">Ladakh Trip 2024</span>
+            <!-- Sinking Fund Peek -->
+            <section aria-labelledby="sinking-fund-heading" class="rounded-[24px] bg-[#152E20] border border-dashed border-[#264D3A] p-5" data-sd-id="61">
+                <div class="flex justify-between items-center gap-2 mb-3" data-sd-id="62">
+                    <div class="flex items-center gap-2.5 min-w-0" data-sd-id="63">
+                        <iconify-icon icon="lucide:mountain" class="text-[#E8D949] text-lg shrink-0" aria-hidden="true"></iconify-icon>
+                        <h2 id="sinking-fund-heading" class="text-sm font-semibold text-[#EBF2EC] truncate" data-sd-id="64">Ladakh trip 2026</h2>
                     </div>
-                    <span class="text-[10px] font-mono text-[#22C55E]" data-sd-id="51">76%</span>
+                    <span class="text-xs font-mono tabular-nums text-[#4ADE80] font-medium shrink-0" data-sd-id="65">76% funded</span>
                 </div>
-                <div class="h-1.5 bg-[#0F2F1F] rounded-full overflow-hidden mb-2" data-sd-id="52">
-                    <div class="w-[76%] h-full bg-[#E8D949] rounded-full" data-sd-id="53"></div>
+                <div class="h-2 bg-[#0D1F17] rounded-full overflow-hidden mb-2" role="progressbar" aria-valuenow="76" aria-valuemin="0" aria-valuemax="100" aria-label="Ladakh trip 2026 savings progress" data-sd-id="66">
+                    <div class="w-[76%] h-full bg-[#E8D949] rounded-full" data-sd-id="67"></div>
                 </div>
-            </div>
+                <p class="text-xs text-[#B8CBB8] tabular-nums" data-sd-id="68">₹15,200 of ₹20,000 goal</p>
+            </section>
         </main>
 
         <!-- Floating Action Layer -->
-        <sd-component componentid="1d58a073-5026-4fe4-af7a-4d4ded6ae583" name="NLPQuickBar" class="z-30" style="view-transition-name: nlp-bar"></sd-component>
+        <div class="z-30 shrink-0" style="view-transition-name: nlp-bar" data-sd-id="69">
+            <sd-component componentid="1d58a073-5026-4fe4-af7a-4d4ded6ae583" name="NLPQuickBar"></sd-component>
+        </div>
 
         <!-- Persistent Footer Navigation -->
-        <footer class="shrink-0 pb-[34px] bg-[#0F2F1F]/90 backdrop-blur-md z-40" data-sd-id="54">
+        <footer class="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#0F2F1F]/95 backdrop-blur-md border-t border-[rgba(184,203,184,0.1)] z-40" data-sd-id="70">
             <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;pulse&quot;,&quot;pulseHref&quot;:&quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;,&quot;activityHref&quot;:&quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;,&quot;vaultHref&quot;:&quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;,&quot;privacyHref&quot;:&quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;}" style="view-transition-name: main-nav"></sd-component>
         </footer>
     </div>
-
-</body></html>
+</body>
+</html>

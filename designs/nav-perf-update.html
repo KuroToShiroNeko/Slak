@@ -1,348 +1,426 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Slak</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0D1F17">
+    <meta name="description" content="Slak UI Showcase: Local-first personal finance, Safe-to-Spend budgeting, smart bill splitting, and Slak Pro pricing.">
+    <meta property="og:title" content="Slak — Core Screens Showcase">
+    <meta property="og:description" content="Split bills without wrecking your personal budget. Explore Pulse, Smart Input, Flow Forecast, and Slak Pro.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="view-transition" content="same-origin">
     <link rel="prefetch" href="https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev" as="document">
     <link rel="prefetch" href="https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev" as="document">
     <link rel="prefetch" href="https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev" as="document">
     <link rel="prefetch" href="https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev" as="document">
+    <title>Slak — Core Screens Showcase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0D1F17; color: #F4F5F7; margin: 0; }
-        .tabular-nums { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
-        .slak-card { 
-            background: linear-gradient(135deg, #1A3A28 0%, #152E20 100%); 
-            border: 1px solid #264D3A; 
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); 
-            backdrop-filter: blur(4px);
+        :root {
+            color-scheme: dark;
+            --slak-bg-canvas: #0D1F17;
+            --slak-bg-screen: #0F2F1F;
+            --slak-surface-1: #152E20;
+            --slak-surface-2: #1A3A28;
+            --slak-border: rgba(184, 203, 184, 0.14);
+            --slak-border-strong: #264D3A;
+            --slak-text-primary: #EBF2EC;
+            --slak-text-muted: #B8CBB8;
+            --slak-text-dim: #9DB4A0;
+            --slak-accent: #E8D949;
+            --slak-positive: #4ADE80;
+            --slak-negative: #FCA5A5;
+            --slak-negative-accent: #FF7A7A;
+            --slak-shadow: 0 1px 2px rgba(4, 16, 10, 0.55), 0 12px 32px -8px rgba(4, 16, 10, 0.65);
+            --slak-frame-shadow: 0 12px 24px -8px rgba(4, 16, 10, 0.6), 0 40px 80px -20px rgba(4, 16, 10, 0.8);
+            --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
         }
-        .slak-glow-lime { text-shadow: 0 0 15px rgba(232, 217, 73, 0.4); }
-        .slak-scrollbar::-webkit-scrollbar { width: 0px; height: 0px; }
-        .mobile-frame { 
-            width: 375px; 
-            height: 812px; 
-            background: #0F2F1F; 
-            position: relative; 
-            overflow-y: auto; 
-            overflow-x: hidden; 
-            border: 12px solid #1A3A28; 
-            border-radius: 48px; 
-            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.7); 
+        html {
+            background-color: var(--slak-bg-canvas);
+            color: var(--slak-text-primary);
         }
-        .dot-pattern { background-image: radial-gradient(#264D3A 1px, transparent 1px); background-size: 24px 24px; }
-        .glossy-overlay { background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%); }
-
-        html { background-color: #0D1F17; }
-        @view-transition { navigation: auto; }
-        ::view-transition { background-color: #0D1F17; }
-
-        ::view-transition-old(main-nav),
-        ::view-transition-new(main-nav),
-        ::view-transition-old(app-header),
-        ::view-transition-new(app-header) {
-            animation: none;
-            mix-blend-mode: normal;
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--slak-bg-canvas);
+            color: var(--slak-text-primary);
+            margin: 0;
+            font-optical-sizing: auto;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
-
-        ::view-transition-old(main-content) {
-            animation: 0.25s ease-out both fade-out;
+        ::selection { background-color: var(--slak-accent); color: var(--slak-bg-canvas); }
+        h1, h2, h3, h4 { text-wrap: balance; }
+        p { text-wrap: pretty; }
+        .tabular-nums { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+        .mono-id { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums slashed-zero; }
+        .slak-card {
+            background: linear-gradient(145deg in oklab, #1C3E2B 0%, #193726 32%, #163122 68%, #132A1D 100%);
+            border: 1px solid var(--slak-border);
+            box-shadow: var(--slak-shadow);
+            position: relative;
+            overflow: hidden;
         }
-        ::view-transition-new(main-content) {
-            animation: 0.25s ease-in 0.1s both fade-in;
+        .slak-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
-
-        @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
-        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-
-        ::view-transition-old(root),
-        ::view-transition-new(root) {
-            animation: none;
-            mix-blend-mode: normal;
+        .glossy-overlay {
+            background: linear-gradient(180deg in oklab, rgba(235, 242, 236, 0.06) 0%, rgba(235, 242, 236, 0.025) 30%, rgba(235, 242, 236, 0) 100%);
+        }
+        .slak-glow-lime { text-shadow: 0 0 16px rgba(232, 217, 73, 0.28); }
+        .slak-scrollbar { scrollbar-width: none; overscroll-behavior: contain; }
+        .slak-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
+        .mobile-frame {
+            width: 100%;
+            max-width: 375px;
+            min-height: 760px;
+            background: var(--slak-bg-screen);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #1A3A28;
+            border-radius: 44px;
+            box-shadow: var(--slak-frame-shadow);
+        }
+        .interactive-control {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            transition: transform 180ms var(--ease-out-ui), opacity 180ms var(--ease-out-ui);
+        }
+        .interactive-control:active { transform: scale(0.97); }
+        @media (hover: hover) {
+            .interactive-btn:hover { opacity: 0.92; }
+        }
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid var(--slak-accent);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 4px var(--slak-bg-canvas);
+        }
+        .svg-pulse-group {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: slak-pulse 2.2s var(--ease-out-ui) infinite;
+        }
+        @keyframes slak-pulse {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .svg-pulse-group { animation: none; opacity: 0.35; }
+            .interactive-control { transition: opacity 120ms ease-out; }
+            .interactive-control:active { transform: none; }
         }
     </style>
 </head>
 <body>
-    <div class="min-h-screen p-8 md:p-20 flex flex-col items-center space-y-32">
-        
-        <!-- Header Section -->
-        <header class="text-center max-w-2xl">
-            <div class="flex justify-center mb-6">
-                <div class="w-16 h-16 bg-[#E8D949] rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(232,217,73,0.3)]">
-                    <iconify-icon icon="lucide:leaf" class="text-[#0D1F17] text-3xl"></iconify-icon>
+    <div class="min-h-[100svh] w-full max-w-6xl mx-auto px-5 py-12 md:py-20 flex flex-col gap-16">
+        <a id="skip-to-screens" href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-[#E8D949] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0D1F17]">Skip to screens</a>
+
+        <!-- Left-aligned Editorial Header (Anti-AI-Slop) -->
+        <header class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 border-b border-[rgba(184,203,184,0.14)] pb-8">
+            <div class="space-y-3 max-w-[58ch]">
+                <div class="inline-flex items-center gap-3">
+                    <div class="w-11 h-11 bg-[#E8D949] rounded-full flex items-center justify-center shrink-0">
+                        <iconify-icon icon="lucide:leaf" class="text-[#0D1F17] text-2xl" aria-hidden="true"></iconify-icon>
+                    </div>
+                    <span class="text-xs font-mono text-[#B8CBB8] uppercase tracking-[0.16em]">Android MVP · Design v2</span>
                 </div>
+                <h1 class="text-3xl md:text-4xl font-bold leading-tight tracking-tight text-[#EBF2EC]">
+                    <span translate="no">Slak</span> core screens
+                </h1>
+                <p class="text-sm md:text-base text-[#B8CBB8] leading-relaxed">
+                    Local-first personal finance and bill splitting. Split a ₹1,200 dinner into ₹300 personal food spend and ₹900 receivable without cloud <span translate="no">SMS</span> scraping.
+                </p>
             </div>
-            <h1 class="text-4xl font-bold tracking-tighter mb-4 uppercase italic">Slak</h1>
-            <p class="text-[#A8B8A8] text-lg">Refined, nature-inspired finance ledger.</p>
+            <div class="flex flex-wrap gap-2 shrink-0">
+                <a id="open-pulse-draft" href="https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#E8D949] text-[#0D1F17] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+                    Open Pulse
+                    <iconify-icon icon="lucide:arrow-up-right" class="text-sm" aria-hidden="true"></iconify-icon>
+                </a>
+                <a id="open-profile-draft" href="https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#152E20] border border-[rgba(184,203,184,0.18)] text-[#EBF2EC] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+                    Privacy &amp; profile
+                </a>
+            </div>
         </header>
 
-        <!-- Screen 1: Pulse Home -->
-        <section class="flex flex-col items-center">
-            <span class="text-xs font-mono mb-8 text-[#A8B8A8] uppercase tracking-[0.2em]">Screen 01 — Pulse</span>
-            <div class="mobile-frame flex flex-col relative">
-                <!-- Top Bar -->
-                <sd-component componentId="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" style="view-transition-name: app-header;" props='{"userAvatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Daniel"}'></sd-component>
-                <header class="px-6 pt-12 pb-4 flex justify-between items-center hidden">
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm font-medium">May 2024</span>
-                        <iconify-icon icon="lucide:chevron-down" class="text-xs"></iconify-icon>
-                    </div>
-                    <div class="flex gap-4">
-                        <iconify-icon icon="lucide:bell" class="text-xl opacity-50"></iconify-icon>
-                        <div class="w-9 h-9 rounded-full bg-[#1A3A28] border border-[#264D3A] flex items-center justify-center p-0.5">
-                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Daniel" class="w-full h-full rounded-full" alt="User">
+        <!-- Asymmetric 2-column Gallery -->
+        <main id="main-content" tabindex="-1" class="grid grid-cols-1 lg:grid-cols-2 gap-12 justify-items-center items-start">
+
+            <!-- Screen 01: Pulse Home -->
+            <section class="w-full flex flex-col items-center">
+                <div class="w-full max-w-[375px] flex items-center justify-between mb-4 px-1">
+                    <span class="text-xs font-mono text-[#B8CBB8] uppercase tracking-[0.16em]">01 · Pulse</span>
+                    <a id="showcase-pulse-link" href="https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev" class="interactive-control text-xs font-medium text-[#E8D949] whitespace-nowrap">Full screen</a>
+                </div>
+                <div class="mobile-frame flex flex-col">
+                    <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;, &quot;userAvatarUrl&quot;: &quot;https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan&quot;}"></sd-component>
+
+                    <div class="flex-1 px-5 pb-6 overflow-y-auto slak-scrollbar">
+                        <div class="slak-card rounded-[32px] p-6 mb-3">
+                            <div class="glossy-overlay absolute inset-0 pointer-events-none"></div>
+                            <div class="relative z-10">
+                                <p class="text-[11px] text-[#B8CBB8] uppercase tracking-[0.14em] mb-2">Safe-to-spend today</p>
+                                <div class="flex items-baseline gap-2 mb-4">
+                                    <span class="text-5xl font-bold leading-none tabular-nums text-[#E8D949] slak-glow-lime">₹640</span>
+                                    <span class="text-[#B8CBB8] text-xs font-medium">left</span>
+                                </div>
+                                <div class="h-12 w-full mb-3">
+                                    <svg class="w-full h-full" viewBox="0 0 100 20" preserveAspectRatio="none" role="img" aria-label="Safe-to-spend trend curve">
+                                        <path d="M0 15 Q 25 5, 50 14 T 96 9" stroke="#E8D949" fill="transparent" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                        <g transform="translate(96, 9)">
+                                            <circle r="3" fill="#E8D949" class="svg-pulse-group"></circle>
+                                            <circle r="2" fill="#E8D949"></circle>
+                                        </g>
+                                    </svg>
+                                </div>
+                                <p class="text-xs text-[#B8CBB8] tabular-nums">₹18,400 safe for next 14&nbsp;days</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mb-6">
+                            <div class="slak-card rounded-[24px] p-4 border-l-[3px] border-l-[#4ADE80]">
+                                <p class="text-xs text-[#B8CBB8] mb-1.5 relative z-10">Owed to you</p>
+                                <span class="text-[#4ADE80] font-bold tabular-nums text-lg relative z-10">+₹4,250</span>
+                            </div>
+                            <div class="slak-card rounded-[24px] p-4 border-l-[3px] border-l-[#FF7A7A]">
+                                <p class="text-xs text-[#B8CBB8] mb-1.5 relative z-10">You owe</p>
+                                <span class="text-[#FCA5A5] font-bold tabular-nums text-lg relative z-10">−₹850</span>
+                            </div>
+                        </div>
+
+                        <h2 class="text-[11px] font-mono text-[#B8CBB8] uppercase tracking-[0.16em] mb-3 px-1">Recent activity</h2>
+                        <div class="space-y-3">
+                            <div class="slak-card rounded-[24px] p-4 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-[12px] bg-[#EBF2EC] flex items-center justify-center shrink-0 relative z-10">
+                                    <iconify-icon icon="simple-icons:swiggy" class="text-[#D9650E] text-xl" aria-hidden="true"></iconify-icon>
+                                </div>
+                                <div class="flex-1 min-w-0 relative z-10">
+                                    <div class="flex justify-between items-baseline gap-2">
+                                        <span class="font-semibold text-sm text-[#EBF2EC] truncate">Swiggy</span>
+                                        <span class="font-bold text-sm tabular-nums text-[#EBF2EC] shrink-0">₹500</span>
+                                    </div>
+                                    <div class="flex justify-between items-center gap-2 mt-0.5">
+                                        <span class="text-xs text-[#B8CBB8]">Food &amp; dining</span>
+                                        <span class="text-[11px] text-[#4ADE80] bg-[#4ADE80]/15 px-2 py-0.5 rounded-full whitespace-nowrap">Split 4</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slak-card rounded-[24px] p-4 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-[12px] bg-[#0D1F17] border border-[rgba(184,203,184,0.2)] flex items-center justify-center shrink-0 relative z-10">
+                                    <iconify-icon icon="simple-icons:uber" class="text-[#EBF2EC] text-xl" aria-hidden="true"></iconify-icon>
+                                </div>
+                                <div class="flex-1 min-w-0 relative z-10">
+                                    <div class="flex justify-between items-baseline gap-2">
+                                        <span class="font-semibold text-sm text-[#EBF2EC] truncate">Uber</span>
+                                        <span class="font-bold text-sm tabular-nums text-[#FCA5A5] shrink-0">−₹240</span>
+                                    </div>
+                                    <div class="flex justify-between items-center gap-2 mt-0.5">
+                                        <span class="text-xs text-[#B8CBB8]">Transport</span>
+                                        <span class="text-[11px] text-[#9DB4A0]">Personal</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </header>
 
-                <!-- Main Content -->
-                <main class="flex-1 px-6 pb-24 overflow-y-auto slak-scrollbar" style="view-transition-name: main-content;">
-                    <!-- Hero Card -->
-                    <div class="slak-card rounded-[32px] p-6 mb-4 relative overflow-hidden">
+                    <sd-component componentid="1d58a073-5026-4fe4-af7a-4d4ded6ae583" name="NLPQuickBar" props="{&quot;showQuickBar&quot;: true}"></sd-component>
+                    <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;: &quot;pulse&quot;, &quot;pulseHref&quot;: &quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;, &quot;activityHref&quot;: &quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;, &quot;vaultHref&quot;: &quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;, &quot;privacyHref&quot;: &quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;}"></sd-component>
+                </div>
+            </section>
+
+            <!-- Screen 02: Smart Input -->
+            <section class="w-full flex flex-col items-center">
+                <div class="w-full max-w-[375px] flex items-center justify-between mb-4 px-1">
+                    <span class="text-xs font-mono text-[#B8CBB8] uppercase tracking-[0.16em]">02 · Smart input</span>
+                    <a id="showcase-input-link" href="https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev" class="interactive-control text-xs font-medium text-[#E8D949] whitespace-nowrap">Full screen</a>
+                </div>
+                <div class="mobile-frame flex flex-col justify-end">
+                    <div class="absolute inset-0 bg-[#07130D]/65" aria-hidden="true"></div>
+                    <div class="relative z-10 bg-[#173424] rounded-t-[36px] border-t border-[rgba(184,203,184,0.18)] pt-4 px-6 pb-8">
+                        <div class="w-11 h-1.5 bg-[#B8CBB8]/30 rounded-full mx-auto mb-6" aria-hidden="true"></div>
+                        <p class="text-lg font-medium text-[#EBF2EC] mb-3">1200 dinner split <span class="text-[#E8D949]">arav yash dhruv</span></p>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="bg-[#4ADE80]/15 border border-[#4ADE80]/30 px-3 py-1 rounded-full text-xs text-[#4ADE80] font-semibold tabular-nums">₹1,200 paid</span>
+                            <span class="bg-[#152E20] border border-[rgba(184,203,184,0.16)] px-3 py-1 rounded-full text-xs text-[#B8CBB8]">Food &amp; dining</span>
+                            <span class="bg-[#E8D949]/15 border border-[#E8D949]/35 px-3 py-1 rounded-full text-xs text-[#E8D949] font-semibold tabular-nums">4&nbsp;people · ₹300 each</span>
+                        </div>
+                        <div class="rounded-[18px] bg-[#0F2F1F]/80 border border-[rgba(184,203,184,0.14)] p-4 grid grid-cols-2 gap-3 mb-5">
+                            <div>
+                                <p class="text-[11px] text-[#B8CBB8] mb-1">Your net spend</p>
+                                <p class="text-lg font-bold tabular-nums text-[#E8D949]">₹300</p>
+                            </div>
+                            <div class="border-l border-[rgba(184,203,184,0.14)] pl-3">
+                                <p class="text-[11px] text-[#B8CBB8] mb-1">Receivable</p>
+                                <p class="text-lg font-bold tabular-nums text-[#4ADE80]">+₹900</p>
+                            </div>
+                        </div>
+                        <div class="bg-[#0F2F1F]/85 rounded-[16px] p-1.5 flex gap-1 mb-6 border border-[rgba(184,203,184,0.14)]">
+                            <span class="flex-1 min-h-[40px] flex items-center justify-center text-xs font-semibold bg-[#E8D949] text-[#0D1F17] rounded-[10px]">Equal</span>
+                            <span class="flex-1 min-h-[40px] flex items-center justify-center text-xs font-medium text-[#B8CBB8] rounded-[10px]">Exact</span>
+                            <span class="flex-1 min-h-[40px] flex items-center justify-center text-xs font-medium text-[#B8CBB8] rounded-[10px]">Shares</span>
+                        </div>
+                        <div class="flex gap-4 mb-6 overflow-x-auto slak-scrollbar">
+                            <div class="flex flex-col items-center shrink-0">
+                                <div class="w-14 h-14 rounded-full border-2 border-[#E8D949] p-0.5 bg-[#1A3A28] overflow-hidden">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Arav" width="52" height="52" loading="lazy" class="w-full h-full rounded-full object-cover" alt="Arav avatar">
+                                </div>
+                                <span class="text-xs mt-1.5 text-[#EBF2EC]">Arav</span>
+                            </div>
+                            <div class="flex flex-col items-center shrink-0">
+                                <div class="w-14 h-14 rounded-full border-2 border-[#E8D949] p-0.5 bg-[#1A3A28] overflow-hidden">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Yash" width="52" height="52" loading="lazy" class="w-full h-full rounded-full object-cover" alt="Yash avatar">
+                                </div>
+                                <span class="text-xs mt-1.5 text-[#EBF2EC]">Yash</span>
+                            </div>
+                            <div class="flex flex-col items-center shrink-0">
+                                <div class="w-14 h-14 rounded-full border-2 border-[#E8D949] p-0.5 bg-[#1A3A28] overflow-hidden">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dhruv" width="52" height="52" loading="lazy" class="w-full h-full rounded-full object-cover" alt="Dhruv avatar">
+                                </div>
+                                <span class="text-xs mt-1.5 text-[#EBF2EC]">Dhruv</span>
+                            </div>
+                        </div>
+                        <a id="smart-input-cta" href="https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev" class="interactive-control interactive-btn w-full min-h-[52px] bg-[#E8D949] text-[#0D1F17] font-semibold rounded-[20px] flex justify-between px-6 items-center">
+                            <span class="text-sm tabular-nums whitespace-nowrap">Log ₹300 net spend</span>
+                            <iconify-icon icon="lucide:arrow-right" class="text-lg shrink-0" aria-hidden="true"></iconify-icon>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Screen 06: Flow Forecast -->
+            <section class="w-full flex flex-col items-center">
+                <div class="w-full max-w-[375px] flex items-center justify-between mb-4 px-1">
+                    <span class="text-xs font-mono text-[#B8CBB8] uppercase tracking-[0.16em]">06 · Flow forecast</span>
+                    <a id="showcase-forecast-link" href="https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev" class="interactive-control text-xs font-medium text-[#E8D949] whitespace-nowrap">Full screen</a>
+                </div>
+                <div class="mobile-frame flex flex-col p-6 pt-10">
+                    <h2 class="text-2xl font-bold tracking-tight text-[#EBF2EC] mb-1">Flow forecast</h2>
+                    <p class="text-xs text-[#B8CBB8] mb-6">On-device spending velocity checks</p>
+
+                    <div class="slak-card p-5 rounded-[28px] mb-6">
                         <div class="glossy-overlay absolute inset-0 pointer-events-none"></div>
-                        <p class="text-xs text-[#A8B8A8] uppercase tracking-wider mb-2">Safe-to-Spend Today</p>
-                        <div class="flex items-baseline gap-2 mb-4">
-                            <span class="text-5xl font-bold tabular-nums text-[#E8D949] slak-glow-lime">₹640</span>
-                            <span class="text-[#A8B8A8] text-sm">left</span>
-                        </div>
-                        
-                        <!-- Wave Graphic -->
-                        <div class="h-12 w-full mb-4">
-                            <svg class="w-full h-full" viewBox="0 0 100 20" preserveAspectRatio="none">
-                                <path d="M0 15 Q 25 5, 50 15 T 100 10" stroke="#E8D949" fill="transparent" stroke-width="2" stroke-linecap="round" />
-                                <circle cx="100" cy="10" r="2" fill="#E8D949" />
-                            </svg>
-                        </div>
-
-                        <p class="text-[11px] text-[#A8B8A8]">₹18,400 safe for next 14 days</p>
-                    </div>
-
-                    <!-- Net Spend Strip -->
-                    <div class="grid grid-cols-2 gap-3 mb-8">
-                        <div class="slak-card rounded-3xl p-4 border-l-2 border-l-[#22C55E]">
-                            <p class="text-[10px] text-[#A8B8A8] uppercase mb-1">Owed to You</p>
-                            <span class="text-[#22C55E] font-bold tabular-nums">+₹4,250</span>
-                        </div>
-                        <div class="slak-card rounded-3xl p-4 border-l-2 border-l-[#FF5C5C]">
-                            <p class="text-[10px] text-[#A8B8A8] uppercase mb-1">You Owe</p>
-                            <span class="text-[#FF5C5C] font-bold tabular-nums">-₹850</span>
-                        </div>
-                    </div>
-
-                    <!-- Activity Feed -->
-                    <div>
-                        <h3 class="text-xs font-mono text-[#A8B8A8] uppercase tracking-widest mb-4">Recent Activity</h3>
-                        <div class="space-y-6">
-                            <div class="flex items-start gap-4">
-                                <div class="w-10 h-10 rounded-2xl bg-white flex items-center justify-center shrink-0 shadow-lg">
-                                    <iconify-icon icon="simple-icons:swiggy" class="text-[#fc8019] text-xl"></iconify-icon>
-                                </div>
-                                <div class="flex-1 border-b border-[#264D3A] pb-4">
-                                    <div class="flex justify-between items-start mb-1">
-                                        <span class="font-medium">Swiggy</span>
-                                        <span class="font-bold tabular-nums">₹500</span>
-                                    </div>
-                                    <div class="flex justify-between items-center">
-                                        <span class="text-xs text-[#A8B8A8]">Food &amp; Dining</span>
-                                        <span class="text-[10px] text-[#22C55E] bg-[#22C55E]/10 px-2 py-0.5 rounded-full">Split 4 ways</span>
-                                    </div>
-                                </div>
+                        <div class="relative z-10">
+                            <p class="text-[11px] font-mono text-[#B8CBB8] uppercase tracking-[0.14em] mb-4">Trend pulse · +12.4%</p>
+                            <div class="h-36 w-full relative">
+                                <svg class="w-full h-full overflow-visible" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Three-month net spend forecast chart">
+                                    <defs>
+                                        <linearGradient id="waveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#E8D949;stop-opacity:0.25"></stop>
+                                            <stop offset="100%" style="stop-color:#E8D949;stop-opacity:0"></stop>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M0 40 L0 30 Q 15 10, 30 25 T 60 15 T 96 6 L96 40 Z" fill="url(#waveGrad)"></path>
+                                    <path d="M0 30 Q 15 10, 30 25 T 60 15 T 96 6" stroke="#E8D949" fill="transparent" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                    <g transform="translate(96, 6)">
+                                        <circle r="3.5" fill="#E8D949" class="svg-pulse-group"></circle>
+                                        <circle r="2.2" fill="#E8D949"></circle>
+                                    </g>
+                                </svg>
                             </div>
-                            <div class="flex items-start gap-4">
-                                <div class="w-10 h-10 rounded-2xl bg-black border border-[#264D3A] flex items-center justify-center shrink-0 shadow-lg">
-                                    <iconify-icon icon="simple-icons:uber" class="text-white text-xl"></iconify-icon>
-                                </div>
-                                <div class="flex-1 border-b border-[#264D3A] pb-4">
-                                    <div class="flex justify-between items-start mb-1">
-                                        <span class="font-medium">Uber</span>
-                                        <span class="font-bold tabular-nums text-[#FF5C5C]">₹240</span>
-                                    </div>
-                                    <div class="flex justify-between items-center">
-                                        <span class="text-xs text-[#A8B8A8]">Transport</span>
-                                        <span class="text-[10px] text-[#A8B8A8]">Personal</span>
-                                    </div>
-                                </div>
+                            <div class="mt-4 flex justify-between text-[11px] text-[#B8CBB8] font-mono uppercase">
+                                <span>Oct</span>
+                                <span>Nov</span>
+                                <span>Dec</span>
+                                <span class="text-[#E8D949]">Jan (est.)</span>
                             </div>
                         </div>
                     </div>
-                </main>
 
-                <!-- NLP Quick Bar -->
-                <sd-component componentId="1d58a073-5026-4fe4-af7a-4d4ded6ae583" name="NLPQuickBar" props='{"showQuickBar": true}'></sd-component>
-                <div class="absolute bottom-8 left-6 right-6 z-20 hidden">
-                    <div class="bg-[#1A3A28]/95 backdrop-blur-xl border border-[#264D3A] rounded-full h-14 flex items-center px-5 gap-3 shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
-                        <iconify-icon icon="lucide:plus" class="text-[#E8D949] text-xl"></iconify-icon>
-                        <input type="text" placeholder="Type '450 dinner split'..." class="bg-transparent flex-1 text-sm outline-none placeholder:text-[#A8B8A8]">
-                        <iconify-icon icon="lucide:scan-face" class="text-[#A8B8A8] text-xl"></iconify-icon>
-                    </div>
-                </div>
-
-                <!-- Bottom Nav -->
-                <sd-component componentId="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" style="view-transition-name: main-nav;" props='{"activeItem": "pulse", "pulseHref": "https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev", "activityHref": "#activity", "vaultHref": "https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev", "privacyHref": "https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev"}'></sd-component>
-                <nav class="h-20 border-t border-[#264D3A] flex items-center justify-around px-4 bg-[#0F2F1F]/90 backdrop-blur-md hidden">
-                    <iconify-icon icon="lucide:mountain-snow" class="text-[#E8D949] text-2xl"></iconify-icon>
-                    <iconify-icon icon="lucide:list-tree" class="text-[#A8B8A8] text-2xl"></iconify-icon>
-                    <div class="w-6"></div>
-                    <iconify-icon icon="lucide:sprout" class="text-[#A8B8A8] text-2xl"></iconify-icon>
-                    <iconify-icon icon="lucide:lock" class="text-[#A8B8A8] text-2xl"></iconify-icon>
-                </nav>
-            </div>
-        </section>
-
-        <!-- Screen 2: Quick Entry Bottom Sheet -->
-        <section class="flex flex-col items-center">
-            <span class="text-xs font-mono mb-8 text-[#A8B8A8] uppercase tracking-[0.2em]">Screen 02 — Smart Input</span>
-            <div class="mobile-frame flex flex-col relative bg-[#0F2F1F]">
-                <div class="absolute inset-0 bg-black/60 z-10"></div>
-                <div class="absolute inset-x-0 bottom-0 bg-[#1A3A28] rounded-t-[48px] z-20 border-t border-[#264D3A] flex flex-col pt-4 px-6 pb-12 shadow-2xl overflow-hidden">
-                    <div class="glossy-overlay absolute inset-0 pointer-events-none"></div>
-                    <div class="w-12 h-1.5 bg-[#264D3A] rounded-full mx-auto mb-8"></div>
-                    
-                    <div class="mb-8 relative z-10">
-                        <p class="text-[#A8B8A8] text-sm mb-4 leading-relaxed">
-                            <span class="text-white font-medium">1200 dinner split arav yash dhruv</span>
-                        </p>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="bg-white/5 border border-white/10 px-4 py-1.5 rounded-full text-xs text-[#22C55E] font-medium">₹1,200</span>
-                            <span class="bg-white/5 border border-white/10 px-4 py-1.5 rounded-full text-xs">Food &amp; Dining</span>
-                            <span class="bg-white/5 border border-white/10 px-4 py-1.5 rounded-full text-xs">Paid by: You</span>
-                            <span class="bg-[#E8D949] text-[#0D1F17] px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider">Split Done</span>
-                        </div>
-                    </div>
-
-                    <div class="bg-[#0F2F1F] rounded-2xl p-1.5 flex mb-8 border border-[#264D3A] relative z-10">
-                        <button class="flex-1 py-2 text-[10px] font-bold uppercase tracking-widest bg-[#E8D949] text-[#0D1F17] rounded-xl">Equal</button>
-                        <button class="flex-1 py-2 text-[10px] font-bold uppercase tracking-widest text-[#A8B8A8]">Exact</button>
-                        <button class="flex-1 py-2 text-[10px] font-bold uppercase tracking-widest text-[#A8B8A8]">Shares</button>
-                    </div>
-
-                    <div class="flex gap-4 mb-10 overflow-x-auto slak-scrollbar relative z-10">
-                        <div class="flex flex-col items-center shrink-0">
-                            <a href="https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev" id="friend-arav-link" class="w-14 h-14 rounded-full border-2 border-[#E8D949] p-0.5 flex items-center justify-center">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Arav" class="w-full h-full rounded-full">
-                            </a>
-                            <span class="text-[10px] mt-2 text-[#A8B8A8]">Arav</span>
-                        </div>
-                        <div class="flex flex-col items-center shrink-0">
-                            <div class="w-14 h-14 rounded-full border-2 border-[#E8D949] p-0.5 flex items-center justify-center">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Yash" class="w-full h-full rounded-full">
+                    <div class="space-y-3">
+                        <div class="slak-card p-4 rounded-[24px] flex gap-3.5 border-l-[3px] border-l-[#FF7A7A]">
+                            <div class="w-10 h-10 bg-[#FF7A7A]/15 border border-[#FF7A7A]/30 rounded-full flex items-center justify-center shrink-0 relative z-10" aria-hidden="true">
+                                <iconify-icon icon="lucide:flame" class="text-[#FCA5A5]"></iconify-icon>
                             </div>
-                            <span class="text-[10px] mt-2 text-[#A8B8A8]">Yash</span>
-                        </div>
-                        <div class="flex flex-col items-center shrink-0">
-                            <div class="w-14 h-14 rounded-full border-2 border-[#E8D949] p-0.5 flex items-center justify-center">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dhruv" class="w-full h-full rounded-full">
+                            <div class="flex-1 min-w-0 relative z-10">
+                                <h3 class="text-sm font-semibold text-[#EBF2EC]">Dining pace alert (+22%)</h3>
+                                <p class="text-xs text-[#B8CBB8] mt-1 leading-relaxed">Dining spend is 22% above your 3-month average.</p>
                             </div>
-                            <span class="text-[10px] mt-2 text-[#A8B8A8]">Dhruv</span>
                         </div>
-                    </div>
-
-                    <a href="https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev" id="smart-input-cta" class="w-full bg-[#E8D949] text-[#0D1F17] font-bold py-5 rounded-[24px] flex justify-between px-8 items-center shadow-[0_10px_30px_rgba(232,217,73,0.3)] relative z-10">
-                        <span class="uppercase tracking-widest text-xs">Log ₹300 Net Spend</span>
-                        <iconify-icon icon="lucide:arrow-right"></iconify-icon>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Screen 6: Forecast Insights -->
-        <section class="flex flex-col items-center">
-            <span class="text-xs font-mono mb-8 text-[#A8B8A8] uppercase tracking-[0.2em]">Screen 06 — Wave Insights</span>
-            <div class="mobile-frame flex flex-col bg-[#0F2F1F] p-6 pt-12">
-                <h2 class="text-2xl font-bold italic tracking-tighter uppercase mb-8">Flow Forecast</h2>
-
-                <!-- Smooth Wave Chart -->
-                <div class="slak-card p-6 rounded-[32px] mb-8 relative overflow-hidden">
-                    <div class="glossy-overlay absolute inset-0 pointer-events-none"></div>
-                    <p class="text-[10px] font-mono text-[#A8B8A8] uppercase tracking-widest mb-6">Trend Pulse</p>
-                    <div class="h-40 w-full relative">
-                        <svg class="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none">
-                            <defs>
-                                <linearGradient id="waveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#E8D949;stop-opacity:0.25" />
-                                    <stop offset="100%" style="stop-color:#E8D949;stop-opacity:0" />
-                                </linearGradient>
-                            </defs>
-                            <path d="M0 40 L0 30 Q 15 10, 30 25 T 60 15 T 100 5 L 100 40 Z" fill="url(#waveGrad)" />
-                            <path d="M0 30 Q 15 10, 30 25 T 60 15 T 100 5" stroke="#E8D949" fill="transparent" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-                            <circle cx="100" cy="5" r="3" fill="#E8D949" class="animate-pulse" />
-                        </svg>
-                    </div>
-                    <div class="mt-4 flex justify-between text-[10px] text-[#A8B8A8] font-mono">
-                        <span>APR</span>
-                        <span>MAY</span>
-                        <span class="text-white">JUN (EST)</span>
-                    </div>
-                </div>
-
-                <div class="space-y-4">
-                    <div class="slak-card p-5 rounded-[28px] flex gap-4 border-l-4 border-l-[#FF5C5C]">
-                        <div class="w-10 h-10 bg-[#FF5C5C]/10 border border-[#FF5C5C]/20 rounded-full flex items-center justify-center shrink-0">
-                            <iconify-icon icon="lucide:flame" class="text-[#FF5C5C]"></iconify-icon>
-                        </div>
-                        <div class="flex-1">
-                            <h4 class="text-sm font-bold">Burn Velocity</h4>
-                            <p class="text-xs text-[#A8B8A8] mt-1">Dining spend is 22% higher than seasonal norms.</p>
-                        </div>
-                    </div>
-
-                    <div class="slak-card p-5 rounded-[28px] flex gap-4 border-l-4 border-l-[#22C55E]">
-                        <div class="w-10 h-10 bg-[#22C55E]/10 border border-[#22C55E]/20 rounded-full flex items-center justify-center shrink-0">
-                            <iconify-icon icon="lucide:sparkles" class="text-[#22C55E]"></iconify-icon>
-                        </div>
-                        <div class="flex-1">
-                            <h4 class="text-sm font-bold">Pattern Spotted</h4>
-                            <p class="text-xs text-[#A8B8A8] mt-1">Weekend poker settlement average +₹2.4k.</p>
+                        <div class="slak-card p-4 rounded-[24px] flex gap-3.5 border-l-[3px] border-l-[#4ADE80]">
+                            <div class="w-10 h-10 bg-[#4ADE80]/15 border border-[#4ADE80]/30 rounded-full flex items-center justify-center shrink-0 relative z-10" aria-hidden="true">
+                                <iconify-icon icon="lucide:repeat" class="text-[#4ADE80]"></iconify-icon>
+                            </div>
+                            <div class="flex-1 min-w-0 relative z-10">
+                                <h3 class="text-sm font-semibold text-[#EBF2EC]">Recurring inflow (+₹2,400)</h3>
+                                <p class="text-xs text-[#B8CBB8] mt-1 leading-relaxed">Flatmate utility splits settle reliably on the 3rd.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Screen 10: Slak Pro Upgrade -->
-        <section class="flex flex-col items-center pb-40">
-            <span class="text-xs font-mono mb-8 text-[#A8B8A8] uppercase tracking-[0.2em]">Screen 10 — Slak Pro</span>
-            <div class="mobile-frame flex flex-col bg-[#0F2F1F] p-8 pt-16 relative">
-                <div class="absolute top-0 right-0 w-48 h-48 bg-[#E8D949]/5 rounded-full blur-[60px] -mr-24 -mt-24"></div>
-                <h2 class="text-3xl font-bold tracking-tighter italic uppercase mb-2">Go Slak Pro</h2>
-                <p class="text-[#A8B8A8] text-sm mb-10">Unlock the nature of true privacy.</p>
-                
-                <div class="space-y-6 mb-10">
-                    <div class="slak-card p-8 rounded-[40px] border-2 border-[#E8D949] relative">
-                        <div class="absolute -top-3 left-8 bg-[#E8D949] text-[#0D1F17] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">Best Value</div>
-                        <div class="flex justify-between items-baseline mb-6">
-                            <h3 class="text-2xl font-bold">Infinite</h3>
-                            <p class="text-4xl font-bold tabular-nums text-[#E8D949]">₹599<span class="text-xs font-normal opacity-50">/yr</span></p>
+            <!-- Screen 10: Slak Pro (PRD Pricing) -->
+            <section class="w-full flex flex-col items-center">
+                <div class="w-full max-w-[375px] flex items-center justify-between mb-4 px-1">
+                    <span class="text-xs font-mono text-[#B8CBB8] uppercase tracking-[0.16em]">10 · <span translate="no">Slak</span> Pro</span>
+                    <span class="text-xs font-medium text-[#9DB4A0]">Free tier unlimited</span>
+                </div>
+                <div class="mobile-frame flex flex-col p-6 pt-10">
+                    <h2 class="text-2xl font-bold tracking-tight text-[#EBF2EC] mb-1">Go <span translate="no">Slak</span> Pro</h2>
+                    <p class="text-xs text-[#B8CBB8] mb-6">Keep local tracking free forever. Pay only for sync and exports.</p>
+
+                    <div class="slak-card p-6 rounded-[28px] border-2 border-[#E8D949] mb-4">
+                        <div class="relative z-10">
+                            <span class="inline-flex items-center bg-[#E8D949] text-[#0D1F17] text-[11px] font-semibold px-2.5 py-1 rounded-full mb-4 whitespace-nowrap">Best value · ₹50/mo equiv.</span>
+                            <div class="flex justify-between items-baseline gap-2 mb-5">
+                                <h3 class="text-lg font-bold text-[#EBF2EC]">Annual Pro</h3>
+                                <p class="text-3xl font-bold tabular-nums text-[#E8D949]">₹599<span class="text-xs font-normal text-[#B8CBB8]">/yr</span></p>
+                            </div>
+                            <ul class="space-y-2.5 text-xs text-[#B8CBB8]">
+                                <li class="flex items-center gap-2.5">
+                                    <iconify-icon icon="lucide:check" class="text-[#4ADE80] text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                                    Multi-device encrypted sync
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <iconify-icon icon="lucide:check" class="text-[#4ADE80] text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                                    Unlimited Trip Vault PDF/CSV exports
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <iconify-icon icon="lucide:check" class="text-[#4ADE80] text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                                    Custom merchant auto-rules
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <iconify-icon icon="lucide:check" class="text-[#4ADE80] text-sm shrink-0" aria-hidden="true"></iconify-icon>
+                                    On-device <span translate="no">OCR</span> receipts (post-MVP)
+                                </li>
+                            </ul>
                         </div>
-                        <ul class="space-y-3">
-                            <li class="flex items-center gap-3 text-xs text-[#A8B8A8]">
-                                <iconify-icon icon="lucide:check" class="text-[#22C55E]"></iconify-icon>
-                                On-device OCR Scanner
-                            </li>
-                            <li class="flex items-center gap-3 text-xs text-[#A8B8A8]">
-                                <iconify-icon icon="lucide:check" class="text-[#22C55E]"></iconify-icon>
-                                Unlimited Vaults & Rules
-                            </li>
-                        </ul>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <div class="rounded-[20px] bg-[#152E20] border border-[rgba(184,203,184,0.14)] p-4">
+                            <p class="text-[11px] text-[#B8CBB8]">Monthly</p>
+                            <p class="text-xl font-bold tabular-nums text-[#EBF2EC] mt-1">₹79<span class="text-xs font-normal text-[#9DB4A0]">/mo</span></p>
+                        </div>
+                        <div class="rounded-[20px] bg-[#152E20] border border-[rgba(184,203,184,0.14)] p-4">
+                            <p class="text-[11px] text-[#B8CBB8]">Early-bird lifetime</p>
+                            <p class="text-xl font-bold tabular-nums text-[#EBF2EC] mt-1">₹1,499</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto space-y-4">
+                        <div class="bg-[#152E20] border border-[rgba(184,203,184,0.14)] p-4 rounded-[20px] flex items-start gap-3">
+                            <iconify-icon icon="lucide:shield-check" class="text-xl text-[#4ADE80] shrink-0 mt-0.5" aria-hidden="true"></iconify-icon>
+                            <p class="text-xs leading-relaxed text-[#B8CBB8]">
+                                <strong class="text-[#EBF2EC]">Zero cloud <span translate="no">PII</span>.</strong> Your personal ledger stays on your phone. No ads, no lending upsells.
+                            </p>
+                        </div>
+                        <button type="button" class="interactive-control interactive-btn w-full min-h-[52px] bg-[#E8D949] text-[#0D1F17] font-semibold rounded-[20px] text-sm whitespace-nowrap">
+                            Start 14-day Pro trial
+                        </button>
                     </div>
                 </div>
-
-                <div class="bg-[#1A3A28]/50 border border-[#264D3A] p-6 rounded-[32px] text-center mb-8">
-                    <iconify-icon icon="lucide:shield-check" class="text-3xl text-[#22C55E] mb-3"></iconify-icon>
-                    <p class="text-[11px] leading-relaxed text-[#A8B8A8]">
-                        <span class="text-white font-bold">Nature-First Privacy.</span>
-                        Your ledger never leaves your device. No cloud. No tracking. Just Slak.
-                    </p>
-                </div>
-
-                <button class="w-full bg-white text-[#0D1F17] font-bold py-5 rounded-full shadow-2xl uppercase tracking-widest text-xs">
-                    Start Free Trial
-                </button>
-            </div>
-        </section>
+            </section>
+        </main>
     </div>
-</body></html>
+</body>
+</html>

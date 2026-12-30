@@ -1,161 +1,238 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0F2F1F">
+    <meta name="description" content="Slak Flow Forecast: On-device spending velocity alerts, recurring settlement patterns, and budget rebalancing guidance.">
+    <meta property="og:title" content="Slak — Flow Forecast">
+    <meta property="og:description" content="Spot spending pace shifts early and keep your monthly budget green without cloud tracking.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="view-transition" content="same-origin">
     <title>Slak — Flow Forecast</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-    <meta name="view-transition" content="same-origin">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0F2F1F; color: #F4F5F7; margin: 0; }
-        .tabular-nums { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+        :root {
+            color-scheme: dark;
+            --slak-bg-canvas: #0D1F17;
+            --slak-bg-screen: #0F2F1F;
+            --slak-surface-1: #152E20;
+            --slak-surface-2: #1A3A28;
+            --slak-border: rgba(184, 203, 184, 0.14);
+            --slak-border-strong: #264D3A;
+            --slak-text-primary: #EBF2EC;
+            --slak-text-muted: #B8CBB8;
+            --slak-text-dim: #9DB4A0;
+            --slak-accent: #E8D949;
+            --slak-positive: #4ADE80;
+            --slak-negative: #FCA5A5;
+            --slak-negative-accent: #FF7A7A;
+            --slak-shadow: 0 1px 2px rgba(4, 16, 10, 0.55), 0 12px 32px -8px rgba(4, 16, 10, 0.65);
+            --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        html {
+            background-color: var(--slak-bg-canvas);
+            color: var(--slak-text-primary);
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--slak-bg-screen);
+            color: var(--slak-text-primary);
+            margin: 0;
+            font-optical-sizing: auto;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        ::selection { background-color: var(--slak-accent); color: var(--slak-bg-canvas); }
+        h1, h2, h3, h4 { text-wrap: balance; }
+        p { text-wrap: pretty; }
+        .tabular-nums { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
         .slak-card {
-            background: linear-gradient(135deg, #1A3A28 0%, #152E20 100%);
-            border: 1px solid #264D3A;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(4px);
+            background: linear-gradient(145deg in oklab, #1C3E2B 0%, #193726 32%, #163122 68%, #132A1D 100%);
+            border: 1px solid var(--slak-border);
+            box-shadow: var(--slak-shadow);
             position: relative;
             overflow: hidden;
         }
+        .slak-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
         .glossy-overlay {
-            background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+            background: linear-gradient(180deg in oklab, rgba(235, 242, 236, 0.06) 0%, rgba(235, 242, 236, 0.025) 30%, rgba(235, 242, 236, 0) 100%);
             position: absolute;
             inset: 0;
             pointer-events: none;
         }
-        .slak-glow-lime { text-shadow: 0 0 15px rgba(232, 217, 73, 0.4); }
-        .slak-scrollbar::-webkit-scrollbar { width: 0px; height: 0px; }
-
-        @view-transition {
-            navigation: auto;
+        .slak-glow-lime { text-shadow: 0 0 16px rgba(232, 217, 73, 0.28); }
+        .slak-scrollbar {
+            scrollbar-width: none;
+            overscroll-behavior: contain;
+            scroll-padding-top: 16px;
+            scroll-padding-bottom: 120px;
         }
+        .slak-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
+        .interactive-control {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            transition: transform 180ms var(--ease-out-ui), opacity 180ms var(--ease-out-ui);
+        }
+        .interactive-control:active { transform: scale(0.97); }
+        @media (hover: hover) {
+            .interactive-btn:hover { opacity: 0.9; }
+        }
+        a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+            outline: 2px solid var(--slak-accent);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 4px var(--slak-bg-canvas);
+        }
+        .svg-pulse-group {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulse-ring 2.2s var(--ease-out-ui) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        @view-transition { navigation: auto; }
         ::view-transition-old(main-content) {
-            animation: 0.25s ease-out both fade-out;
+            animation: 160ms var(--ease-out-ui) both fade-out;
         }
         ::view-transition-new(main-content) {
-            animation: 0.25s ease-in 0.1s both fade-in;
+            animation: 220ms var(--ease-out-ui) 40ms both fade-in;
         }
         @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-
-        .pulse-dot {
-            animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
-        }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.8); opacity: 1; }
-            100% { transform: scale(2.4); opacity: 0; }
+        @media (prefers-reduced-motion: reduce) {
+            .svg-pulse-group { animation: none; opacity: 0.35; }
+            .interactive-control { transition: opacity 120ms ease-out; }
+            .interactive-control:active { transform: none; }
+            ::view-transition-old(main-content),
+            ::view-transition-new(main-content) { animation-duration: 120ms; }
         }
     </style>
 </head>
 <body>
-    <div class="w-full h-screen bg-[#0F2F1F] flex flex-col" data-sd-id="1">
+    <div class="w-full h-[100dvh] bg-[#0F2F1F] flex flex-col overflow-hidden" data-sd-id="1">
+        <!-- Skip link -->
+        <a id="skip-to-main-forecast" href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-[#E8D949] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0D1F17]">Skip to main content</a>
+
         <!-- Header component -->
-        <div class="shrink-0 pt-14" data-sd-id="2">
-            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;May 2024&quot;, &quot;userAvatarUrl&quot;: &quot;https://api.dicebear.com/7.x/avataaars/svg?seed=Daniel&quot;}">
-            </sd-component>
+        <div class="shrink-0 pt-[env(safe-area-inset-top,0px)]" style="view-transition-name: page-header" data-sd-id="2">
+            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;, &quot;userAvatarUrl&quot;: &quot;https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan&quot;}"></sd-component>
         </div>
 
-        <main class="flex-1 overflow-y-auto px-6 py-4 slak-scrollbar" style="view-transition-name: main-content" data-sd-id="3">
-            <div class="mb-8" data-sd-id="4">
-                <h1 class="text-2xl font-bold italic tracking-tighter uppercase text-[#F4F5F7]" data-sd-id="5">Flow Forecast</h1>
-                <p class="text-[#A8B8A8] text-xs uppercase tracking-widest mt-1" data-sd-id="6">Spending trends &amp; insights</p>
+        <main id="main-content" tabindex="-1" class="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-12 slak-scrollbar" style="view-transition-name: main-content" data-sd-id="3">
+            <div class="mb-6 px-1" data-sd-id="4">
+                <h1 class="text-2xl font-bold leading-tight tracking-tight text-[#EBF2EC]" data-sd-id="5">Flow forecast</h1>
+                <p class="text-[#B8CBB8] text-xs leading-normal mt-1" data-sd-id="6">On-device spending trends and pace alerts</p>
             </div>
 
-            <!-- Smooth Wave Chart -->
-            <div class="slak-card rounded-[32px] p-6 mb-8" data-sd-id="7">
+            <!-- Trend Pulse Chart Card -->
+            <section aria-labelledby="trend-pulse-heading" class="slak-card rounded-[28px] p-5 mb-7" data-sd-id="7">
                 <div class="glossy-overlay" data-sd-id="8"></div>
-                <div class="flex justify-between items-start mb-6" data-sd-id="9">
-                    <div data-sd-id="10">
-                        <p class="text-[10px] font-mono text-[#A8B8A8] uppercase tracking-widest" data-sd-id="11">Trend Pulse</p>
-                        <h3 class="text-2xl font-bold tabular-nums text-[#E8D949] slak-glow-lime mt-1" data-sd-id="12">+12.4%</h3>
+                <div class="relative z-10">
+                    <div class="flex justify-between items-start gap-3 mb-5" data-sd-id="9">
+                        <div class="min-w-0" data-sd-id="10">
+                            <h2 id="trend-pulse-heading" class="text-[11px] font-mono text-[#B8CBB8] uppercase tracking-[0.14em]" data-sd-id="11">Trend pulse</h2>
+                            <p class="text-3xl font-bold leading-none tabular-nums text-[#E8D949] slak-glow-lime mt-2" data-sd-id="12">+12.4%</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 bg-[#FF7A7A]/15 border border-[#FF7A7A]/35 px-3 py-1.5 rounded-full text-xs font-semibold text-[#FCA5A5] whitespace-nowrap shrink-0" data-sd-id="13">
+                            <iconify-icon icon="lucide:trending-up" class="text-xs shrink-0" aria-hidden="true"></iconify-icon>
+                            Faster pace
+                        </span>
                     </div>
-                    <div class="bg-[#264D3A]/40 px-3 py-1 rounded-full" data-sd-id="13">
-                        <span class="text-[10px] font-bold text-[#E8D949] uppercase tracking-wider" data-sd-id="14">High Velocity</span>
+
+                    <div class="h-36 w-full relative" data-sd-id="15">
+                        <svg class="w-full h-full overflow-visible" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-labelledby="forecast-chart-title forecast-chart-desc" data-sd-id="16">
+                            <title id="forecast-chart-title">Three-month net spend trend</title>
+                            <desc id="forecast-chart-desc">Spend rose from October through December with projected January estimate trending 12.4% above baseline.</desc>
+                            <defs>
+                                <linearGradient id="waveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#E8D949;stop-opacity:0.22"></stop>
+                                    <stop offset="100%" style="stop-color:#E8D949;stop-opacity:0"></stop>
+                                </linearGradient>
+                            </defs>
+                            <path d="M0 40 L0 30 Q 15 10, 30 25 T 60 15 T 96 6 L96 40 Z" fill="url(#waveGradient)"></path>
+                            <path d="M0 30 Q 15 10, 30 25 T 60 15 T 96 6" stroke="#E8D949" fill="transparent" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                            <g transform="translate(96, 6)">
+                                <circle r="3.5" fill="#E8D949" class="svg-pulse-group"></circle>
+                                <circle r="2.2" fill="#E8D949"></circle>
+                            </g>
+                        </svg>
                     </div>
-                </div>
 
-                <div class="h-40 w-full relative" data-sd-id="15">
-                    <svg class="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none" data-sd-id="16">
-                        <defs>
-                            <linearGradient id="waveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" style="stop-color:#E8D949;stop-opacity:0.2"></stop>
-                                <stop offset="100%" style="stop-color:#E8D949;stop-opacity:0"></stop>
-                            </linearGradient>
-                        </defs>
-                        <!-- Area Fill -->
-                        <path d="M0 40 L0 30 Q 15 10, 30 25 T 60 15 T 100 5 L 100 40 Z" fill="url(#waveGradient)"></path>
-                        <!-- Stroke Line -->
-                        <path d="M0 30 Q 15 10, 30 25 T 60 15 T 100 5" stroke="#E8D949" fill="transparent" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
-                        
-                        <!-- Pulse Indicator at current point -->
-                        <g transform="translate(100, 5)">
-                            <circle r="4" fill="#E8D949" class="pulse-dot"></circle>
-                            <circle r="2" fill="#E8D949"></circle>
-                        </g>
-                    </svg>
-                </div>
-
-                <div class="mt-6 flex justify-between text-[10px] text-[#A8B8A8] font-mono tracking-widest uppercase" data-sd-id="17">
-                    <span data-sd-id="18">Apr</span>
-                    <span data-sd-id="19">May</span>
-                    <span class="text-[#E8D949]" data-sd-id="20">Jun (Est)</span>
-                </div>
-            </div>
-
-            <!-- Alerts Section -->
-            <div class="space-y-4" data-sd-id="21">
-                <h4 class="text-[10px] font-mono text-[#A8B8A8] uppercase tracking-[0.2em] mb-4" data-sd-id="22">Active Insights</h4>
-
-                <!-- Burn Velocity Card -->
-                <div class="slak-card p-5 rounded-[28px] flex gap-4 border-l-4 border-l-[#FF5C5C]" data-sd-id="23">
-                    <div class="glossy-overlay" data-sd-id="24"></div>
-                    <div class="w-10 h-10 bg-[#FF5C5C]/10 border border-[#FF5C5C]/20 rounded-full flex items-center justify-center shrink-0" data-sd-id="25">
-                        <iconify-icon icon="lucide:flame" class="text-[#FF5C5C] text-xl"></iconify-icon>
-                    </div>
-                    <div class="flex-1" data-sd-id="26">
-                        <h4 class="text-sm font-bold text-[#F4F5F7]" data-sd-id="27">Burn Velocity</h4>
-                        <p class="text-xs text-[#A8B8A8] mt-1 leading-relaxed" data-sd-id="28">Dining spend is 22% higher than seasonal norms. You might hit your limit by the 20th.</p>
+                    <div class="mt-4 flex justify-between text-[11px] text-[#B8CBB8] font-mono tabular-nums tracking-wider uppercase" data-sd-id="17">
+                        <span data-sd-id="18">Oct</span>
+                        <span data-sd-id="19">Nov</span>
+                        <span data-sd-id="20">Dec</span>
+                        <span class="text-[#E8D949] font-medium" data-sd-id="21">Jan (est.)</span>
                     </div>
                 </div>
+            </section>
+
+            <!-- Active Insights (Explicit text + icon + color per SC 1.4.1) -->
+            <section aria-labelledby="active-insights-heading" class="space-y-3.5" data-sd-id="22">
+                <h2 id="active-insights-heading" class="text-[11px] font-mono text-[#B8CBB8] uppercase tracking-[0.16em] px-1" data-sd-id="23">Active insights</h2>
+
+                <!-- Burn Velocity Alert -->
+                <article class="slak-card p-4 rounded-[24px] flex gap-3.5 border-l-[3px] border-l-[#FF7A7A]" data-sd-id="24">
+                    <div class="glossy-overlay" data-sd-id="25"></div>
+                    <div class="w-10 h-10 bg-[#FF7A7A]/15 border border-[#FF7A7A]/30 rounded-full flex items-center justify-center shrink-0 relative z-10" aria-hidden="true">
+                        <iconify-icon icon="lucide:flame" class="text-[#FCA5A5] text-lg"></iconify-icon>
+                    </div>
+                    <div class="flex-1 min-w-0 relative z-10">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-sm font-semibold text-[#EBF2EC]">Dining pace alert</h3>
+                            <span class="text-[11px] font-semibold text-[#FCA5A5]">+22%</span>
+                        </div>
+                        <p class="text-xs text-[#B8CBB8] mt-1 leading-relaxed max-w-[55ch]">Dining spend is 22% above your 3-month average. You may hit the cap by the 20th.</p>
+                    </div>
+                </article>
 
                 <!-- Pattern Spotted Card -->
-                <div class="slak-card p-5 rounded-[28px] flex gap-4 border-l-4 border-l-[#22C55E]" data-sd-id="29">
+                <article class="slak-card p-4 rounded-[24px] flex gap-3.5 border-l-[3px] border-l-[#4ADE80]" data-sd-id="29">
                     <div class="glossy-overlay" data-sd-id="30"></div>
-                    <div class="w-10 h-10 bg-[#22C55E]/10 border border-[#22C55E]/20 rounded-full flex items-center justify-center shrink-0" data-sd-id="31">
-                        <iconify-icon icon="lucide:sparkles" class="text-[#22C55E] text-xl"></iconify-icon>
+                    <div class="w-10 h-10 bg-[#4ADE80]/15 border border-[#4ADE80]/30 rounded-full flex items-center justify-center shrink-0 relative z-10" aria-hidden="true">
+                        <iconify-icon icon="lucide:repeat" class="text-[#4ADE80] text-lg"></iconify-icon>
                     </div>
-                    <div class="flex-1" data-sd-id="32">
-                        <h4 class="text-sm font-bold text-[#F4F5F7]" data-sd-id="33">Pattern Spotted</h4>
-                        <p class="text-xs text-[#A8B8A8] mt-1 leading-relaxed" data-sd-id="34">Weekend poker settlement average +₹2.4k. This recurring inflow covers your travel sub-budget.</p>
+                    <div class="flex-1 min-w-0 relative z-10">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-sm font-semibold text-[#EBF2EC]">Recurring inflow</h3>
+                            <span class="text-[11px] font-semibold text-[#4ADE80] tabular-nums">+₹2,400/mo</span>
+                        </div>
+                        <p class="text-xs text-[#B8CBB8] mt-1 leading-relaxed max-w-[55ch]">Flatmate utility reimbursements arrive reliably on the 3rd, offsetting your bills envelope.</p>
                     </div>
-                </div>
+                </article>
 
-                <!-- Budget Health Hint -->
-                <div class="bg-[#1A3A28]/30 border border-dashed border-[#264D3A] p-6 rounded-[32px] text-center" data-sd-id="35">
-                    <iconify-icon icon="lucide:sprout" class="text-3xl text-[#E8D949] mb-3 opacity-40"></iconify-icon>
-                    <p class="text-[11px] leading-relaxed text-[#A8B8A8]" data-sd-id="36">
-                        Forecast models suggest shifting ₹1,200 from <span class="text-white font-bold" data-sd-id="37">Entertainment</span> to <span class="text-white font-bold" data-sd-id="38">Dining</span> to stay green.
-                    </p>
+                <!-- Budget Rebalance Suggestion -->
+                <div class="bg-[#152E20] border border-dashed border-[#264D3A] p-5 rounded-[24px]" data-sd-id="35">
+                    <div class="flex items-start gap-3 mb-4">
+                        <iconify-icon icon="lucide:sprout" class="text-xl text-[#E8D949] shrink-0 mt-0.5" aria-hidden="true"></iconify-icon>
+                        <p class="text-xs leading-relaxed text-[#B8CBB8] max-w-[52ch]" data-sd-id="36">
+                            On-device rule check suggests shifting <strong class="text-[#EBF2EC] tabular-nums">₹1,200</strong> from <strong class="text-[#EBF2EC]">Entertainment</strong> to <strong class="text-[#EBF2EC]">Dining</strong> to keep Safe-to-Spend steady.
+                        </p>
+                    </div>
+                    <button type="button" class="interactive-control interactive-btn min-h-[44px] w-full rounded-[14px] bg-[#E8D949]/15 border border-[#E8D949]/35 text-[#E8D949] text-xs font-semibold leading-none whitespace-nowrap">Preview rebalance</button>
                 </div>
-            </div>
-
-            <!-- Bottom Spacer for Floating Input -->
-            <div class="h-24" data-sd-id="39"></div>
+            </section>
         </main>
 
         <!-- Bottom Navigation component -->
-        <div class="shrink-0 pb-[34px] bg-[#0F2F1F]/90 backdrop-blur-md" data-sd-id="40">
-            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{
-                    &quot;activeItem&quot;: &quot;vault&quot;,
-                    &quot;pulseHref&quot;: &quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;,
-                    &quot;activityHref&quot;: &quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;,
-                    &quot;vaultHref&quot;: &quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;,
-                    &quot;privacyHref&quot;: &quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;
-                }">
-            </sd-component>
-        </div>
+        <footer class="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#0F2F1F]/95 backdrop-blur-md border-t border-[rgba(184,203,184,0.1)]" data-sd-id="40">
+            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;vault&quot;,&quot;pulseHref&quot;:&quot;https://draft-4eb2ef74-26d2-4176-8331-677e23513435.preview.superdesign.dev&quot;,&quot;activityHref&quot;:&quot;https://draft-7fec2aef-9e5b-475a-8b3f-2a75c5e03248.preview.superdesign.dev&quot;,&quot;vaultHref&quot;:&quot;https://draft-f1351aba-a4a5-4b32-ae7f-f7349acbe65c.preview.superdesign.dev&quot;,&quot;privacyHref&quot;:&quot;https://draft-bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d.preview.superdesign.dev&quot;}"></sd-component>
+        </footer>
     </div>
-
-</body></html>
+</body>
+</html>
