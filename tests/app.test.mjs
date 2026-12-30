@@ -79,5 +79,10 @@ describe('guest-link:production — zero stock data & CSP hygiene', () => {
     assert.doesNotMatch(js, /innerHTML|localStorage/);
     assert.doesNotMatch(js, /Swiggy|Uber|Chai Point|Rohan Mehta|Ladakh/i);
     assert.doesNotMatch(html, /Swiggy|Uber|Chai Point|Rohan Mehta|Ladakh/i);
+    const css = fs.readFileSync('app/styles.css', 'utf8');
+    assert.doesNotMatch(css, /transition\s*:\s*all/i);
+    assert.doesNotMatch(css, /scale\(0\)/i);
+    assert.match(css, /prefers-reduced-motion:\s*reduce/);
+    assert.match(css, /pointer:\s*fine/);
   });
 });

@@ -62,10 +62,26 @@ function renderFromHash() {
         });
         actions.append(el('a', { href: uri, class: 'btn btn-primary btn-sm', text: `Pay ${formatInr(b.amountPaise)} via UPI` }));
         const copyBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Copy UPI link' });
+        let copyResetTimer = null;
         copyBtn.addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(uri);
             showToast('Copied upi://pay link.');
+            const checkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            checkSvg.setAttribute('width', '14');
+            checkSvg.setAttribute('height', '14');
+            checkSvg.setAttribute('viewBox', '0 0 24 24');
+            checkSvg.setAttribute('aria-hidden', 'true');
+            checkSvg.setAttribute('class', 'check-draw');
+            const tick = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            tick.setAttribute('pathLength', '1');
+            tick.setAttribute('d', 'M5 13l4 4L19 7');
+            checkSvg.appendChild(tick);
+            copyBtn.replaceChildren(checkSvg, document.createTextNode('Copied'));
+            clearTimeout(copyResetTimer);
+            copyResetTimer = setTimeout(() => {
+              copyBtn.replaceChildren(document.createTextNode('Copy UPI link'));
+            }, 1800);
           } catch {
             showToast(uri);
           }
