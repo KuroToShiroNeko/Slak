@@ -18,7 +18,7 @@ object UpiNotificationParser {
         RegexOption.IGNORE_CASE,
     )
     private val merchantRegex = Regex(
-        "(?:to|at)\\s+([A-Za-z0-9][A-Za-z0-9 .&'_-]{1,40})",
+        "(?:to|at)\\s+([A-Za-z0-9][A-Za-z0-9 .&'_-]{1,40}?)(?=\\s+(?:via|on|using|from|ref|txn|utr)\\b|[.,;]|$)",
         RegexOption.IGNORE_CASE,
     )
 
