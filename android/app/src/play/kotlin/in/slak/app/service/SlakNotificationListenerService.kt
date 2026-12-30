@@ -9,29 +9,12 @@ import `in`.slak.feature.capture.UpiNotificationParser
 import java.util.UUID
 import java.util.concurrent.Executors
 
-object PendingAlertBus {
-    @Volatile
-    private var listener: (() -> Unit)? = null
-
-    fun register(handler: () -> Unit) {
-        listener = handler
-    }
-
-    fun clear() {
-        listener = null
-    }
-
-    fun notifyNewAlert() {
-        listener?.invoke()
-    }
-}
-
 /**
- * Opt-in on-device UPI notification listener.
+ * Opt-in on-device UPI notification listener (play flavor ONLY).
+ * Excluded from the `direct` GitHub/WhatsApp APK so Google Play Protect's
+ * Enhanced Fraud Protection does not hard-block direct sideloads.
  * - Strictly ZERO READ_SMS permission.
  * - Strictly ZERO raw notification text persistence or upload.
- * - Durably queues parsed (amount, merchant, package, epochSeconds) into local SQLite
- *   on a background single-thread executor so alerts survive app kills.
  */
 class SlakNotificationListenerService : NotificationListenerService() {
     private val allowedPackages = setOf(

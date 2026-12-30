@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import `in`.slak.app.BuildConfig
 import `in`.slak.app.SlakStateHolder
 import `in`.slak.app.SlakUiState
 import `in`.slak.app.ui.components.SlakCard
@@ -250,17 +251,25 @@ fun PrivacyScreen(
                     }
                     Switch(checked = state.profile?.dedupEnabled ?: true, onCheckedChange = { holder.toggleDedup(it) })
                 }
-                OutlinedButton(
-                    onClick = {
-                        runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-                            .onFailure { holder.notify("Open Android Settings → Notification access.") }
-                    },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) {
-                    Text("Manage opt-in UPI listener", color = SlakColors.TextPrimary)
+                if (BuildConfig.HAS_UPI_LISTENER) {
+                    OutlinedButton(
+                        onClick = {
+                            runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                                .onFailure { holder.notify("Open Android Settings → Notification access.") }
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Text("Manage opt-in UPI listener", color = SlakColors.TextPrimary)
+                    }
+                } else {
+                    Text(
+                        "Direct build (Play-Protect-safe): log in 1 tap via NLP bar or share sheet.",
+                        color = SlakColors.TextMuted,
+                        fontSize = 11.sp,
+                    )
                 }
                 Text("Zero READ_SMS · Zero READ_CONTACTS · Zero INTERNET", color = SlakColors.PositiveEmerald, fontSize = 12.sp)
-                Text("Slak Android v$versionName", color = SlakColors.TextDim, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                Text("Slak Android v$versionName (${if (BuildConfig.HAS_UPI_LISTENER) "play" else "direct"})", color = SlakColors.TextDim, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
             }
         }
 

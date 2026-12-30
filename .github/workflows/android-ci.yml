@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   build-android:
-    name: Kotlin JUnit Tests, APK & GitHub Release
+    name: Kotlin JUnit Tests, direct & play APKs & GitHub Release
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -43,8 +43,8 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Run all Kotlin JUnit tests (domain, feature & app)
-        run: gradle :core:ledger:test :core:split-graph:test :core:budget-engine:test :feature:capture:test :feature:trips:test :app:testDebugUnitTest
+      - name: Run all Kotlin JUnit tests (core, feature & app flavors)
+        run: gradle :core:ledger:test :core:split-graph:test :core:budget-engine:test :feature:capture:test :feature:trips:test :app:testDirectDebugUnitTest :app:testPlayDebugUnitTest
 
       - name: Decode optional release signing keystore
         id: keystore
@@ -58,7 +58,7 @@ jobs:
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build Signed Release APK or Debug APK
+      - name: Build direct (Play-Protect-safe) & play (UPI listener) APKs
         env:
           SLAK_KEYSTORE_PATH: ${{ steps.keystore.outputs.signed == 'true' && format('{0}/slak-release.jks', runner.temp) || '' }}
           SLAK_KEYSTORE_PASSWORD: ${{ secrets.SLAK_KEYSTORE_PASSWORD }}
@@ -67,16 +67,20 @@ jobs:
         run: |
           mkdir -p ../release-apk
           if [[ "${{ steps.keystore.outputs.signed }}" == "true" ]]; then
-            gradle :app:assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk ../release-apk/Slak-latest.apk
+            gradle :app:assembleDirectRelease :app:assemblePlayRelease
+            cp app/build/outputs/apk/direct/release/app-direct-release.apk ../release-apk/Slak-latest-direct.apk
+            cp app/build/outputs/apk/play/release/app-play-release.apk ../release-apk/Slak-latest-play.apk
             if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-              cp app/build/outputs/apk/release/app-release.apk "../release-apk/Slak-${GITHUB_REF_NAME}.apk"
+              cp app/build/outputs/apk/direct/release/app-direct-release.apk "../release-apk/Slak-${GITHUB_REF_NAME}-direct.apk"
+              cp app/build/outputs/apk/play/release/app-play-release.apk "../release-apk/Slak-${GITHUB_REF_NAME}-play.apk"
             fi
           else
-            gradle :app:assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk ../release-apk/Slak-latest.apk
+            gradle :app:assembleDirectDebug :app:assemblePlayDebug
+            cp app/build/outputs/apk/direct/debug/app-direct-debug.apk ../release-apk/Slak-latest-direct.apk
+            cp app/build/outputs/apk/play/debug/app-play-debug.apk ../release-apk/Slak-latest-play.apk
             if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-              cp app/build/outputs/apk/debug/app-debug.apk "../release-apk/Slak-${GITHUB_REF_NAME}.apk"
+              cp app/build/outputs/apk/direct/debug/app-direct-debug.apk "../release-apk/Slak-${GITHUB_REF_NAME}-direct.apk"
+              cp app/build/outputs/apk/play/debug/app-play-debug.apk "../release-apk/Slak-${GITHUB_REF_NAME}-play.apk"
             fi
           fi
 
@@ -84,13 +88,13 @@ jobs:
         if: always()
         run: rm -f "${RUNNER_TEMP}/slak-release.jks"
 
-      - name: Upload Slak APK artifact
+      - name: Upload Slak APKs artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Slak-apk
+          name: Slak-apks
           path: release-apk/*.apk
 
-      - name: Publish rolling 'latest' APK to GitHub Releases (main push)
+      - name: Publish rolling 'latest' APKs to GitHub Releases (main push)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
@@ -98,10 +102,11 @@ jobs:
           name: Slak Android (Latest Build)
           body: |
             Automated Kotlin + Jetpack Compose build from commit `${{ github.sha }}`.
-            All Kotlin JUnit suites (core, feature, app) passed.
+            - `Slak-latest-direct.apk`: Play-Protect-safe direct install (no `NotificationListenerService`).
+            - `Slak-latest-play.apk`: Play Store / ADB build with opt-in on-device UPI notification listener.
           prerelease: false
           make_latest: "true"
-          files: release-apk/Slak-latest.apk
+          files: release-apk/Slak-latest-*.apk
 
       - name: Publish versioned GitHub Release (tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -110,4 +115,4 @@ jobs:
           name: Slak Android ${{ github.ref_name }}
           generate_release_notes: true
           make_latest: "true"
-          files: release-apk/Slak-*.apk
+          files: release-apk/Slak-${{ github.ref_name }}-*.apk

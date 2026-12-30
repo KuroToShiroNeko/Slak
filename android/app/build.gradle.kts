@@ -12,8 +12,20 @@ android {
         applicationId = "in.slak.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("direct") {
+            dimension = "distribution"
+            buildConfigField("Boolean", "HAS_UPI_LISTENER", "false")
+        }
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("Boolean", "HAS_UPI_LISTENER", "true")
+        }
     }
 
     val keystorePath = System.getenv("SLAK_KEYSTORE_PATH")
@@ -46,6 +58,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
