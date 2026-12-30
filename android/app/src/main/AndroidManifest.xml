@@ -5,7 +5,7 @@
       Slak Privacy & Google Play Compliance Guarantee:
       - STRICTLY ZERO READ_SMS permission (uses opt-in on-device NotificationListenerService).
       - STRICTLY ZERO READ_CONTACTS permission (uses Android Contact Picker API).
-      - Internet is used ONLY if user opts into Shared Trip Vaults or encrypted Drive backup.
+      - Personal ledger stays strictly on device inside native SQLite (slak_ledger.db).
     -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -24,6 +24,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Opt-in UPI Notification Listener (zero READ_SMS) -->
+        <service
+            android:name=".service.SlakNotificationListenerService"
+            android:exported="true"
+            android:label="Slak UPI Alert Listener"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
 
     </application>
 </manifest>

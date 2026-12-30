@@ -1,18 +1,17 @@
-# Slak — Native Android Multi-Module Scaffold (Kotlin + Jetpack Compose)
+# Slak — Primary Native Android App (Kotlin + Jetpack Compose + SQLite)
 
-This directory mirrors the Slak PRD architecture (`docs/SLAK_PRD.md`), `spec/schema.sql`, and `.superdesign/design-system.md` 1:1.
+This is the **real primary Slak application** built in **Kotlin + Jetpack Compose + Material 3** with a native Android **`SQLiteOpenHelper` double-entry database** (zero stock data, integer `Long` paise arithmetic, SQLite balance & immutability triggers, WAL mode, foreign keys).
 
 ## Modules
 | Module | Responsibility |
 | :--- | :--- |
-| `:core:ledger` | `Paise` integer value class, immutable `JournalEntry` double-entry validator, compensating refunds, 60s `NotificationDeduplicator` |
-| `:core:split-graph` | Exact paise remainder `SplitEngine`, greedy min-cash-flow `simplifyDebts`, injection-safe `buildUpiPayUri` |
-| `:core:budget-engine` | Deterministic `SafeToSpendCalculator` (`STEADY`, `EXACT_ZERO`, `OVER_BUDGET`) |
-| `:feature:capture` | On-device `UpiNotificationParser` (opt-in `NotificationListenerService`, **zero `READ_SMS`**) |
-| `:feature:trips` | Append-only `OutboxEvent` queue with full-jitter exponential backoff |
-| `:app` | Material 3 Compose `SlakTheme` (exact WCAG/APCA forest palette), `MainActivity`, privacy-strict `AndroidManifest.xml` (**zero `READ_SMS`**, **zero `READ_CONTACTS`**, `allowBackup="false"`) |
+| `:core:ledger` | `Paise` value class, immutable `JournalEntry`, compensating refunds, 60s `NotificationDeduplicator` + `LedgerTest.kt` |
+| `:core:split-graph` | Exact paise remainder `SplitEngine`, min-cash-flow `simplifyDebts`, sanitized `buildUpiPayUri` + `SplitEngineTest.kt` |
+| `:core:budget-engine` | `SafeToSpendCalculator` (`STEADY`, `EXACT_ZERO`, `OVER_BUDGET`) + `SafeToSpendTest.kt` |
+| `:feature:capture` | `ExpenseNlpParser`, `AutoRule`, `UpiNotificationParser` (pure KMP-ready Kotlin) + `CaptureTest.kt` |
+| `:feature:trips` | Append-only `OutboxEvent` queue (full-jitter backoff), zero-PII `GuestLinkCodec` + `TripsTest.kt` |
+| `:app` | Native SQLite DB (`SlakDatabase.kt`), `StateFlow` `SlakStateHolder.kt`, all 5 Compose screens (`Onboarding`, `Pulse`, `Split`, `Forecast`, `Privacy`), opt-in `SlakNotificationListenerService` (**zero `READ_SMS`**), privacy-strict `AndroidManifest.xml` (**zero `READ_CONTACTS`**, `allowBackup="false"`) |
 
-## Opening in Android Studio
-1. Open `android/` as a project in Android Studio Ladybug+ (JDK 17+).
-2. Sync Gradle with `gradle/libs.versions.toml`.
-3. Note: The CI container for this repo currently runs Node 24 tests on the matching reference core (`src/core/*.mjs`) and SQLite schema (`spec/schema.sql`). Android APK builds and real-device profiling (Baseline Profiles, LeakCanary, SQLCipher Keystore backup/restore) require an Android SDK environment.
+## Building & Testing
+- **On GitHub Actions (Automatic):** [`.github/workflows/android-ci.yml`](../.github/workflows/android-ci.yml) runs JUnit unit tests across all 5 modules, builds **`app-debug.apk`**, and uploads **`Slak-debug-apk`** as a downloadable build artifact.
+- **In Android Studio (Local):** Open `android/` with Android Studio Ladybug+ (JDK 17+).
