@@ -55,7 +55,12 @@ jobs:
         run: |
           if [[ -n "${SLAK_KEYSTORE_BASE64}" ]]; then
             umask 077
-            printf '%s' "${SLAK_KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/slak-release.jks"
+            CLEAN_B64="$(printf '%s' "${SLAK_KEYSTORE_BASE64}" | tr -d '[:space:]')"
+            echo "Cleaned base64 length: ${#CLEAN_B64} chars (expected multiple of 4)"
+            if ! printf '%s' "${CLEAN_B64}" | base64 -d > "${RUNNER_TEMP}/slak-release.jks"; then
+              echo "::error title=Invalid SLAK_KEYSTORE_BASE64::Could not base64-decode SLAK_KEYSTORE_BASE64 (cleaned length=${#CLEAN_B64}, mod4=$(( ${#CLEAN_B64} % 4 ))). Re-copy the raw contents of SLAK_KEYSTORE_BASE64.txt and update the GitHub Secret."
+              exit 1
+            fi
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning title=Release Signing Not Configured::SLAK_KEYSTORE_BASE64 is unset. Building debug-signed APKs. Configure SLAK_KEYSTORE_* repository secrets before public beta."
