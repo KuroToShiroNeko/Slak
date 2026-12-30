@@ -80,10 +80,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
       { status: 400, headers: HEADERS },
     );
   }
-  const shareSum = shares.reduce((acc: number, s) => {
-    const val = (s as Record<string, unknown>)?.share_paise;
-    return typeof val === 'number' && Number.isSafeInteger(val) && val >= 0 ? acc + val : -1;
-  }, 0);
+  let shareSum = 0;
+  for (const s of shares) {
+    const rec = s as Record<string, unknown>;
+    const memberRef = typeof rec?.member_ref === 'string' ? rec.member_ref.trim() : '';
+    const val = rec?.share_paise;
+    if (!memberRef || memberRef.length > 64 || typeof val !== 'number' || !Number.isSafeInteger(val) || val < 0) {
+      return new Response(
+        JSON.stringify({ code: 'SPLIT_SUM_MISMATCH', message: 'Each share requires valid member_ref (1..64) and non-negative integer share_paise', correlationId, retryable: false }),
+        { status: 400, headers: HEADERS },
+      );
+    }
+    shareSum += val;
+    if (!Number.isSafeInteger(shareSum)) {
+      return new Response(
+        JSON.stringify({ code: 'INVALID_AMOUNT', message: 'Share sum overflow', correlationId, retryable: false }),
+        { status: 400, headers: HEADERS },
+      );
+    }
+  }
   if (shareSum !== body.amount_paise) {
     return new Response(
       JSON.stringify({ code: 'SPLIT_SUM_MISMATCH', message: 'SUM(shares) must equal amount_paise', correlationId, retryable: false }),

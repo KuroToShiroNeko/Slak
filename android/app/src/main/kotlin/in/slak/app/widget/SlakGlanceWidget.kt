@@ -86,11 +86,16 @@ class SlakGlanceWidget : GlanceAppWidget() {
                 BudgetStatus.EXACT_ZERO -> "At zero"
                 BudgetStatus.STEADY -> "Steady pace"
             }
+            val owedLabel = when {
+                owed > 0L -> "+${MoneyCodec.formatInr(owed)} owed"
+                owed < 0L -> "Owe ${MoneyCodec.formatInr(-owed)}"
+                else -> "Settled"
+            }
             WidgetSnapshot(
                 dailyLabel = MoneyCodec.formatInr(res.dailySafe.value),
                 statusLabel = status,
                 isOver = res.status == BudgetStatus.OVER_BUDGET,
-                owedLabel = if (owed > 0L) "+${MoneyCodec.formatInr(owed)} owed" else "Settled",
+                owedLabel = owedLabel,
                 daysLabel = "${res.effectiveDays}d left",
             )
         } finally {
@@ -104,7 +109,6 @@ class SlakGlanceWidget : GlanceAppWidget() {
         val openSplit = Intent(context, MainActivity::class.java).putExtra(EXTRA_START_TAB, "SPLIT")
 
         val bg = ColorProvider(Color(0xFF0F2F1F))
-        val textPrimary = ColorProvider(Color(0xFFEBF2EC))
         val textMuted = ColorProvider(Color(0xFFB8CBB8))
         val lime = ColorProvider(Color(0xFFE8D949))
         val coral = ColorProvider(Color(0xFFFCA5A5))

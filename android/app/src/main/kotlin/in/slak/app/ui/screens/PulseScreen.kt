@@ -34,6 +34,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -205,71 +206,73 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                             }
                         }
                         state.pendingAlerts.forEach { alert ->
-                            val dismissState = rememberSwipeToDismissBoxState(
-                                confirmValueChange = { value ->
-                                    when (value) {
-                                        SwipeToDismissBoxValue.StartToEnd -> {
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            holder.approvePendingAlert(alert)
-                                            true
+                            key(alert.id) {
+                                val dismissState = rememberSwipeToDismissBoxState(
+                                    confirmValueChange = { value ->
+                                        when (value) {
+                                            SwipeToDismissBoxValue.StartToEnd -> {
+                                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                holder.approvePendingAlert(alert)
+                                                true
+                                            }
+                                            SwipeToDismissBoxValue.EndToStart -> {
+                                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                holder.dismissPendingAlert(alert.id)
+                                                true
+                                            }
+                                            SwipeToDismissBoxValue.Settled -> false
                                         }
-                                        SwipeToDismissBoxValue.EndToStart -> {
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            holder.dismissPendingAlert(alert.id)
-                                            true
+                                    },
+                                )
+                                SwipeToDismissBox(
+                                    state = dismissState,
+                                    backgroundContent = {
+                                        val isLog = dismissState.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+                                        val bgColor = if (isLog) SlakColors.PositiveEmerald.copy(alpha = 0.22f) else SlakColors.DangerSurface
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .background(bgColor)
+                                                .padding(horizontal = 16.dp),
+                                            contentAlignment = if (isLog) Alignment.CenterStart else Alignment.CenterEnd,
+                                        ) {
+                                            Text(
+                                                if (isLog) "Log entry" else "Dismiss",
+                                                color = if (isLog) SlakColors.PositiveEmerald else SlakColors.NegativeCoral,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                            )
                                         }
-                                        SwipeToDismissBoxValue.Settled -> false
-                                    }
-                                },
-                            )
-                            SwipeToDismissBox(
-                                state = dismissState,
-                                backgroundContent = {
-                                    val isLog = dismissState.dismissDirection == SwipeToDismissBoxValue.StartToEnd
-                                    val bgColor = if (isLog) SlakColors.PositiveEmerald.copy(alpha = 0.22f) else SlakColors.DangerSurface
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .background(bgColor)
-                                            .padding(horizontal = 16.dp),
-                                        contentAlignment = if (isLog) Alignment.CenterStart else Alignment.CenterEnd,
-                                    ) {
-                                        Text(
-                                            if (isLog) "Log entry" else "Dismiss",
-                                            color = if (isLog) SlakColors.PositiveEmerald else SlakColors.NegativeCoral,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                    }
-                                },
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(SlakColors.BgCanvas, RoundedCornerShape(14.dp))
-                                        .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    },
                                 ) {
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(alert.merchant, color = SlakColors.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                        Text(formatPaiseInr(alert.amountPaise), color = SlakColors.AccentLime, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        val logInteraction = remember { MutableInteractionSource() }
-                                        Button(
-                                            onClick = { holder.approvePendingAlert(alert) },
-                                            interactionSource = logInteraction,
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = SlakColors.AccentLime,
-                                                contentColor = SlakColors.OnAccent,
-                                            ),
-                                            modifier = Modifier.heightIn(min = 48.dp).slakPressScale(logInteraction),
-                                        ) { Text("Log entry", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                                        TextButton(
-                                            onClick = { holder.dismissPendingAlert(alert.id) },
-                                            modifier = Modifier.heightIn(min = 48.dp),
-                                        ) { Text("Dismiss", color = SlakColors.TextMuted, fontSize = 12.sp) }
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(SlakColors.BgCanvas, RoundedCornerShape(14.dp))
+                                            .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(alert.merchant, color = SlakColors.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp))
+                                            Text(formatPaiseInr(alert.amountPaise), color = SlakColors.AccentLime, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false)
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            val logInteraction = remember { MutableInteractionSource() }
+                                            Button(
+                                                onClick = { holder.approvePendingAlert(alert) },
+                                                interactionSource = logInteraction,
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = SlakColors.AccentLime,
+                                                    contentColor = SlakColors.OnAccent,
+                                                ),
+                                                modifier = Modifier.heightIn(min = 48.dp).slakPressScale(logInteraction),
+                                            ) { Text("Log entry", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                            TextButton(
+                                                onClick = { holder.dismissPendingAlert(alert.id) },
+                                                modifier = Modifier.heightIn(min = 48.dp),
+                                            ) { Text("Dismiss", color = SlakColors.TextMuted, fontSize = 12.sp) }
+                                        }
                                     }
                                 }
                             }

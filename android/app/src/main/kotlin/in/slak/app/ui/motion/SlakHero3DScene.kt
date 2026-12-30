@@ -7,7 +7,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -130,10 +131,14 @@ fun SlakHero3DScene(
             .fillMaxSize()
             .clearAndSetSemantics {}
             .pointerInput(Unit) {
-                detectDragGestures { change, dragAmount ->
+                detectTapGestures {
+                    dragYaw += 0.9f
+                }
+            }
+            .pointerInput(Unit) {
+                detectVerticalDragGestures { change, dragAmount ->
                     change.consume()
-                    dragYaw += dragAmount.x * 0.008f
-                    dragPitch = (dragPitch - dragAmount.y * 0.008f).coerceIn(-1.1f, 1.1f)
+                    dragPitch = (dragPitch - dragAmount * 0.008f).coerceIn(-1.1f, 1.1f)
                 }
             },
     ) {

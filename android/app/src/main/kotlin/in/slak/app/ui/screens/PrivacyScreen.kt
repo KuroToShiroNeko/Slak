@@ -103,8 +103,20 @@ fun PrivacyScreen(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         runCatching {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: error("Could not read backup file.")
+            val maxBytes = 10 * 1024 * 1024
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(8192)
+                var total = 0
+                while (true) {
+                    val n = stream.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > maxBytes) error("Backup exceeds 10 MB limit.")
+                    out.write(buf, 0, n)
+                }
+                out.toByteArray()
+            } ?: error("Could not read backup file.")
         }.onSuccess { bytes ->
             pendingRestoreBytes = bytes
             backupPassphrase = ""

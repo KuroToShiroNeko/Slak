@@ -563,10 +563,11 @@ class SlakStateHolder(
 
     companion object {
         internal fun csvCell(raw: String): String {
-            val neutralized = if (raw.isNotEmpty() && raw[0] in charArrayOf('=', '+', '-', '@', '\t', '\r')) {
-                "'$raw"
+            val singleLine = raw.replace(Regex("[\\r\\n]+"), " ")
+            val neutralized = if (singleLine.isNotEmpty() && singleLine[0] in charArrayOf('=', '+', '-', '@', '\t')) {
+                "'$singleLine"
             } else {
-                raw
+                singleLine
             }
             return "\"${neutralized.replace("\"", "\"\"")}\""
         }

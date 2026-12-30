@@ -1,6 +1,7 @@
 package `in`.slak.app
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -94,6 +95,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var isDarkTheme by rememberSaveable { mutableStateOf(uiPrefs.getBoolean(KEY_DARK_THEME, true)) }
             var showWelcome by rememberSaveable { mutableStateOf(!uiPrefs.getBoolean(KEY_WELCOME_SEEN, false)) }
+            var replayWelcome by rememberSaveable { mutableStateOf(false) }
             val reducedMotion = rememberReducedMotion()
             val wipeScope = rememberCoroutineScope()
             val wipeProgress = remember { Animatable(0f) }
@@ -164,7 +166,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
-                        (state.profile == null && showWelcome) || (showWelcome && !editingBudget && state.profile != null && uiPrefs.getBoolean(KEY_REPLAY_WELCOME, false)) -> {
+                        (state.profile == null && showWelcome) || (replayWelcome && !editingBudget) -> {
                             Scaffold(
                                 containerColor = Color.Transparent,
                                 snackbarHost = { SlakSnackbarHost(snackbars) },
@@ -172,11 +174,9 @@ class MainActivity : ComponentActivity() {
                                 Box(Modifier.fillMaxSize().padding(innerPadding)) {
                                     WelcomeScreen(
                                         onGetStarted = {
-                                            uiPrefs.edit()
-                                                .putBoolean(KEY_WELCOME_SEEN, true)
-                                                .putBoolean(KEY_REPLAY_WELCOME, false)
-                                                .apply()
+                                            uiPrefs.edit().putBoolean(KEY_WELCOME_SEEN, true).apply()
                                             showWelcome = false
+                                            replayWelcome = false
                                         },
                                     )
                                 }
@@ -228,8 +228,7 @@ class MainActivity : ComponentActivity() {
                                             isDarkTheme = isDarkTheme,
                                             onToggleTheme = toggleThemeWithWipe,
                                             onReplayWelcome = {
-                                                uiPrefs.edit().putBoolean(KEY_REPLAY_WELCOME, true).apply()
-                                                showWelcome = true
+                                                replayWelcome = true
                                             },
                                             onEditBudget = { editingBudget = true },
                                         )
@@ -258,6 +257,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (::holder.isInitialized && intent.getStringExtra(SlakGlanceWidget.EXTRA_START_TAB) == "SPLIT") {
+            holder.selectTab(SlakTab.SPLIT)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         if (::holder.isInitialized) {
@@ -276,7 +283,6 @@ class MainActivity : ComponentActivity() {
         private const val PREFS_NAME = "slak_ui_prefs"
         private const val KEY_DARK_THEME = "dark_theme"
         private const val KEY_WELCOME_SEEN = "welcome_seen"
-        private const val KEY_REPLAY_WELCOME = "replay_welcome"
     }
 }
 

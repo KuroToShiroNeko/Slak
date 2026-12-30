@@ -197,7 +197,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
                                 .padding(horizontal = 12.dp, vertical = 5.dp),
                         ) {
                             Text(
-                                "Drag to rotate 3D core",
+                                "Tap to spin · Swipe for tour",
                                 color = SlakColors.TextDim,
                                 fontSize = 10.sp,
                                 fontFamily = FontFamily.Monospace,

@@ -12,8 +12,8 @@ android {
         applicationId = "in.slak.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.3.1"
+        versionCode = 6
+        versionName = "1.3.2"
     }
 
     flavorDimensions += "distribution"
@@ -28,13 +28,15 @@ android {
         }
     }
 
-    val keystorePath = System.getenv("SLAK_KEYSTORE_PATH")
-    val hasReleaseSigning = !keystorePath.isNullOrBlank() && file(keystorePath).exists()
+    val keystoreFile = System.getenv("SLAK_KEYSTORE_PATH")
+        ?.takeIf { it.isNotBlank() }
+        ?.let { file(it) }
+        ?.takeIf { it.exists() }
 
     signingConfigs {
-        if (hasReleaseSigning) {
+        if (keystoreFile != null) {
             create("release") {
-                storeFile = file(keystorePath!!)
+                storeFile = keystoreFile
                 storePassword = System.getenv("SLAK_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("SLAK_KEY_ALIAS")
                 keyPassword = System.getenv("SLAK_KEY_PASSWORD")
@@ -50,7 +52,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            if (hasReleaseSigning) {
+            if (keystoreFile != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }

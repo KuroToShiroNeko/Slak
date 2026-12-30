@@ -403,7 +403,7 @@ class SlakDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, 
         }
 
         val entries = mutableListOf<LedgerEntryRecord>()
-        db.rawQuery("SELECT * FROM journal_entries WHERE status = 'POSTED' ORDER BY occurred_at_ms DESC", null).use { c ->
+        db.rawQuery("SELECT * FROM journal_entries WHERE status = 'POSTED' ORDER BY occurred_at_ms DESC, id DESC", null).use { c ->
             val idIdx = c.getColumnIndexOrThrow("id")
             val idemIdx = c.getColumnIndexOrThrow("idempotency_key")
             val kindIdx = c.getColumnIndexOrThrow("entry_kind")
@@ -666,8 +666,13 @@ class SlakDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, 
             }
 
             val entriesArr = root.optJSONArray("entries") ?: JSONArray()
-            for (i in 0 until entriesArr.length()) {
-                val e = entriesArr.getJSONObject(i)
+            val orderedEntries = (0 until entriesArr.length())
+                .map { entriesArr.getJSONObject(it) }
+                .sortedWith(
+                    compareBy<JSONObject> { !it.isNull("reversesEntryId") }
+                        .thenBy { it.getLong("occurredAtMs") },
+                )
+            for (e in orderedEntries) {
                 val id = e.getString("id")
                 val head = ContentValues().apply {
                     put("id", id)

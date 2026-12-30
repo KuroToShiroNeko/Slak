@@ -16,6 +16,7 @@ class SlakAppUnitTest {
         assertEquals("\"'@HYPERLINK()\"", SlakStateHolder.csvCell("@HYPERLINK()"))
         assertEquals("\"'\tcalc\"", SlakStateHolder.csvCell("\tcalc"))
         assertEquals("\"Café \"\"Goa\"\"\"", SlakStateHolder.csvCell("Café \"Goa\""))
+        assertEquals("\"Line1 Line2\"", SlakStateHolder.csvCell("Line1\r\nLine2"))
         assertEquals("\"Swiggy Dinner\"", SlakStateHolder.csvCell("Swiggy Dinner"))
     }
 
