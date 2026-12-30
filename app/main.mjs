@@ -11,7 +11,13 @@ import {
   buildUpiPayUri,
 } from './core/split-graph.mjs';
 import { calculateSafeToSpendPaise } from './core/safe-to-spend.mjs';
-import { parseExpenseInput, formatInr, getInitials } from './parser.mjs';
+import {
+  parseExpenseInput,
+  formatInr,
+  getInitials,
+  encodeGuestPayload,
+  decodeGuestPayload,
+} from './parser.mjs';
 
 const STORAGE_KEY = 'slak.ledger.v1';
 const SCHEMA_VERSION = 1;
@@ -33,6 +39,8 @@ function createEmptyState() {
     },
     entries: [],
     goals: [],
+    envelopes: [],
+    autoRules: [],
   };
 }
 
@@ -50,6 +58,8 @@ function loadState() {
       budget: { ...createEmptyState().budget, ...(parsed.budget || {}) },
       consents: { ...createEmptyState().consents, ...(parsed.consents || {}) },
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+      envelopes: Array.isArray(parsed.envelopes) ? parsed.envelopes : [],
+      autoRules: Array.isArray(parsed.autoRules) ? parsed.autoRules : [],
     };
   } catch {
     return createEmptyState();
@@ -89,6 +99,7 @@ function el(tag, attrs = {}, children = []) {
 
 let state = loadState();
 let activeView = state.profile ? 'pulse' : 'setup';
+let activeFilter = 'ALL';
 let splitMode = 'equal';
 let customSplitValues = {};
 let lastDedupKey = null;
@@ -289,10 +300,12 @@ function renderPulse() {
     }
   }
 
-  // Activity feed
+  // Activity feed (with filter tabs + expandable double-entry journal inspector)
   const actList = $('#activity-list');
   actList.replaceChildren();
-  const visible = [...state.entries].sort((a, b) => b.occurredAtMs - a.occurredAtMs);
+  const visible = [...state.entries]
+    .sort((a, b) => b.occurredAtMs - a.occurredAtMs)
+    .filter((e) => activeFilter === 'ALL' || e.entryKind === activeFilter);
   $('#activity-count').textContent = `${visible.length} ${visible.length === 1 ? 'entry' : 'entries'}`;
 
   if (visible.length === 0) {
@@ -300,13 +313,13 @@ function renderPulse() {
     emptyBtn.addEventListener('click', () => switchView('split'));
     actList.append(
       el('div', { class: 'card-dashed stack-sm', style: 'align-items:flex-start;' }, [
-        el('p', { class: 'text-sm font-semibold', text: 'Your ledger is empty' }),
-        el('p', { class: 'text-xs text-muted', text: 'Zero stock entries are pre-loaded. Add a real expense, split, or income inflow to start tracking.' }),
+        el('p', { class: 'text-sm font-semibold', text: activeFilter === 'ALL' ? 'Your ledger is empty' : 'No entries match this filter' }),
+        el('p', { class: 'text-xs text-muted', text: activeFilter === 'ALL' ? 'Zero stock entries are pre-loaded. Add a real expense, split, or income inflow to start tracking.' : 'Switch filter to All or log a new transaction.' }),
         emptyBtn,
       ])
     );
   } else {
-    for (const entry of visible.slice(0, 30)) {
+    for (const entry of visible.slice(0, 40)) {
       const isReversed = data.reversedIds.has(entry.id);
       const isSplit = entry.entryKind === 'SPLIT_EXPENSE';
       const isTransfer = entry.entryKind === 'INTERNAL_TRANSFER';
@@ -366,20 +379,36 @@ function renderPulse() {
         rightCol.append(el('span', { class: 'badge badge-neutral', text: 'Refunded' }));
       }
 
+      const journalBox = el('div', { class: 'code-block stack-sm', style: 'display:none; gap:4px; margin-top:6px;' }, [
+        el('div', { class: 'text-dim', text: `ID: ${entry.id} · Key: ${entry.idempotencyKey.slice(0, 18)}…` }),
+        ...entry.lines.map((l) => el('div', { class: 'row-between' }, [
+          el('span', { text: `${l.debitPaise > 0 ? 'DR' : 'CR'} ${l.accountId}` }),
+          el('span', { text: formatInr(l.debitPaise > 0 ? l.debitPaise : l.creditPaise) }),
+        ])),
+      ]);
+      const inspectBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', style: 'min-height:48px; padding:0 10px;', text: 'Journal' });
+      inspectBtn.addEventListener('click', () => {
+        journalBox.style.display = journalBox.style.display === 'none' ? 'flex' : 'none';
+      });
+
       actList.append(
-        el('article', { class: 'entry-item' }, [
-          el('span', {
-            class: `accent-stripe ${isIncome || isRefund ? 'stripe-positive' : isTransfer ? 'stripe-accent' : 'stripe-negative'}`,
-            'aria-hidden': 'true',
-          }),
-          el('div', { class: 'flex-1 min-w-0 stack-sm', style: 'gap:4px;' }, [
-            el('p', { class: 'text-sm font-semibold truncate', text: entry.merchantDisplay }),
-            el('div', { class: 'row-wrap' }, [
-              el('span', { class: 'badge badge-neutral', text: tagLabel }),
-              el('span', { class: 'text-xs text-dim mono', text: new Date(entry.occurredAtMs).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) }),
+        el('article', { class: 'entry-item', style: 'flex-direction:column; gap:8px;' }, [
+          el('div', { style: 'display:flex; align-items:flex-start; gap:12px; width:100%;' }, [
+            el('span', {
+              class: `accent-stripe ${isIncome || isRefund ? 'stripe-positive' : isTransfer ? 'stripe-accent' : 'stripe-negative'}`,
+              'aria-hidden': 'true',
+            }),
+            el('div', { class: 'flex-1 min-w-0 stack-sm', style: 'gap:4px;' }, [
+              el('p', { class: 'text-sm font-semibold truncate', text: entry.merchantDisplay }),
+              el('div', { class: 'row-wrap' }, [
+                el('span', { class: 'badge badge-neutral', text: tagLabel }),
+                el('span', { class: 'text-xs text-dim mono', text: new Date(entry.occurredAtMs).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) }),
+                inspectBtn,
+              ]),
             ]),
+            rightCol,
           ]),
-          rightCol,
+          journalBox,
         ])
       );
     }
@@ -472,7 +501,7 @@ function renderSplitPreview() {
   customFields.replaceChildren();
   dedupBox.style.display = 'none';
 
-  const parsed = parseExpenseInput(raw);
+  const parsed = parseExpenseInput(raw, state.autoRules);
   if (!raw.trim()) {
     splitBox.style.display = 'none';
     return;
@@ -551,23 +580,128 @@ function renderForecast() {
   const rows = Object.entries(data.categoryTotals).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   if (rows.length === 0) {
     box.append(el('p', { class: 'text-xs text-dim', text: 'No personal expenses in this cycle yet. Log an expense to see live category shares.' }));
-    return;
+  } else {
+    const total = rows.reduce((s, [, v]) => s + v, 0);
+    for (const [cat, val] of rows) {
+      const pct = Math.round((val / total) * 100);
+      box.append(
+        el('div', { class: 'stack-sm', style: 'gap:6px;' }, [
+          el('div', { class: 'row-between' }, [
+            el('span', { class: 'text-sm font-semibold', text: cat }),
+            el('span', { class: 'text-xs text-muted mono', text: `${formatInr(val)} · ${pct}%` }),
+          ]),
+          el('div', { class: 'progress-track', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': `${cat} share` }, [
+            el('div', { class: 'progress-fill is-positive', style: `width:${pct}%;` }),
+          ]),
+        ])
+      );
+    }
   }
-  const total = rows.reduce((s, [, v]) => s + v, 0);
-  for (const [cat, val] of rows) {
-    const pct = Math.round((val / total) * 100);
-    box.append(
-      el('div', { class: 'stack-sm', style: 'gap:6px;' }, [
-        el('div', { class: 'row-between' }, [
-          el('span', { class: 'text-sm font-semibold', text: cat }),
-          el('span', { class: 'text-xs text-muted mono', text: `${formatInr(val)} · ${pct}%` }),
-        ]),
-        el('div', { class: 'progress-track', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': `${cat} share` }, [
-          el('div', { class: 'progress-fill is-positive', style: `width:${pct}%;` }),
-        ]),
-      ])
-    );
+
+  // Category envelopes
+  const envBox = $('#envelopes-list');
+  envBox.replaceChildren();
+  if (state.envelopes.length === 0) {
+    envBox.append(el('p', { class: 'text-xs text-dim', text: 'No category caps configured yet.' }));
+  } else {
+    for (const env of state.envelopes) {
+      const spent = Math.max(0, data.categoryTotals[env.category] || 0);
+      const pct = Math.min(100, Math.round((spent / env.capPaise) * 100));
+      const over = spent > env.capPaise;
+      const delBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Remove' });
+      delBtn.addEventListener('click', () => {
+        state.envelopes = state.envelopes.filter((x) => x.id !== env.id);
+        saveState();
+        renderForecast();
+      });
+      envBox.append(
+        el('div', { class: 'stack-sm', style: 'gap:6px;' }, [
+          el('div', { class: 'row-between' }, [
+            el('div', { class: 'min-w-0' }, [
+              el('span', { class: 'text-sm font-semibold', text: env.category }),
+              el('p', { class: `text-xs mono ${over ? 'text-negative' : 'text-muted'}`, text: `${formatInr(spent)} / ${formatInr(env.capPaise)}${over ? ' · Over cap' : ''}` }),
+            ]),
+            delBtn,
+          ]),
+          el('div', { class: 'progress-track', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': `${env.category} envelope` }, [
+            el('div', { class: `progress-fill ${over ? 'is-negative' : 'is-positive'}`, style: `width:${pct}%;` }),
+          ]),
+        ])
+      );
+    }
   }
+
+  // Custom merchant auto-rules
+  const ruleBox = $('#rules-list');
+  ruleBox.replaceChildren();
+  if (state.autoRules.length === 0) {
+    ruleBox.append(el('p', { class: 'text-xs text-dim', text: 'No custom rules yet. Add one to override default keyword categorization.' }));
+  } else {
+    for (const r of state.autoRules) {
+      const delBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Remove' });
+      delBtn.addEventListener('click', () => {
+        state.autoRules = state.autoRules.filter((x) => x.id !== r.id);
+        saveState();
+        renderForecast();
+      });
+      ruleBox.append(
+        el('div', { class: 'row-between entry-item', style: 'padding:10px 14px; align-items:center;' }, [
+          el('span', { class: 'text-xs', text: `If contains "${r.keyword}" → ${r.category}` }),
+          delBtn,
+        ])
+      );
+    }
+  }
+}
+
+function renderGuestView(token) {
+  const payload = decodeGuestPayload(token);
+  const box = $('#guest-balances');
+  box.replaceChildren();
+  if (!payload) {
+    $('#guest-heading').textContent = 'Invalid guest link';
+    $('#guest-subtitle').textContent = 'This settlement link appears malformed or truncated.';
+  } else if (payload.expired) {
+    $('#guest-heading').textContent = payload.vaultLabel;
+    $('#guest-subtitle').textContent = 'This read-only settlement link has expired.';
+  } else {
+    $('#guest-heading').textContent = payload.vaultLabel;
+    $('#guest-subtitle').textContent = `Read-only balance snapshot · Expires ${new Date(payload.expiresAtMs).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}. Zero personal budget data shared.`;
+    for (const b of payload.balances) {
+      const rowActions = el('div', { class: 'row-wrap' });
+      if (payload.payeeUpi && b.to === payload.payeeName) {
+        try {
+          const uri = buildUpiPayUri({
+            vpa: payload.payeeUpi,
+            payeeName: payload.payeeName,
+            amountPaise: b.amountPaise,
+            note: `Slak settlement: ${payload.vaultLabel}`,
+          });
+          rowActions.append(el('a', { href: uri, class: 'btn btn-primary btn-sm', text: `Pay ${formatInr(b.amountPaise)} via UPI` }));
+          const copyBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Copy UPI URI' });
+          copyBtn.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(uri); showToast('Copied upi://pay link.'); } catch { showToast(uri); }
+          });
+          rowActions.append(copyBtn);
+        } catch {
+          // Skip invalid VPA safely
+        }
+      }
+      box.append(
+        el('div', { class: 'entry-item', style: 'flex-direction:column; gap:10px;' }, [
+          el('div', { class: 'row-between', style: 'width:100%;' }, [
+            el('div', { style: 'display:flex; align-items:center; gap:10px; min-width:0;' }, [
+              el('span', { class: 'avatar-mono', role: 'img', 'aria-label': b.from, text: getInitials(b.from) }),
+              el('span', { class: 'text-sm font-semibold truncate', text: `${b.from} → ${b.to}` }),
+            ]),
+            el('span', { class: 'stat-value text-accent', style: 'font-size:1.1rem;', text: formatInr(b.amountPaise) }),
+          ]),
+          rowActions,
+        ])
+      );
+    }
+  }
+  switchView('guest');
 }
 
 function renderPrivacy() {
@@ -680,7 +814,7 @@ for (const btn of $$('.seg-btn')) {
 $('#entry-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const kind = $('#entry-kind').value;
-  const parsed = parseExpenseInput($('#nlp-input').value);
+  const parsed = parseExpenseInput($('#nlp-input').value, state.autoRules);
   if (!parsed.ok) {
     $('#err-entry').textContent = parsed.error;
     $('#nlp-input').setAttribute('aria-invalid', 'true');
@@ -893,4 +1027,93 @@ $('#btn-fab-add').addEventListener('click', () => {
   $('#nlp-input').focus();
 });
 
-switchView(activeView);
+$('#btn-guest-exit').addEventListener('click', () => {
+  history.replaceState(null, '', location.pathname);
+  switchView(state.profile ? 'pulse' : 'setup');
+});
+
+$('#btn-share-guest').addEventListener('click', async () => {
+  const data = computeBalances();
+  if (data.simplified.length === 0) {
+    showToast('No open balances to share yet.');
+    return;
+  }
+  const token = encodeGuestPayload({
+    vaultLabel: `${state.profile?.name || 'Slak'} shared balances`,
+    payeeName: state.profile?.name || 'You',
+    payeeUpi: state.profile?.upiHandle || '',
+    balances: data.simplified,
+    expiresAtMs: Date.now() + 14 * 86400 * 1000,
+  });
+  const url = `${location.origin}${location.pathname}#guest=${token}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('Copied zero-account guest link (expires in 14d).');
+  } catch {
+    showToast('Guest link generated in address bar.');
+    location.hash = `guest=${token}`;
+  }
+});
+
+for (const fbtn of $$('[data-filter]')) {
+  fbtn.addEventListener('click', () => {
+    activeFilter = fbtn.dataset.filter;
+    for (const b of $$('[data-filter]')) {
+      const active = b === fbtn;
+      b.setAttribute('aria-selected', String(active));
+      b.className = active ? 'badge badge-accent' : 'badge badge-neutral';
+    }
+    renderPulse();
+  });
+}
+
+$('#btn-toggle-env-form').addEventListener('click', () => {
+  const f = $('#envelope-form');
+  f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+});
+
+$('#envelope-form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const category = $('#env-category').value.trim();
+  const capPaise = rupeesToPaise($('#env-cap').value);
+  if (!category || !capPaise || capPaise <= 0) {
+    showToast('Enter a category and positive monthly cap.');
+    return;
+  }
+  state.envelopes = state.envelopes.filter((x) => x.category.toLowerCase() !== category.toLowerCase());
+  state.envelopes.push({ id: uid('env'), category: category.slice(0, 40), capPaise });
+  $('#env-category').value = '';
+  $('#env-cap').value = '';
+  $('#envelope-form').style.display = 'none';
+  saveState();
+  showToast(`Saved envelope for ${category}.`);
+  renderForecast();
+});
+
+$('#btn-toggle-rule-form').addEventListener('click', () => {
+  const f = $('#rule-form');
+  f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+});
+
+$('#rule-form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const keyword = $('#rule-keyword').value.trim();
+  const category = $('#rule-category').value.trim();
+  if (!keyword || !category) {
+    showToast('Enter both keyword and target category.');
+    return;
+  }
+  state.autoRules.push({ id: uid('rule'), keyword: keyword.slice(0, 40), category: category.slice(0, 40) });
+  $('#rule-keyword').value = '';
+  $('#rule-category').value = '';
+  $('#rule-form').style.display = 'none';
+  saveState();
+  showToast(`Added rule: "${keyword}" → ${category}.`);
+  renderForecast();
+});
+
+if (location.hash.startsWith('#guest=')) {
+  renderGuestView(location.hash.slice(7));
+} else {
+  switchView(activeView);
+}

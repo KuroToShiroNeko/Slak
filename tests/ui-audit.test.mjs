@@ -8,6 +8,12 @@ const DRAFTS = [
   'designs/flow-forecast.html',
   'designs/profile.html',
   'designs/nav-perf-update.html',
+  'designs/ledger.html',
+  'designs/budget-hub.html',
+  'designs/trip-vaults.html',
+  'designs/guest-link.html',
+  'designs/onboarding.html',
+  'designs/sunday-pulse.html',
 ];
 
 const COMPONENTS = [

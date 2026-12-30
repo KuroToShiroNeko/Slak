@@ -1,7 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseExpenseInput, formatInr, getInitials } from '../app/parser.mjs';
+import {
+  parseExpenseInput,
+  formatInr,
+  getInitials,
+  encodeGuestPayload,
+  decodeGuestPayload,
+} from '../app/parser.mjs';
 
 describe('app:parser — NLP quick expense parsing', () => {
   it('parses amount, description, category, and unique participants', () => {
@@ -30,6 +36,34 @@ describe('app:parser — NLP quick expense parsing', () => {
     assert.equal(formatInr(-85000), '−₹850');
     assert.equal(getInitials('Rohan Mehta'), 'RM');
     assert.equal(getInitials('Arav'), 'AR');
+  });
+
+  it('applies user-defined IF-THEN merchant auto-rules with priority', () => {
+    const res = parseExpenseInput('120 canteen snacks', [{ keyword: 'canteen', category: 'Campus Meals' }]);
+    assert.equal(res.category, 'Campus Meals');
+  });
+
+  it('round-trips zero-account guest links and rejects expired/tampered tokens', () => {
+    const token = encodeGuestPayload({
+      vaultLabel: 'Weekend Trip',
+      payeeName: 'Alice',
+      payeeUpi: 'alice@okaxis',
+      balances: [{ from: 'Bob', to: 'Alice', amountPaise: 50000 }],
+      expiresAtMs: Date.now() + 60000,
+    });
+    const decoded = decodeGuestPayload(token);
+    assert.equal(decoded.expired, false);
+    assert.equal(decoded.vaultLabel, 'Weekend Trip');
+    assert.equal(decoded.balances[0].amountPaise, 50000);
+
+    const expired = encodeGuestPayload({
+      vaultLabel: 'Old Trip',
+      payeeName: 'Alice',
+      balances: [{ from: 'Bob', to: 'Alice', amountPaise: 100 }],
+      expiresAtMs: Date.now() - 1000,
+    });
+    assert.equal(decodeGuestPayload(expired).expired, true);
+    assert.equal(decodeGuestPayload('not-valid-base64!!!'), null);
   });
 });
 

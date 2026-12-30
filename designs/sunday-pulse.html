@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0F2F1F">
+    <meta name="description" content="Slak 60-Second Sunday Pulse: Zero-guilt weekly recap, pending IOU nudges, and a Start Fresh reset button.">
+    <meta property="og:title" content="Slak — Sunday Pulse Recap">
+    <meta property="og:description" content="Review your week in 60 seconds with zero guilt.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Slak — Sunday Pulse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <style>
+        :root { color-scheme: dark; --slak-bg-canvas: #0D1F17; --slak-bg-screen: #0F2F1F; --slak-border: rgba(184,203,184,0.14); --slak-text-primary: #EBF2EC; --slak-text-muted: #B8CBB8; --slak-text-dim: #9DB4A0; --slak-accent: #E8D949; --slak-positive: #4ADE80; --ease-out-ui: cubic-bezier(0.23,1,0.32,1); }
+        html, body { background-color: var(--slak-bg-canvas); color: var(--slak-text-primary); margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .tabular-nums { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+        .slak-card { background: linear-gradient(145deg in oklab, #1C3E2B 0%, #193726 35%, #163122 70%, #132A1D 100%); border: 1px solid var(--slak-border); box-shadow: 0 1px 2px rgba(4,16,10,0.55), 0 12px 32px -8px rgba(4,16,10,0.65); }
+        .interactive-control { touch-action: manipulation; transition: transform 180ms var(--ease-out-ui), opacity 180ms var(--ease-out-ui); }
+        .interactive-control:active { transform: scale(0.97); }
+        @media (hover: hover) { .interactive-control:hover { opacity: 0.92; } }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--slak-accent); outline-offset: 2px; box-shadow: 0 0 0 4px var(--slak-bg-canvas); }
+        @media (prefers-reduced-motion: reduce) { .interactive-control { transition: opacity 120ms ease-out; } .interactive-control:active { transform: none; } }
+    </style>
+</head>
+<body>
+    <div class="w-full h-[100dvh] flex flex-col bg-[#0F2F1F] overflow-hidden">
+        <a id="skip-sunday" href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-[#E8D949] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0D1F17]">Skip to recap</a>
+
+        <div class="shrink-0 pt-[env(safe-area-inset-top,0px)]">
+            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;}"></sd-component>
+        </div>
+
+        <main id="main-content" tabindex="-1" class="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-6 space-y-5">
+            <div class="px-1">
+                <p class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#E8D949]">60-second recap</p>
+                <h1 class="text-2xl font-bold tracking-tight text-[#EBF2EC] mt-1">Sunday pulse</h1>
+                <p class="text-xs text-[#B8CBB8] mt-1">No red shaming. Just clarity before next week starts.</p>
+            </div>
+
+            <section class="slak-card rounded-[28px] p-5 space-y-3">
+                <p class="text-xs text-[#B8CBB8]">Net personal spend this week</p>
+                <p class="text-4xl font-bold tabular-nums text-[#E8D949]">₹3,840</p>
+                <p class="text-xs text-[#4ADE80] font-medium flex items-center gap-1.5">
+                    <iconify-icon icon="lucide:check-circle-2" class="text-sm" aria-hidden="true"></iconify-icon>
+                    <span>₹640 under your weekly target</span>
+                </p>
+            </section>
+
+            <section class="slak-card rounded-[24px] p-5 space-y-3">
+                <h2 class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B8CBB8]">Pending <span translate="no">IOU</span> nudge</h2>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-semibold text-[#EBF2EC]">2 friends owe ₹2,850</span>
+                    <button type="button" class="interactive-control min-h-[48px] px-4 rounded-full bg-[#4ADE80]/15 border border-[#4ADE80]/30 text-xs font-semibold text-[#4ADE80] whitespace-nowrap">Copy link</button>
+                </div>
+            </section>
+
+            <section class="rounded-[24px] bg-[#152E20] border border-dashed border-[#264D3A] p-5 space-y-3">
+                <h2 class="text-sm font-semibold text-[#EBF2EC]">Missed logging a few days?</h2>
+                <p class="text-xs text-[#B8CBB8]">Reset your Safe-to-Spend cycle cleanly while keeping every posted journal entry safe.</p>
+                <button type="button" class="interactive-control w-full min-h-[48px] rounded-[16px] bg-[#E8D949] text-[#0D1F17] text-xs font-bold whitespace-nowrap">Start fresh this Monday</button>
+            </section>
+        </main>
+
+        <footer class="shrink-0 relative z-40">
+            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;pulse&quot;,&quot;pulseHref&quot;:&quot;https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435&quot;,&quot;activityHref&quot;:&quot;https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248&quot;,&quot;vaultHref&quot;:&quot;https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c&quot;,&quot;privacyHref&quot;:&quot;https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d&quot;}"></sd-component>
+        </footer>
+    </div>
+</body>
+</html>

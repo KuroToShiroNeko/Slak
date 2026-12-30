@@ -8,8 +8,8 @@ Split group bills without wrecking your personal budget — powered by an immuta
 
 [![CI](https://github.com/KuroToShiroNeko/Slak/actions/workflows/ci.yml/badge.svg)](https://github.com/KuroToShiroNeko/Slak/actions/workflows/ci.yml)
 [![Deploy Pages](https://github.com/KuroToShiroNeko/Slak/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/KuroToShiroNeko/Slak/actions/workflows/deploy-pages.yml)
-![Tests](https://img.shields.io/badge/tests-23%2F23%20passing-4ADE80?style=flat&labelColor=0D1F17)
-![Bundle](https://img.shields.io/badge/bundle-83.1%20KB%20zero--dep-E8D949?style=flat&labelColor=0D1F17)
+![Tests](https://img.shields.io/badge/tests-31%2F31%20passing-4ADE80?style=flat&labelColor=0D1F17)
+![Screens](https://img.shields.io/badge/superdesign-11%20MVP%20screens-E8D949?style=flat&labelColor=0D1F17)
 ![Strict Critic](https://img.shields.io/badge/strict%20critic-4.82%2F5.00-4ADE80?style=flat&labelColor=0D1F17)
 
 **[Launch Web App (GitHub Pages)](https://kurotoshironeko.github.io/Slak/)** · **[Superdesign Canvas](https://superdesign.dev/teams/ff370325-16eb-4027-8391-27688d1b7f3e/projects/aa34e592-6330-4a97-899b-cfc497a39154)** · **[Master PRD](./docs/SLAK_PRD.md)** · **[Strict Critic Audit](./docs/STRICT_CRITIC_AUDIT.md)**
@@ -51,7 +51,8 @@ Deployed automatically to GitHub Pages via [`.github/workflows/deploy-pages.yml`
 - **Double-Entry Invariants:** Supports **Personal Expense**, **Split Expense**, **Income**, **Internal Transfer** (excluded from spend burn), **Settlement**, and **Immutable Compensating Refunds** (posted entries are never mutated or deleted).
 - **60-Second Duplicate Alert Guard:** Warns before posting an identical amount within ±60 seconds of a prior entry.
 - **Min-Cash-Flow Debt Simplification + `upi://pay` Builder:** Computes minimal settlement transfers and copies injection-safe `upi://pay?pa=...&am=...&cu=INR` deep links.
-- **Sinking Funds, Category Forecast & Sunday Pulse:** Create savings goals, track live category shares from real entries, and run a guilt-free **Start fresh cycle** reset without losing ledger history.
+- **Sinking Funds, Category Envelopes, Auto-Rules & Sunday Pulse:** Create savings goals, set monthly category caps tracked live against double-entry ledger lines, add custom **IF-THEN merchant auto-rules**, filter activity (`All`/`Splits`/`Personal`/`Income`/`Transfers`/`Refunds`), expand any entry to inspect its **exact balanced `DR`/`CR` journal lines**, and run a guilt-free **Start fresh cycle** reset.
+- **Zero-Account Shareable Guest Links (`#guest=...`):** Generate self-contained, expiring, read-only settlement URLs containing **only** simplified balances and `upi://pay` links — zero backend required and zero personal budget data shared.
 - **Privacy, Backups & Portability:** Export **CSV**, download/restore validated **JSON backups**, toggle DPDP consents, and permanently wipe local data with two-step confirmation.
 
 ---
@@ -80,7 +81,8 @@ flowchart TD
 | [`src/core/`](./src/core) | Single-source-of-truth core modules (`ledger.mjs`, `split-graph.mjs`, `safe-to-spend.mjs`, `redaction.mjs`) |
 | [`spec/`](./spec) | Executable SQLite schema with triggers (`schema.sql`), reversible migrations (`0001_initial.{sql,down.sql}`), Supabase RLS (`supabase_rls.sql`), JSON Schema API contracts (`api-contracts.json`), and observability/redaction spec |
 | [`tests/`](./tests) | Automated unit, SQLite trigger/migration, NLP parser, zero-stock-data, privacy, and UI/a11y/48dp audit suites |
-| [`designs/`](./designs) | Verified Superdesign UI drafts (`v4`/`v5`/`v7`), reusable Petite-Vue components (`v3`), and polish audit trail |
+| [`android/`](./android) | Native Android Kotlin + Jetpack Compose multi-module scaffold (`:core:ledger`, `:core:split-graph`, `:core:budget-engine`, `:feature:capture`, `:feature:trips`, `:app` with zero `READ_SMS` / `READ_CONTACTS`) |
+| [`designs/`](./designs) | Complete set of **11 synced Superdesign UI drafts**, reusable Petite-Vue components (`v3`), and polish audit trail |
 | [`docs/`](./docs) | Master PRD ([`SLAK_PRD.md`](./docs/SLAK_PRD.md)), Strict Critic Audit ([`STRICT_CRITIC_AUDIT.md`](./docs/STRICT_CRITIC_AUDIT.md)), and README screenshots |
 | [`scripts/build.mjs`](./scripts/build.mjs) | Production bundle builder producing `dist/` with prohibited-CDN and stock-data assertions |
 | [`.github/workflows/`](./.github/workflows) | CI verification (`ci.yml`) and GitHub Pages deployment (`deploy-pages.yml`) |
@@ -137,12 +139,12 @@ npx serve dist
 
 ## Roadmap
 
-- [x] **Design System & Superdesign Prototypes** — Polished (`mvp-polish-audit`), live-verified, and synced (`v4`/`v5`/`v7`, components `v3`)
+- [x] **Design System & Complete Superdesign Suite** — All **11 MVP screens** polished, audited, and synced (`0` warnings)
 - [x] **Core Specs & Reference Engine** — Double-entry SQLite schema, triggers, migrations, Supabase RLS, API contracts, PII redactor
-- [x] **Zero-Stock-Data Functional Web App + GitHub Pages CI/CD** — Built, tested (`23/23`), and deploy-ready
-- [ ] **Native Android MVP (Kotlin + Jetpack Compose + Material 3)** — `:core:ledger`, `:core:split-graph`, `:core:budget-engine`, opt-in `NotificationListenerService` (zero `READ_SMS`), Android Contact Picker API, Jetpack Glance widgets, SQLCipher + Google Drive auto-backup
-- [ ] **Shared Trip Vaults & Edge Guest Links** — Append-only Supabase outbox sync and expiring read-only `upi://pay` settlement pages
-- [ ] **Post-MVP (`v1.1+`)** — Zero-based envelopes, recurring cash-flow calendar, anomaly alerts, and on-device ML Kit receipt OCR
+- [x] **Zero-Stock-Data Functional Web App + GitHub Pages CI/CD** — Onboarding, double-entry ledger + `DR`/`CR` inspector, filters, envelopes, IF-THEN auto-rules, sinking funds, `#guest=...` read-only UPI settlement links, backups & CSV export
+- [x] **Android Multi-Module Kotlin/Compose Scaffold (`android/`)** — `:core:ledger`, `:core:split-graph`, `:core:budget-engine`, `:feature:capture`, `:feature:trips`, Material 3 `SlakTheme`, privacy-strict `AndroidManifest.xml` (ready to open & compile in Android Studio)
+- [ ] **Android APK & Device Validation** — Room DAOs, `NotificationListenerService` binding, Jetpack Glance widget receiver, SQLCipher Keystore backup, Baseline Profiles & LeakCanary (requires Android SDK)
+- [ ] **Hosted Supabase Sync & Edge Guest Links** — Deploy `spec/supabase_rls.sql` + Edge Worker for multi-device trip sync
 
 ---
 

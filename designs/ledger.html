@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0F2F1F">
+    <meta name="description" content="Slak Ledger: Immutable double-entry activity log with internal transfers, compensating refunds, and 60-second UPI alert deduplication.">
+    <meta property="og:title" content="Slak — Double-Entry Ledger">
+    <meta property="og:description" content="Every rupee accounted for in integer paise with balanced debits and credits.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="view-transition" content="same-origin">
+    <title>Slak — Double-Entry Ledger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <style>
+        :root { color-scheme: dark; --slak-bg-canvas: #0D1F17; --slak-bg-screen: #0F2F1F; --slak-border: rgba(184,203,184,0.14); --slak-text-primary: #EBF2EC; --slak-text-muted: #B8CBB8; --slak-text-dim: #9DB4A0; --slak-accent: #E8D949; --slak-positive: #4ADE80; --slak-negative: #FCA5A5; --ease-out-ui: cubic-bezier(0.23,1,0.32,1); }
+        html, body { background-color: var(--slak-bg-canvas); color: var(--slak-text-primary); margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .tabular-nums { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+        .mono-id { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums slashed-zero; }
+        .slak-card { background: linear-gradient(145deg in oklab, #1C3E2B 0%, #193726 35%, #163122 70%, #132A1D 100%); border: 1px solid var(--slak-border); box-shadow: 0 1px 2px rgba(4,16,10,0.55), 0 12px 32px -8px rgba(4,16,10,0.65); }
+        .slak-scrollbar { scrollbar-width: none; overscroll-behavior: contain; }
+        .slak-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
+        .interactive-control { touch-action: manipulation; transition: transform 180ms var(--ease-out-ui), opacity 180ms var(--ease-out-ui); }
+        .interactive-control:active { transform: scale(0.97); }
+        @media (hover: hover) { .interactive-control:hover { opacity: 0.92; } }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--slak-accent); outline-offset: 2px; box-shadow: 0 0 0 4px var(--slak-bg-canvas); }
+        @media (prefers-reduced-motion: reduce) { .interactive-control { transition: opacity 120ms ease-out; } .interactive-control:active { transform: none; } }
+    </style>
+</head>
+<body>
+    <div class="w-full h-[100dvh] flex flex-col bg-[#0F2F1F] overflow-hidden">
+        <a id="skip-ledger" href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-[#E8D949] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0D1F17]">Skip to ledger</a>
+
+        <div class="shrink-0 pt-[env(safe-area-inset-top,0px)]">
+            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;}"></sd-component>
+        </div>
+
+        <main id="main-content" tabindex="-1" class="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-6 slak-scrollbar space-y-5">
+            <div class="flex items-center justify-between gap-2 px-1">
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-[#EBF2EC]">Double-entry ledger</h1>
+                    <p class="text-xs text-[#B8CBB8] mt-0.5">Immutable journal · SUM(debits) = SUM(credits)</p>
+                </div>
+                <span class="inline-flex items-center gap-1 rounded-full bg-[#4ADE80]/15 border border-[#4ADE80]/30 px-2.5 py-1 text-[11px] font-semibold text-[#4ADE80] whitespace-nowrap">
+                    <iconify-icon icon="lucide:check-check" class="text-xs" aria-hidden="true"></iconify-icon>
+                    Balanced
+                </span>
+            </div>
+
+            <!-- Filter Strip -->
+            <div class="flex gap-2 overflow-x-auto slak-scrollbar pb-1" role="tablist" aria-label="Filter ledger entries">
+                <button type="button" role="tab" aria-selected="true" class="interactive-control min-h-[48px] px-4 rounded-full bg-[#E8D949] text-[#0D1F17] text-xs font-semibold whitespace-nowrap shrink-0">All entries</button>
+                <button type="button" role="tab" aria-selected="false" class="interactive-control min-h-[48px] px-4 rounded-full bg-[#152E20] border border-[rgba(184,203,184,0.16)] text-[#B8CBB8] text-xs font-medium whitespace-nowrap shrink-0">Splits</button>
+                <button type="button" role="tab" aria-selected="false" class="interactive-control min-h-[48px] px-4 rounded-full bg-[#152E20] border border-[rgba(184,203,184,0.16)] text-[#B8CBB8] text-xs font-medium whitespace-nowrap shrink-0">Transfers</button>
+                <button type="button" role="tab" aria-selected="false" class="interactive-control min-h-[48px] px-4 rounded-full bg-[#152E20] border border-[rgba(184,203,184,0.16)] text-[#B8CBB8] text-xs font-medium whitespace-nowrap shrink-0">Refunds</button>
+            </div>
+
+            <!-- Ledger Entries -->
+            <section class="space-y-3" aria-label="Posted journal entries">
+                <p class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#9DB4A0] px-1">Today · Dec 30</p>
+
+                <!-- Split Expense expanded journal -->
+                <article class="slak-card rounded-[24px] p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-1 h-10 rounded-full bg-[#4ADE80] shrink-0" aria-hidden="true"></span>
+                            <div class="min-w-0">
+                                <h2 class="text-sm font-semibold text-[#EBF2EC] truncate">Toit dinner</h2>
+                                <p class="text-xs text-[#B8CBB8]">Split 4 · 1&nbsp;alert merged (60&nbsp;s)</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-sm font-bold tabular-nums text-[#FCA5A5]">−₹750</p>
+                            <p class="text-[11px] mono-id text-[#9DB4A0]">Paid ₹3,000</p>
+                        </div>
+                    </div>
+                    <div class="rounded-[14px] bg-[#0D1F17] border border-[rgba(184,203,184,0.12)] p-3 space-y-1.5 text-[11px] mono-id">
+                        <div class="flex justify-between"><span class="text-[#B8CBB8]">DR exp:food</span><span class="text-[#EBF2EC]">₹750.00</span></div>
+                        <div class="flex justify-between"><span class="text-[#B8CBB8]">DR recv:friends (3)</span><span class="text-[#4ADE80]">₹2,250.00</span></div>
+                        <div class="flex justify-between border-t border-[rgba(184,203,184,0.1)] pt-1.5"><span class="text-[#B8CBB8]">CR asset:hdfc_upi</span><span class="text-[#FCA5A5]">₹3,000.00</span></div>
+                    </div>
+                </article>
+
+                <!-- Internal Transfer (Neutral) -->
+                <article class="slak-card rounded-[24px] p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-1 h-10 rounded-full bg-[#E8D949] shrink-0" aria-hidden="true"></span>
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-semibold text-[#EBF2EC] truncate">Card bill payment</h2>
+                            <p class="text-xs text-[#B8CBB8]">Internal transfer · Neutral burn</p>
+                        </div>
+                    </div>
+                    <span class="text-sm font-bold tabular-nums text-[#B8CBB8] shrink-0">₹12,400</span>
+                </article>
+
+                <!-- Compensating Refund -->
+                <article class="slak-card rounded-[24px] p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-1 h-10 rounded-full bg-[#4ADE80] shrink-0" aria-hidden="true"></span>
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-semibold text-[#EBF2EC] truncate">Refund: Swiggy order</h2>
+                            <p class="text-xs text-[#B8CBB8]">Compensating entry · Reverses je_41</p>
+                        </div>
+                    </div>
+                    <span class="text-sm font-bold tabular-nums text-[#4ADE80] shrink-0">+₹320</span>
+                </article>
+            </section>
+        </main>
+
+        <footer class="shrink-0 relative z-40">
+            <sd-component componentid="5712b431-1bb6-4caa-af09-847454b97916" name="BottomNavigation" props="{&quot;activeItem&quot;:&quot;activity&quot;,&quot;pulseHref&quot;:&quot;https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435&quot;,&quot;activityHref&quot;:&quot;https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248&quot;,&quot;vaultHref&quot;:&quot;https://p.superdesign.dev/draft/f1351aba-a4a5-4b32-ae7f-f7349acbe65c&quot;,&quot;privacyHref&quot;:&quot;https://p.superdesign.dev/draft/bdbeeae0-214b-4a2c-aa9b-0bd283f8f56d&quot;}"></sd-component>
+        </footer>
+    </div>
+</body>
+</html>

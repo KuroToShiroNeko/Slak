@@ -110,6 +110,20 @@
         </div>
       </section>
 
+      <!-- GUEST SETTLEMENT LINK VIEW (zero login, zero personal ledger leak) -->
+      <section id="view-guest" class="view-panel" aria-labelledby="guest-heading">
+        <div class="card card-hero stack">
+          <div class="row-between">
+            <span class="eyebrow">Shared settlement link</span>
+            <span class="badge badge-positive">Read-only · No login</span>
+          </div>
+          <h1 id="guest-heading" style="font-size: 1.5rem; font-weight: 700;">Shared balances</h1>
+          <p id="guest-subtitle" class="text-xs text-muted">Zero personal budget data is shared in this link.</p>
+          <div id="guest-balances" class="stack-sm"></div>
+          <button id="btn-guest-exit" type="button" class="btn btn-secondary btn-full">Open my own Slak ledger</button>
+        </div>
+      </section>
+
       <!-- TAB 1: PULSE HOME -->
       <section id="view-pulse" class="view-panel" aria-labelledby="pulse-heading">
         <div class="stack">
@@ -151,7 +165,7 @@
           <div class="card stack-sm" aria-labelledby="debts-heading">
             <div class="row-between">
               <h2 id="debts-heading" class="eyebrow">Simplified balances</h2>
-              <span class="text-xs text-dim">Min-cash-flow</span>
+              <button id="btn-share-guest" type="button" class="btn btn-secondary btn-sm">Share guest link</button>
             </div>
             <div id="debts-list" class="stack-sm"></div>
           </div>
@@ -161,6 +175,14 @@
             <div class="row-between">
               <h2 id="activity-heading" class="eyebrow">Recent activity</h2>
               <span id="activity-count" class="text-xs text-dim mono">0 entries</span>
+            </div>
+            <div class="row-wrap" role="tablist" aria-label="Filter activity">
+              <button type="button" class="badge badge-accent" role="tab" data-filter="ALL" aria-selected="true" style="min-height:48px; padding:0 14px; cursor:pointer;">All</button>
+              <button type="button" class="badge badge-neutral" role="tab" data-filter="SPLIT_EXPENSE" aria-selected="false" style="min-height:48px; padding:0 14px; cursor:pointer;">Splits</button>
+              <button type="button" class="badge badge-neutral" role="tab" data-filter="EXPENSE" aria-selected="false" style="min-height:48px; padding:0 14px; cursor:pointer;">Personal</button>
+              <button type="button" class="badge badge-neutral" role="tab" data-filter="INCOME" aria-selected="false" style="min-height:48px; padding:0 14px; cursor:pointer;">Income</button>
+              <button type="button" class="badge badge-neutral" role="tab" data-filter="INTERNAL_TRANSFER" aria-selected="false" style="min-height:48px; padding:0 14px; cursor:pointer;">Transfers</button>
+              <button type="button" class="badge badge-neutral" role="tab" data-filter="COMPENSATING_REFUND" aria-selected="false" style="min-height:48px; padding:0 14px; cursor:pointer;">Refunds</button>
             </div>
             <div id="activity-list" class="stack-sm"></div>
           </div>
@@ -270,6 +292,48 @@
           <div class="card stack-sm">
             <h2 class="eyebrow">Category breakdown</h2>
             <div id="category-breakdown" class="stack-sm"></div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row-between">
+              <h2 class="eyebrow">Category envelopes</h2>
+              <button id="btn-toggle-env-form" type="button" class="btn btn-secondary btn-sm">Add cap</button>
+            </div>
+            <form id="envelope-form" class="stack-sm" style="display: none;" novalidate>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="env-category">Category</label>
+                  <input id="env-category" class="input" type="text" placeholder="e.g. Food & dining">
+                </div>
+                <div class="field">
+                  <label for="env-cap">Monthly cap (₹)</label>
+                  <input id="env-cap" class="input mono" type="number" inputmode="decimal" min="1" step="0.01" placeholder="5000">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Save envelope</button>
+            </form>
+            <div id="envelopes-list" class="stack-sm"></div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row-between">
+              <h2 class="eyebrow">Merchant auto-rules (IF-THEN)</h2>
+              <button id="btn-toggle-rule-form" type="button" class="btn btn-secondary btn-sm">Add rule</button>
+            </div>
+            <form id="rule-form" class="stack-sm" style="display: none;" novalidate>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="rule-keyword">If text contains</label>
+                  <input id="rule-keyword" class="input" type="text" placeholder="e.g. canteen">
+                </div>
+                <div class="field">
+                  <label for="rule-category">Assign category</label>
+                  <input id="rule-category" class="input" type="text" placeholder="e.g. Food & dining">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Save rule</button>
+            </form>
+            <div id="rules-list" class="stack-sm"></div>
           </div>
 
           <div class="card-dashed stack-sm">

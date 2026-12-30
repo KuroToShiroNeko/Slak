@@ -1,7 +1,6 @@
 /**
- * Natural-language quick expense parser for Slak Web App.
- * Example: "1200 dinner split arav yash dhruv"
- * Zero stock names, zero guessing when ambiguous.
+ * Natural-language quick expense parser, INR formatter, auto-rules matcher,
+ * and zero-PII hash-based Guest Settlement Link encoder/decoder for Slak Web App.
  */
 
 const CATEGORY_KEYWORDS = [
@@ -15,7 +14,7 @@ const CATEGORY_KEYWORDS = [
 
 const STOP_WORDS = new Set(['split', 'with', 'between', 'for', 'at', 'by', 'and', 'paid', 'on', 'rs', 'inr']);
 
-export function parseExpenseInput(rawText) {
+export function parseExpenseInput(rawText, customRules = []) {
   const cleaned = String(rawText || '').trim();
   if (!cleaned) return { ok: false, error: 'Enter an amount and description, e.g. 450 lunch split friend1 friend2.' };
 
@@ -35,7 +34,7 @@ export function parseExpenseInput(rawText) {
   const splitIdx = afterAmount.toLowerCase().search(/\bsplit\b/);
 
   let description = '';
-  let participants = [];
+  const participants = [];
   if (splitIdx !== -1) {
     description = afterAmount.slice(0, splitIdx).trim();
     const rawNames = afterAmount
@@ -61,10 +60,20 @@ export function parseExpenseInput(rawText) {
 
   const lower = `${description} ${cleaned}`.toLowerCase();
   let category = 'Other';
-  for (const [cat, words] of CATEGORY_KEYWORDS) {
-    if (words.some((w) => new RegExp(`\\b${w}\\b`, 'i').test(lower))) {
-      category = cat;
-      break;
+
+  // User-defined IF-THEN merchant auto-rules run with highest priority
+  const matchedRule = Array.isArray(customRules)
+    ? customRules.find((r) => r && r.keyword && lower.includes(String(r.keyword).toLowerCase()))
+    : null;
+
+  if (matchedRule) {
+    category = String(matchedRule.category).slice(0, 40);
+  } else {
+    for (const [cat, words] of CATEGORY_KEYWORDS) {
+      if (words.some((w) => new RegExp(`\\b${w}\\b`, 'i').test(lower))) {
+        category = cat;
+        break;
+      }
     }
   }
 
@@ -97,4 +106,61 @@ export function getInitials(name) {
   if (parts.length === 0) return '?';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function toBase64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(token) {
+  const padded = token.replaceAll('-', '+').replaceAll('_', '/') + '==='.slice((token.length + 3) % 4);
+  const bin = atob(padded);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/**
+ * Encodes ONLY minimal settlement balances into a zero-server read-only guest link hash.
+ * Never includes personal income, budget, savings goals, or unrelated ledger rows.
+ */
+export function encodeGuestPayload({ vaultLabel, payeeName, payeeUpi = '', balances, expiresAtMs }) {
+  const safePayload = {
+    v: 1,
+    l: String(vaultLabel || 'Shared balances').slice(0, 60),
+    p: String(payeeName || 'Payee').slice(0, 40),
+    u: String(payeeUpi || '').slice(0, 80),
+    e: Number(expiresAtMs) || Date.now() + 14 * 86400 * 1000,
+    b: (Array.isArray(balances) ? balances : []).slice(0, 30).map((t) => ({
+      f: String(t.from || '').slice(0, 40),
+      t: String(t.to || '').slice(0, 40),
+      a: Number(t.amountPaise) || 0,
+    })).filter((t) => t.f && t.t && Number.isSafeInteger(t.a) && t.a > 0),
+  };
+  return toBase64Url(JSON.stringify(safePayload));
+}
+
+export function decodeGuestPayload(token) {
+  try {
+    if (typeof token !== 'string' || token.length < 4 || token.length > 4096) return null;
+    const raw = JSON.parse(fromBase64Url(token));
+    if (!raw || raw.v !== 1 || !Array.isArray(raw.b)) return null;
+    if (typeof raw.e !== 'number' || raw.e < Date.now()) {
+      return { expired: true, vaultLabel: String(raw.l || 'Shared balances') };
+    }
+    return {
+      expired: false,
+      vaultLabel: String(raw.l || 'Shared balances').slice(0, 60),
+      payeeName: String(raw.p || 'Payee').slice(0, 40),
+      payeeUpi: String(raw.u || '').slice(0, 80),
+      expiresAtMs: raw.e,
+      balances: raw.b
+        .filter((x) => x && typeof x.f === 'string' && typeof x.t === 'string' && Number.isSafeInteger(x.a) && x.a > 0)
+        .map((x) => ({ from: x.f.slice(0, 40), to: x.t.slice(0, 40), amountPaise: x.a })),
+    };
+  } catch {
+    return null;
+  }
 }

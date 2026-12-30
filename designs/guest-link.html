@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0F2F1F">
+    <meta name="description" content="Settle your Slak group balance in 1 tap via UPI without creating an account or downloading an app.">
+    <meta property="og:title" content="Slak — Guest Settlement Link">
+    <meta property="og:description" content="View your simplified trip balance and pay directly via any UPI app. Zero login required.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Slak — Guest Settlement</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <style>
+        :root { color-scheme: dark; --slak-bg-canvas: #0D1F17; --slak-bg-screen: #0F2F1F; --slak-border: rgba(184,203,184,0.14); --slak-text-primary: #EBF2EC; --slak-text-muted: #B8CBB8; --slak-text-dim: #9DB4A0; --slak-accent: #E8D949; --slak-positive: #4ADE80; --ease-out-ui: cubic-bezier(0.23,1,0.32,1); }
+        html, body { background-color: var(--slak-bg-canvas); color: var(--slak-text-primary); margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .tabular-nums { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+        .slak-card { background: linear-gradient(145deg in oklab, #1C3E2B 0%, #193726 35%, #163122 70%, #132A1D 100%); border: 1px solid var(--slak-border); box-shadow: 0 1px 2px rgba(4,16,10,0.55), 0 12px 32px -8px rgba(4,16,10,0.65); }
+        .interactive-control { touch-action: manipulation; transition: transform 180ms var(--ease-out-ui), opacity 180ms var(--ease-out-ui); }
+        .interactive-control:active { transform: scale(0.97); }
+        @media (hover: hover) { .interactive-control:hover { opacity: 0.92; } }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--slak-accent); outline-offset: 2px; box-shadow: 0 0 0 4px var(--slak-bg-canvas); }
+        @media (prefers-reduced-motion: reduce) { .interactive-control { transition: opacity 120ms ease-out; } .interactive-control:active { transform: none; } }
+    </style>
+</head>
+<body>
+    <div class="min-h-[100svh] w-full flex flex-col items-center justify-center bg-[#0F2F1F] px-5 py-10">
+        <main id="main-content" tabindex="-1" class="w-full max-w-md space-y-5">
+            <header class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-full bg-[#E8D949] text-[#0D1F17] flex items-center justify-center shrink-0" aria-hidden="true">
+                        <iconify-icon icon="lucide:leaf" class="text-lg" aria-hidden="true"></iconify-icon>
+                    </span>
+                    <span class="font-bold text-lg tracking-tight" translate="no">Slak</span>
+                </div>
+                <span class="rounded-full bg-[#4ADE80]/15 border border-[#4ADE80]/30 px-3 py-1 text-[11px] font-semibold text-[#4ADE80] whitespace-nowrap">Read-only · No login</span>
+            </header>
+
+            <section class="slak-card rounded-[32px] p-6 space-y-5">
+                <div>
+                    <p class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#B8CBB8]">Shared settlement link</p>
+                    <h1 class="text-2xl font-bold text-[#EBF2EC] mt-1">Ladakh trip 2026</h1>
+                    <p class="text-xs text-[#9DB4A0] mt-1">Zero personal budget data is shared. Expires in 14&nbsp;days.</p>
+                </div>
+
+                <div class="rounded-[20px] bg-[#0D1F17] border border-[rgba(184,203,184,0.14)] p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span role="img" aria-label="Arav" class="w-10 h-10 rounded-full bg-[#1E3F2C] text-[#4ADE80] text-xs font-bold flex items-center justify-center shrink-0">AR</span>
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-[#EBF2EC] truncate">Arav → Rohan</p>
+                                <p class="text-xs text-[#9DB4A0]">Simplified balance</p>
+                            </div>
+                        </div>
+                        <span class="text-xl font-bold tabular-nums text-[#E8D949] shrink-0">₹2,100</span>
+                    </div>
+                    <a id="guest-pay-upi" href="#upi-pay" class="interactive-control w-full min-h-[48px] rounded-[14px] bg-[#E8D949] text-[#0D1F17] text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap">
+                        <iconify-icon icon="lucide:zap" class="text-base" aria-hidden="true"></iconify-icon>
+                        <span>Pay ₹2,100 via <span translate="no">UPI</span></span>
+                    </a>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-[#B8CBB8] border-t border-[rgba(184,203,184,0.12)] pt-4">
+                    <span>Split bills without wrecking your budget.</span>
+                    <a id="guest-get-slak" href="https://kurotoshironeko.github.io/Slak/" rel="noopener noreferrer" class="interactive-control min-h-[48px] inline-flex items-center font-semibold text-[#E8D949] whitespace-nowrap">Try <span translate="no">Slak</span></a>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
