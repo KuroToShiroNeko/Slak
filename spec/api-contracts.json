@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Slak API & Sync Contracts",
+  "version": "1.0.0",
+  "principles": {
+    "moneyUnit": "integer paise/cents (int64 safe integer; zero floats)",
+    "pagination": "keyset cursor pagination using (occurred_at_ms, id)",
+    "idempotency": "client-generated UUIDv7 / >= 8 char idempotency_key required on every write",
+    "timeouts": {
+      "networkConnectMs": 3000,
+      "networkReadMs": 8000,
+      "retryBackoff": "exponential with full jitter, base 1s, max 60s, maxRetries 5"
+    },
+    "errorEnvelope": {
+      "required": ["code", "message", "correlationId", "retryable"],
+      "codes": [
+        "LEDGER_IMBALANCE",
+        "LEDGER_IMMUTABLE",
+        "SPLIT_SUM_MISMATCH",
+        "DUPLICATE_IDEMPOTENCY_KEY",
+        "INVALID_UPI_VPA",
+        "INVALID_AMOUNT",
+        "CONSENT_REQUIRED",
+        "GUEST_LINK_EXPIRED",
+        "GUEST_LINK_REVOKED",
+        "RATE_LIMITED",
+        "UNAUTHORIZED"
+      ]
+    }
+  },
+  "contracts": {
+    "TripEventSyncRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["idempotency_key", "trip_vault_id", "event_type", "amount_paise", "occurred_at_ms", "shares"],
+      "properties": {
+        "idempotency_key": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "trip_vault_id": { "type": "string", "minLength": 1 },
+        "event_type": { "enum": ["SPLIT_CREATED", "SETTLEMENT_RECORDED", "REFUND_RECORDED"] },
+        "amount_paise": { "type": "integer", "minimum": 1, "maximum": 10000000000 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "default": "INR" },
+        "occurred_at_ms": { "type": "integer", "minimum": 1 },
+        "shares": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["member_ref", "share_paise"],
+            "properties": {
+              "member_ref": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "share_paise": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "GuestLinkPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Zero-PII read-only view served over Cloudflare/Vercel Edge with rate limits and SHA-256 token lookup.",
+      "required": ["vault_label", "currency", "balances", "expires_at_ms"],
+      "properties": {
+        "vault_label": { "type": "string", "maxLength": 80 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "expires_at_ms": { "type": "integer", "minimum": 1 },
+        "balances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from_display", "to_display", "amount_paise", "upi_pay_uri"],
+            "properties": {
+              "from_display": { "type": "string", "maxLength": 40 },
+              "to_display": { "type": "string", "maxLength": 40 },
+              "amount_paise": { "type": "integer", "minimum": 1 },
+              "upi_pay_uri": { "type": "string", "pattern": "^upi://pay\\?" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

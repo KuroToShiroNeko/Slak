@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#0F2F1F">
     <meta name="description" content="Slak Pulse Home: Real-time Safe-to-Spend balance, net receivables, and recent split activity in a local-first ledger.">
     <meta property="og:title" content="Slak — Pulse Home">
@@ -137,7 +138,7 @@
 
         <!-- Persistent Header -->
         <div class="shrink-0 pt-[env(safe-area-inset-top,0px)]" style="view-transition-name: page-header" data-sd-id="2">
-            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;, &quot;userAvatarUrl&quot;: &quot;https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan&quot;}"></sd-component>
+            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;}"></sd-component>
         </div>
 
         <!-- Main Content Area -->
@@ -229,15 +230,15 @@
                     <span class="text-[11px] text-[#9DB4A0] mono-id shrink-0" data-sd-id="31">2&nbsp;m ago</span>
                 </div>
                 <div class="flex flex-wrap gap-2" data-sd-id="32">
-                    <button type="button" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#E8D949] text-[#0D1F17] text-xs font-semibold leading-none whitespace-nowrap inline-flex items-center gap-1.5" data-sd-id="33">
+                    <button type="button" class="interactive-control interactive-btn min-h-[48px] px-4 rounded-full bg-[#E8D949] text-[#0D1F17] text-xs font-semibold leading-none whitespace-nowrap inline-flex items-center gap-1.5" data-sd-id="33">
                         <iconify-icon icon="lucide:check" class="text-sm shrink-0" aria-hidden="true"></iconify-icon>
                         Log food
                     </button>
-                    <a id="pending-upi-split-link" href="https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-[#1A3A28] border border-[rgba(184,203,184,0.18)] text-[#EBF2EC] text-xs font-medium leading-none whitespace-nowrap inline-flex items-center gap-1.5" data-sd-id="34">
+                    <a id="pending-upi-split-link" href="https://p.superdesign.dev/draft/7fec2aef-9e5b-475a-8b3f-2a75c5e03248" class="interactive-control interactive-btn min-h-[48px] px-4 rounded-full bg-[#1A3A28] border border-[rgba(184,203,184,0.18)] text-[#EBF2EC] text-xs font-medium leading-none whitespace-nowrap inline-flex items-center gap-1.5" data-sd-id="34" rel="noopener noreferrer">
                         <iconify-icon icon="lucide:users" class="text-sm text-[#4ADE80] shrink-0" aria-hidden="true"></iconify-icon>
                         Split bill
                     </a>
-                    <button type="button" class="interactive-control interactive-btn min-h-[44px] px-4 rounded-full bg-transparent border border-[rgba(184,203,184,0.18)] text-[#B8CBB8] text-xs font-medium leading-none whitespace-nowrap" data-sd-id="35">Ignore</button>
+                    <button type="button" class="interactive-control interactive-btn min-h-[48px] px-4 rounded-full bg-transparent border border-[rgba(184,203,184,0.18)] text-[#B8CBB8] text-xs font-medium leading-none whitespace-nowrap" data-sd-id="35">Ignore</button>
                 </div>
             </section>
 
@@ -245,7 +246,7 @@
             <section aria-labelledby="recent-activity-heading" class="mb-7" data-sd-id="36">
                 <div class="flex justify-between items-center mb-3 px-1" data-sd-id="37">
                     <h2 id="recent-activity-heading" class="text-[11px] font-mono text-[#B8CBB8] uppercase tracking-[0.16em]" data-sd-id="38">Recent activity</h2>
-                    <button type="button" aria-label="Filter recent activity" class="interactive-control min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[#B8CBB8]" data-sd-id="39">
+                    <button type="button" aria-label="Filter recent activity" class="interactive-control min-w-[48px] min-h-[48px] rounded-full flex items-center justify-center text-[#B8CBB8]" data-sd-id="39">
                         <iconify-icon icon="lucide:sliders-horizontal" class="text-lg shrink-0" aria-hidden="true"></iconify-icon>
                     </button>
                 </div>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#0F2F1F">
     <meta name="description" content="Slak Smart Input: Split group bills in seconds with natural language and log only your true net spend.">
     <meta property="og:title" content="Slak — Smart Input">
@@ -121,7 +122,7 @@
 
         <!-- Background/Source Page Preview (Dimmed & Inert, positioned absolutely so sheet sits cleanly above footer in flex flow) -->
         <div class="absolute inset-0 blur-[6px] pointer-events-none select-none overflow-hidden" aria-hidden="true" data-sd-id="2">
-            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;, &quot;userAvatarUrl&quot;: &quot;https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan&quot;}"></sd-component>
+            <sd-component componentid="95322cf4-5470-46bf-9f04-f4f56f05be79" name="PageHeader" props="{&quot;currentPeriod&quot;: &quot;Dec 2026&quot;}"></sd-component>
             <div class="px-5 py-4 space-y-4" data-sd-id="3">
                 <div class="slak-card rounded-[32px] p-6 h-32" data-sd-id="4"></div>
                 <div class="grid grid-cols-2 gap-3" data-sd-id="5">
@@ -142,9 +143,9 @@
 
             <!-- Drag Handle & Close Action -->
             <div class="relative z-10 flex items-center justify-between mb-4" data-sd-id="12">
-                <span class="w-11 h-11 shrink-0" aria-hidden="true"></span>
+                <span class="w-12 h-12 shrink-0" aria-hidden="true"></span>
                 <div class="w-11 h-1.5 bg-[#B8CBB8]/30 rounded-full" aria-hidden="true" data-sd-id="13"></div>
-                <a id="close-smart-input" href="https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435" aria-label="Close quick entry" class="interactive-control w-11 h-11 rounded-full bg-[#0F2F1F]/70 border border-[rgba(184,203,184,0.16)] flex items-center justify-center text-[#B8CBB8] shrink-0" data-sd-id="14">
+                <a id="close-smart-input" href="https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435" aria-label="Close quick entry" class="interactive-control w-12 h-12 rounded-full bg-[#0F2F1F]/70 border border-[rgba(184,203,184,0.16)] flex items-center justify-center text-[#B8CBB8] shrink-0" data-sd-id="14" rel="noopener noreferrer">
                     <iconify-icon icon="lucide:x" class="text-lg" aria-hidden="true"></iconify-icon>
                 </a>
             </div>
@@ -159,7 +160,7 @@
                         <div class="w-9 h-9 rounded-[12px] bg-[#E8D949] flex items-center justify-center shrink-0" aria-hidden="true">
                             <iconify-icon icon="lucide:sparkles" class="text-[#0D1F17] text-lg" aria-hidden="true"></iconify-icon>
                         </div>
-                        <input id="nlp-expense-input" name="expense" type="text" value="1200 dinner split arav yash dhruv" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="e.g. 450 chai split arav yash" class="nlp-input flex-1 min-w-0 min-h-[44px] bg-transparent text-[#EBF2EC] placeholder:text-[#9DB4A0] font-medium leading-snug">
+                        <input id="nlp-expense-input" name="expense" type="text" value="1200 dinner split arav yash dhruv" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="e.g. 450 chai split arav yash" class="nlp-input flex-1 min-w-0 min-h-[48px] bg-transparent text-[#EBF2EC] placeholder:text-[#9DB4A0] font-medium leading-snug">
                     </div>
 
                     <!-- Parsed Chips (Concentric & Accurate 4-way Math) -->
@@ -198,9 +199,9 @@
                 <div data-sd-id="23">
                     <p id="split-mode-label" class="text-[11px] font-mono text-[#B8CBB8] uppercase tracking-[0.14em] mb-2 ml-1">Split mode</p>
                     <div role="tablist" aria-labelledby="split-mode-label" class="bg-[#0F2F1F]/85 rounded-[16px] p-1.5 flex gap-1 border border-[rgba(184,203,184,0.14)]">
-                        <button type="button" role="tab" aria-selected="true" class="interactive-control flex-1 min-h-[44px] text-xs font-semibold leading-none whitespace-nowrap bg-[#E8D949] text-[#0D1F17] rounded-[10px]">Equal</button>
-                        <button type="button" role="tab" aria-selected="false" class="interactive-control interactive-tab flex-1 min-h-[44px] text-xs font-medium leading-none whitespace-nowrap text-[#B8CBB8] rounded-[10px]">Exact</button>
-                        <button type="button" role="tab" aria-selected="false" class="interactive-control interactive-tab flex-1 min-h-[44px] text-xs font-medium leading-none whitespace-nowrap text-[#B8CBB8] rounded-[10px]">Shares</button>
+                        <button type="button" role="tab" aria-selected="true" class="interactive-control flex-1 min-h-[48px] text-xs font-semibold leading-none whitespace-nowrap bg-[#E8D949] text-[#0D1F17] rounded-[10px]">Equal</button>
+                        <button type="button" role="tab" aria-selected="false" class="interactive-control interactive-tab flex-1 min-h-[48px] text-xs font-medium leading-none whitespace-nowrap text-[#B8CBB8] rounded-[10px]">Exact</button>
+                        <button type="button" role="tab" aria-selected="false" class="interactive-control interactive-tab flex-1 min-h-[48px] text-xs font-medium leading-none whitespace-nowrap text-[#B8CBB8] rounded-[10px]">Shares</button>
                     </div>
                 </div>
 
@@ -213,19 +214,19 @@
                     <div class="flex gap-4 px-1 overflow-x-auto slak-scrollbar" style="touch-action: pan-x;" data-sd-id="31">
                         <div class="flex flex-col items-center shrink-0">
                             <div class="w-14 h-14 rounded-full border-2 border-[#E8D949] p-0.5 bg-[#1A3A28] overflow-hidden">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Arav" width="52" height="52" class="w-full h-full rounded-full object-cover" alt="Arav (₹300 share)">
+                                <span role="img" aria-label="Arav (₹300 share)" class="w-full h-full rounded-full bg-[#1E3F2C] text-[#4ADE80] text-sm font-bold flex items-center justify-center">AR</span>
                             </div>
                             <span class="text-xs mt-1.5 font-medium text-[#EBF2EC] whitespace-nowrap">Arav</span>
                         </div>
                         <div class="flex flex-col items-center shrink-0">
                             <div class="w-14 h-14 rounded-full border-2 border-[#E8D949] p-0.5 bg-[#1A3A28] overflow-hidden">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Yash" width="52" height="52" class="w-full h-full rounded-full object-cover" alt="Yash (₹300 share)">
+                                <span role="img" aria-label="Yash (₹300 share)" class="w-full h-full rounded-full bg-[#2A3E2A] text-[#EBF2EC] text-sm font-bold flex items-center justify-center">YA</span>
                             </div>
                             <span class="text-xs mt-1.5 font-medium text-[#EBF2EC] whitespace-nowrap">Yash</span>
                         </div>
                         <div class="flex flex-col items-center shrink-0">
                             <div class="w-14 h-14 rounded-full border-2 border-[#E8D949] p-0.5 bg-[#1A3A28] overflow-hidden">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dhruv" width="52" height="52" class="w-full h-full rounded-full object-cover" alt="Dhruv (₹300 share)">
+                                <span role="img" aria-label="Dhruv (₹300 share)" class="w-full h-full rounded-full bg-[#233A32] text-[#B8CBB8] text-sm font-bold flex items-center justify-center">DH</span>
                             </div>
                             <span class="text-xs mt-1.5 font-medium text-[#EBF2EC] whitespace-nowrap">Dhruv</span>
                         </div>

@@ -94,9 +94,9 @@ All neutrals, borders, shadows, and text share one cool-forest hue family (elimi
 
 | Component | ID | Version | Notes |
 | :--- | :--- | :---: | :--- |
-| `PageHeader` | `95322cf4-5470-46bf-9f04-f4f56f05be79` | v2 | Semantic `<button>` header (`44px+`), month selector, bell, Rohan avatar |
-| `NLPQuickBar` | `1d58a073-5026-4fe4-af7a-4d4ded6ae583` | v2 | Flow-safe `16px` quick input bar (`44px+` controls) above bottom nav |
-| `BottomNavigation` | `5712b431-1bb6-4caa-af09-847454b97916` | v2 | 5-slot nav (`Pulse`, `Split`, `+` FAB, `Forecast`, `Privacy`) with safe-area padding |
+| `PageHeader` | `95322cf4-5470-46bf-9f04-f4f56f05be79` | v3 | Semantic `<button>` header (`48dp`), month selector, bell, offline `RM` SVG monogram |
+| `NLPQuickBar` | `1d58a073-5026-4fe4-af7a-4d4ded6ae583` | v3 | Flow-safe `16px` quick input bar (`48dp` controls) above bottom nav |
+| `BottomNavigation` | `5712b431-1bb6-4caa-af09-847454b97916` | v3 | 5-slot nav (`48dp` min width/height, `Pulse`/`Split`/`+` FAB/`Forecast`/`Privacy`) |
 
 Canonical `BottomNavigation` URLs:
 - `pulseHref`: `https://p.superdesign.dev/draft/4eb2ef74-26d2-4176-8331-677e23513435`
