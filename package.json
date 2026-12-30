@@ -1,7 +1,7 @@
 {
   "name": "slak",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "description": "Slak — Local-First Personal Finance, Smart Budgeting & Frictionless Split Engine",
   "engines": {

@@ -1,11 +1,16 @@
 package `in`.slak.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +24,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +39,7 @@ import `in`.slak.app.formatPaiseInr
 import `in`.slak.app.ui.components.SlakCard
 import `in`.slak.app.ui.components.SlakErrorText
 import `in`.slak.app.ui.components.SlakMorphSubmitButton
+import `in`.slak.app.ui.components.SlakProportionalSplitBar
 import `in`.slak.app.ui.components.SlakScreenTitle
 import `in`.slak.app.ui.components.SlakSegmentedTabs
 import `in`.slak.app.ui.components.slakTextFieldColors
@@ -91,6 +99,31 @@ fun SplitScreen(holder: SlakStateHolder, state: SlakUiState) {
                     colors = slakTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                // Quick syntax example chips (populates input only — zero stock DB data)
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val chips = when (selectedKind) {
+                        EntryKind.INCOME -> listOf("50000 salary", "2500 freelance")
+                        EntryKind.INTERNAL_TRANSFER -> listOf("5000 credit card bill", "2000 savings transfer")
+                        else -> listOf("450 lunch", "1200 dinner split alex sam", "180 chai")
+                    }
+                    chips.forEach { sample ->
+                        Box(
+                            modifier = Modifier
+                                .heightIn(min = 40.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(SlakColors.Surface2)
+                                .border(1.dp, SlakColors.Border, RoundedCornerShape(999.dp))
+                                .clickable { input = sample; error = null; pendingDupConfirm = false }
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(sample, color = SlakColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                        }
+                    }
+                }
                 SlakCollapsibleSection(visible = parsed != null) {
                     if (parsed != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -107,19 +140,25 @@ fun SplitScreen(holder: SlakStateHolder, state: SlakUiState) {
                                     val shares = SplitEngine.splitEqual(parsed.amount, listOf(selfName) + others)
                                     val mine = shares.first().share.value
                                     val recv = parsed.amount.value - mine
-                                    Row(
+                                    Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .background(SlakColors.BgCanvas, RoundedCornerShape(14.dp))
                                             .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
-                                        Column(Modifier.weight(1f)) {
-                                            Text("Your net spend", color = SlakColors.TextMuted, fontSize = 11.sp)
-                                            SlakOdometerText(formatPaiseInr(mine), SlakColors.AccentLime, 18.sp)
-                                        }
-                                        Column(Modifier.weight(1f)) {
-                                            Text("Receivable (IOU)", color = SlakColors.TextMuted, fontSize = 11.sp)
-                                            SlakOdometerText(formatPaiseInr(recv, showPlus = true), SlakColors.PositiveEmerald, 18.sp)
+                                        SlakProportionalSplitBar(
+                                            personalFraction = mine.toFloat() / parsed.amount.value.toFloat(),
+                                        )
+                                        Row(Modifier.fillMaxWidth()) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text("Your net spend", color = SlakColors.TextMuted, fontSize = 11.sp)
+                                                SlakOdometerText(formatPaiseInr(mine), SlakColors.AccentLime, 18.sp)
+                                            }
+                                            Column(Modifier.weight(1f)) {
+                                                Text("Receivable (IOU)", color = SlakColors.TextMuted, fontSize = 11.sp)
+                                                SlakOdometerText(formatPaiseInr(recv, showPlus = true), SlakColors.PositiveEmerald, 18.sp)
+                                            }
                                         }
                                     }
                                 }

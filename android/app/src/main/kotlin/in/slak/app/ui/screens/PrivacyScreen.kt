@@ -56,6 +56,7 @@ fun PrivacyScreen(
     state: SlakUiState,
     isDarkTheme: Boolean = true,
     onToggleTheme: () -> Unit = {},
+    onReplayWelcome: () -> Unit = {},
     onEditBudget: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -267,6 +268,12 @@ fun PrivacyScreen(
                         color = SlakColors.TextMuted,
                         fontSize = 11.sp,
                     )
+                }
+                OutlinedButton(
+                    onClick = onReplayWelcome,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text("Replay 3D welcome tour", color = SlakColors.AccentLime)
                 }
                 Text("Zero READ_SMS · Zero READ_CONTACTS · Zero INTERNET", color = SlakColors.PositiveEmerald, fontSize = 12.sp)
                 Text("Slak Android v$versionName (${if (BuildConfig.HAS_UPI_LISTENER) "play" else "direct"})", color = SlakColors.TextDim, fontSize = 11.sp, fontFamily = FontFamily.Monospace)

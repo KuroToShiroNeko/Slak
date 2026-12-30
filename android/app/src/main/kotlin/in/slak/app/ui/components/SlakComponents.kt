@@ -1,13 +1,20 @@
 package `in`.slak.app.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,17 +24,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,8 +43,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
@@ -50,6 +67,76 @@ import `in`.slak.app.ui.motion.SlakMotionTokens
 import `in`.slak.app.ui.motion.rememberReducedMotion
 import `in`.slak.app.ui.motion.slakPressScale
 import `in`.slak.app.ui.theme.SlakColors
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+/**
+ * Ambient atmospheric radial mesh behind every screen (Impeccable / modern fintech polish).
+ * Pure GPU Canvas; freezes gracefully under reduced motion.
+ */
+@Composable
+fun SlakAuroraBackdrop(modifier: Modifier = Modifier) {
+    val reduced = rememberReducedMotion()
+    val bgScreen = SlakColors.BgScreen
+    val bgCanvas = SlakColors.BgCanvas
+    val accent = SlakColors.AccentLime
+    val emerald = SlakColors.PositiveEmerald
+    val isDark = SlakColors.palette.isDark
+
+    val drift = if (reduced) {
+        0f
+    } else {
+        val t = rememberInfiniteTransition(label = "aurora")
+        val v by t.animateFloat(
+            initialValue = 0f,
+            targetValue = (2f * PI).toFloat(),
+            animationSpec = infiniteRepeatable(tween(22_000, easing = LinearEasing), RepeatMode.Restart),
+            label = "drift",
+        )
+        v
+    }
+
+    Canvas(modifier = modifier.fillMaxSize().clearAndSetSemantics {}) {
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(bgScreen, bgCanvas),
+            ),
+        )
+        val orb1 = Offset(
+            size.width * (0.20f + 0.10f * sin(drift)),
+            size.height * (0.12f + 0.04f * cos(drift)),
+        )
+        val orb2 = Offset(
+            size.width * (0.85f + 0.08f * cos(drift)),
+            size.height * (0.26f + 0.06f * sin(drift)),
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    accent.copy(alpha = if (isDark) 0.11f else 0.07f),
+                    Color.Transparent,
+                ),
+                center = orb1,
+                radius = size.width * 0.85f,
+            ),
+            center = orb1,
+            radius = size.width * 0.85f,
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    emerald.copy(alpha = if (isDark) 0.12f else 0.08f),
+                    Color.Transparent,
+                ),
+                center = orb2,
+                radius = size.width * 0.72f,
+            ),
+            center = orb2,
+            radius = size.width * 0.72f,
+        )
+    }
+}
 
 @Composable
 fun slakTextFieldColors() = OutlinedTextFieldDefaults.colors(
@@ -60,18 +147,68 @@ fun slakTextFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedLabelColor = SlakColors.AccentLime,
     unfocusedLabelColor = SlakColors.TextMuted,
     cursorColor = SlakColors.AccentLime,
+    focusedContainerColor = SlakColors.BgCanvas.copy(alpha = 0.55f),
+    unfocusedContainerColor = SlakColors.BgCanvas.copy(alpha = 0.35f),
 )
 
+/**
+ * Elevated botanical glass card with diagonal gradient depth & subtle top-lit rim bevel.
+ */
 @Composable
 fun SlakCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Surface(
+    val isDark = SlakColors.palette.isDark
+    val surfaceTop = if (isDark) Color(0xFF1D3E2C) else Color(0xFFFFFFFF)
+    val surfaceBot = if (isDark) Color(0xFF12281C) else Color(0xFFF3F8F5)
+    val rimTop = if (isDark) Color(0x38D5E8D5) else Color(0x281B5E3A)
+    val rimBot = SlakColors.Border
+
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, SlakColors.Border, RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        color = SlakColors.Surface1,
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(colors = listOf(surfaceTop, surfaceBot)))
+            .border(
+                width = 1.dp,
+                brush = Brush.verticalGradient(colors = listOf(rimTop, rimBot)),
+                shape = RoundedCornerShape(24.dp),
+            )
+            .padding(16.dp),
     ) {
-        Box(modifier = Modifier.padding(16.dp)) { content() }
+        content()
+    }
+}
+
+/**
+ * Spotlight Hero Card with radial lime glow & elevated top bevel.
+ */
+@Composable
+fun SlakHeroCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val isDark = SlakColors.palette.isDark
+    val top = if (isDark) Color(0xFF214A34) else Color(0xFFFFFFFF)
+    val bot = if (isDark) Color(0xFF11261B) else Color(0xFFEDF6F0)
+    val glow = SlakColors.AccentLime.copy(alpha = if (isDark) 0.14f else 0.08f)
+    val rimTop = SlakColors.AccentLime.copy(alpha = if (isDark) 0.34f else 0.25f)
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(colors = listOf(top, bot)))
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(glow, Color.Transparent),
+                    center = Offset(120f, 80f),
+                    radius = 540f,
+                ),
+            )
+            .border(
+                width = 1.dp,
+                brush = Brush.verticalGradient(colors = listOf(rimTop, SlakColors.Border)),
+                shape = RoundedCornerShape(28.dp),
+            )
+            .padding(20.dp),
+    ) {
+        content()
     }
 }
 
@@ -85,17 +222,27 @@ fun SlakScreenTitle(title: String, trailing: String? = null) {
         Text(
             text = title,
             color = SlakColors.TextPrimary,
-            fontSize = 22.sp,
+            fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.5).sp,
             modifier = Modifier.semantics { heading() },
         )
         if (trailing != null) {
-            Text(
-                text = trailing,
-                color = SlakColors.TextMuted,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
-            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(SlakColors.Surface2)
+                    .border(1.dp, SlakColors.Border, RoundedCornerShape(999.dp))
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            ) {
+                Text(
+                    text = trailing,
+                    color = SlakColors.TextMuted,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
     }
 }
@@ -113,8 +260,93 @@ fun SlakErrorText(message: String?) {
 }
 
 /**
+ * Animated radial arc gauge showing remaining discretionary budget ratio cleanly.
+ */
+@Composable
+fun SlakBudgetArcGauge(
+    ratio: Float,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    val reduced = rememberReducedMotion()
+    val track = SlakColors.Border
+    val anim by animateFloatAsState(
+        targetValue = ratio.coerceIn(0f, 1f),
+        animationSpec = if (reduced) {
+            tween(SlakMotionTokens.REDUCED_FADE_MS)
+        } else {
+            spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessLow)
+        },
+        label = "arcGauge",
+    )
+    Canvas(modifier = modifier.clearAndSetSemantics {}) {
+        val sw = 8.dp.toPx()
+        val inset = sw / 2f
+        val arcSize = Size(size.width - sw, size.height - sw)
+        drawArc(
+            color = track,
+            startAngle = 140f,
+            sweepAngle = 260f,
+            useCenter = false,
+            topLeft = Offset(inset, inset),
+            size = arcSize,
+            style = Stroke(width = sw, cap = StrokeCap.Round),
+        )
+        if (anim > 0f) {
+            drawArc(
+                color = color,
+                startAngle = 140f,
+                sweepAngle = 260f * anim,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = sw, cap = StrokeCap.Round),
+            )
+        }
+    }
+}
+
+/**
+ * Proportional dual-tone split bar: shows Personal Spend (lime) vs Receivable IOU (emerald).
+ */
+@Composable
+fun SlakProportionalSplitBar(
+    personalFraction: Float,
+    modifier: Modifier = Modifier,
+) {
+    val reduced = rememberReducedMotion()
+    val frac by animateFloatAsState(
+        targetValue = personalFraction.coerceIn(0.05f, 0.95f),
+        animationSpec = if (reduced) {
+            tween(SlakMotionTokens.REDUCED_FADE_MS)
+        } else {
+            spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+        },
+        label = "splitBar",
+    )
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(10.dp)
+            .clip(CircleShape)
+            .background(SlakColors.PositiveEmerald),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(10.dp)
+                .graphicsLayer {
+                    scaleX = frac
+                    transformOrigin = TransformOrigin(0f, 0.5f)
+                }
+                .clip(CircleShape)
+                .background(SlakColors.AccentLime),
+        )
+    }
+}
+
+/**
  * Shared-element sliding pill indicator (Motion `layoutId` equivalent in Jetpack Compose).
- * Uses GPU-smooth offset + spring physics, snapping cleanly under reduced motion.
  */
 @Composable
 fun <T> SlakSegmentedTabs(

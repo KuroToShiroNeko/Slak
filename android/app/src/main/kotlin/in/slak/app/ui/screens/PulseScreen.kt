@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,8 +52,11 @@ import `in`.slak.app.SlakStateHolder
 import `in`.slak.app.SlakTab
 import `in`.slak.app.SlakUiState
 import `in`.slak.app.formatPaiseInr
+import `in`.slak.app.ui.components.SlakBudgetArcGauge
 import `in`.slak.app.ui.components.SlakCard
 import `in`.slak.app.ui.components.SlakErrorText
+import `in`.slak.app.ui.components.SlakHeroCard
+import `in`.slak.app.ui.components.SlakIcons
 import `in`.slak.app.ui.components.SlakScreenTitle
 import `in`.slak.app.ui.components.slakTextFieldColors
 import `in`.slak.app.ui.motion.SlakBadgePop
@@ -83,34 +87,85 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Spacer(Modifier.height(8.dp))
-            SlakScreenTitle("Pulse", "${state.safeToSpend.effectiveDays}d left")
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SlakIcons.BrandLogo(
+                        bgColor = SlakColors.AccentLime,
+                        leafColor = SlakColors.OnAccent,
+                        size = 32.dp,
+                    )
+                    Column {
+                        Text("Slak", color = SlakColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
+                        Text("${state.safeToSpend.effectiveDays}d left in cycle", color = SlakColors.TextDim, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                    }
+                }
+                val initials = (state.profile?.name ?: "SL").trim().split(Regex("\\s+"))
+                    .filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifEmpty { "SL" }
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = 38.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(SlakColors.Surface2)
+                        .border(1.dp, SlakColors.Border, RoundedCornerShape(999.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(initials, color = SlakColors.AccentLime, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
 
-        // Safe-to-Spend Hero Card with Number Odometer (#2)
+        // Safe-to-Spend Hero Card with Radial Arc Gauge + Number Odometer (#2)
         item {
-            SlakCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("SAFE-TO-SPEND TODAY", color = SlakColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-                        val (label, col) = when (state.safeToSpend.status) {
-                            BudgetStatus.OVER_BUDGET -> "Over budget" to SlakColors.NegativeCoral
-                            BudgetStatus.EXACT_ZERO -> "At zero" to SlakColors.TextMuted
-                            BudgetStatus.STEADY -> "Steady pace" to SlakColors.PositiveEmerald
-                        }
-                        Text(label, color = col, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            val totalPool = ((state.profile?.incomePaise ?: 0L) - (state.profile?.fixedBillsPaise ?: 0L) - (state.profile?.savingsGoalPaise ?: 0L)).coerceAtLeast(1L)
+            val remainingRatio = (state.safeToSpend.poolPaise.toFloat() / totalPool.toFloat()).coerceIn(0f, 1f)
+            val (statusLabel, statusCol) = when (state.safeToSpend.status) {
+                BudgetStatus.OVER_BUDGET -> "Over budget" to SlakColors.NegativeCoral
+                BudgetStatus.EXACT_ZERO -> "At zero" to SlakColors.TextMuted
+                BudgetStatus.STEADY -> "Steady pace" to SlakColors.PositiveEmerald
+            }
+            SlakHeroCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("SAFE-TO-SPEND TODAY", color = SlakColors.TextMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace, letterSpacing = 1.2.sp)
+                        SlakOdometerText(
+                            text = formatPaiseInr(state.safeToSpend.dailySafe.value),
+                            color = if (state.safeToSpend.status == BudgetStatus.OVER_BUDGET) SlakColors.NegativeCoral else SlakColors.AccentLime,
+                            fontSize = 38.sp,
+                        )
+                        Text(
+                            "${formatPaiseInr(state.safeToSpend.poolPaise)} pool · ${state.safeToSpend.effectiveDays}d left",
+                            color = SlakColors.TextMuted,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                        )
                     }
-                    SlakOdometerText(
-                        text = formatPaiseInr(state.safeToSpend.dailySafe.value),
-                        color = if (state.safeToSpend.status == BudgetStatus.OVER_BUDGET) SlakColors.NegativeCoral else SlakColors.AccentLime,
-                        fontSize = 40.sp,
-                    )
-                    Text(
-                        "${formatPaiseInr(state.safeToSpend.poolPaise)} remaining over ${state.safeToSpend.effectiveDays} days",
-                        color = SlakColors.TextMuted,
-                        fontSize = 12.sp,
-                        fontFamily = FontFamily.Monospace,
-                    )
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(start = 12.dp)) {
+                        SlakBudgetArcGauge(
+                            ratio = remainingRatio,
+                            color = statusCol,
+                            modifier = Modifier.size(78.dp),
+                        )
+                        Text(
+                            "${(remainingRatio * 100f).toInt()}%",
+                            color = statusCol,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace,
+                        )
+                    }
                 }
             }
         }
