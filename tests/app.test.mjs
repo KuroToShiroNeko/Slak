@@ -66,6 +66,37 @@ describe('app:parser — NLP quick expense parsing', () => {
     assert.equal(decodeGuestPayload(expired).expired, true);
     assert.equal(decodeGuestPayload('not-valid-base64!!!'), null);
     assert.equal(decodeGuestPayload(Buffer.from(JSON.stringify({ v: 1, l: 'Bad', e: 0, b: [] })).toString('base64url')), null);
+
+    // Strips invisible/bidi chars, NFKC-normalizes duplicates, and caps guest balance array at 30 items
+    const unicodeRes = parseExpenseInput('500 lunch split Alice \uFF21lice\u200B Bob\u202E');
+    assert.equal(unicodeRes.ok, true);
+    assert.deepEqual(unicodeRes.participants, ['Alice', 'Bob']);
+    assert.equal(parseExpenseInput(`${'x'.repeat(600)} 500 lunch`).ok, false);
+
+    const many = Array.from({ length: 45 }, (_, i) => ({ f: `U${i}`, t: 'Host', a: 100 }));
+    const bigToken = Buffer.from(JSON.stringify({ v: 1, l: 'Big\u200B', p: 'Host', e: Date.now() + 60000, b: many })).toString('base64url');
+    const decodedBig = decodeGuestPayload(bigToken);
+    assert.equal(decodedBig.balances.length, 30);
+    assert.equal(decodedBig.vaultLabel, 'Big');
+  });
+
+  it('keeps Supabase schema, RLS, Edge Functions, and CI security gates intact', () => {
+    const supaSchema = fs.readFileSync('spec/supabase_schema.sql', 'utf8');
+    const rls = fs.readFileSync('spec/supabase_rls.sql', 'utf8');
+    const guestFn = fs.readFileSync('supabase/functions/guest-link/index.ts', 'utf8');
+    const syncFn = fs.readFileSync('supabase/functions/trip-sync/index.ts', 'utf8');
+    const androidCi = fs.readFileSync('.github/workflows/android-ci.yml', 'utf8');
+    const webCi = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
+    const pagesCi = fs.readFileSync('.github/workflows/deploy-pages.yml', 'utf8');
+
+    assert.match(supaSchema, /payload_json\s+JSONB/);
+    assert.match(supaSchema, /REVOKE ALL ON TABLE guest_links FROM anon, authenticated/i);
+    assert.match(rls, /ALTER TABLE trip_events ENABLE ROW LEVEL SECURITY/);
+    assert.doesNotMatch(guestFn, /esm\.sh/);
+    assert.doesNotMatch(syncFn, /esm\.sh|insertErr\.message/);
+    assert.match(syncFn, /Referrer-Policy/);
+    assert.match(syncFn, /X-Frame-Options/);
+    assert.doesNotMatch(androidCi + webCi + pagesCi, /uses:\s+[^\s@]+@v\d+/);
   });
 });
 

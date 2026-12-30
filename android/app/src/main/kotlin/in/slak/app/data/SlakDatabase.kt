@@ -639,6 +639,7 @@ class SlakDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, 
         db.beginTransaction()
         try {
             dropImmutabilityTriggers(db)
+            db.execSQL("DELETE FROM outbox_events")
             db.execSQL("DELETE FROM pending_upi_alerts")
             db.execSQL("DELETE FROM auto_rules")
             db.execSQL("DELETE FROM budget_envelopes")
@@ -704,6 +705,7 @@ class SlakDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, 
             for (i in 0 until goalsArr.length()) {
                 val g = goalsArr.getJSONObject(i)
                 val target = g.getLong("targetPaise")
+                require(target > 0L) { "Invalid sinking goal target in backup." }
                 db.insertOrThrow("sinking_goals", null, ContentValues().apply {
                     put("id", g.getString("id"))
                     put("name", g.getString("name"))

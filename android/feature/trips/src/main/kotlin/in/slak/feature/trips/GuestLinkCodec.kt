@@ -1,5 +1,6 @@
 package `in`.slak.feature.trips
 
+import java.text.Normalizer
 import java.util.Base64
 
 data class GuestTransfer(val from: String, val to: String, val amountPaise: Long)
@@ -15,12 +16,17 @@ data class GuestLinkPayload(
 /**
  * Encodes ONLY minimal settlement balances into a zero-server read-only guest link hash.
  * Zero personal income, budget, savings goals, or unrelated ledger rows are ever included.
- * Strict JSON escaping handles all ASCII control characters (0x00..0x1F) so web decoders never fail.
+ * Strict NFKC normalization + control/invisible-char scrubbing (AUTH-05) + JSON escaping.
  */
 object GuestLinkCodec {
+    private val invisibleCharsRegex = Regex("[\\p{Cf}\\p{Cc}]")
+
     private fun jsonEscape(raw: String): String {
-        val sb = StringBuilder(raw.length + 8)
-        for (ch in raw) {
+        val normalized = Normalizer.normalize(raw, Normalizer.Form.NFKC)
+            .replace(invisibleCharsRegex, "")
+            .trim()
+        val sb = StringBuilder(normalized.length + 8)
+        for (ch in normalized) {
             when (ch) {
                 '\\' -> sb.append("\\\\")
                 '"' -> sb.append("\\\"")

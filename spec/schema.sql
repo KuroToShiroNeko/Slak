@@ -125,7 +125,7 @@ CREATE INDEX IF NOT EXISTS idx_outbox_dispatch ON outbox_events(state, next_atte
 -- DPDP Act 2025 Consent & 18+ Age Gate Audit Log
 CREATE TABLE IF NOT EXISTS consent_records (
   id                TEXT PRIMARY KEY,
-  consent_type      TEXT NOT NULL CHECK (consent_type IN ('AGE_18_PLUS', 'NOTIFICATION_LISTENER', 'SHARED_TRIP_SYNC', 'DRIVE_ENCRYPTED_BACKUP')),
+  consent_type      TEXT NOT NULL CHECK (consent_type IN ('AGE_18_PLUS', 'NOTIFICATION_LISTENER', 'SHARED_TRIP_SYNC', 'DRIVE_ENCRYPTED_BACKUP', 'DEDUP_60S')),
   granted           INTEGER NOT NULL CHECK (granted IN (0, 1)),
   policy_version    TEXT NOT NULL,
   recorded_at_ms    INTEGER NOT NULL CHECK (recorded_at_ms > 0)

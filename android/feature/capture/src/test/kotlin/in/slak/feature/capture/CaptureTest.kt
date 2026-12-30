@@ -31,4 +31,12 @@ class CaptureTest {
         assertEquals("Chai Point", alert?.merchant)
         assertEquals(null, UpiNotificationParser.parse("Paid Rs.99999999999999999999 to Test", "com.phonepe.app"))
     }
+
+    @Test
+    fun `strips invisible Unicode chars, NFKC-normalizes duplicates, and caps oversized inputs`() {
+        val res = ExpenseNlpParser.parse("500 lunch split Alice \uFF21lice\u200B Bob\u202E").getOrThrow()
+        assertEquals(listOf("Alice", "Bob"), res.participants)
+        val oversized = "x".repeat(600) + " 500 lunch"
+        assertTrue(ExpenseNlpParser.parse(oversized).isFailure)
+    }
 }

@@ -24,8 +24,8 @@ class SlakAppUnitTest {
     fun `BackupCrypto encrypts and decrypts snapshots with AES-256-GCM integrity`() {
         val sample = """{"schemaVersion":3,"profile":{"name":"Test"},"entries":[{"id":"je_1","amount":120050}]}"""
         val pass = "CorrectHorseBatteryStaple!"
-        val blob1 = BackupCrypto.encrypt(sample, pass, iterations = 15_000)
-        val blob2 = BackupCrypto.encrypt(sample, pass, iterations = 15_000)
+        val blob1 = BackupCrypto.encrypt(sample, pass, iterations = BackupCrypto.MIN_ALLOWED_ITERATIONS)
+        val blob2 = BackupCrypto.encrypt(sample, pass, iterations = BackupCrypto.MIN_ALLOWED_ITERATIONS)
 
         // Fresh random salt + nonce guarantees distinct ciphertext each export
         assertFalse(blob1.contentEquals(blob2))
@@ -36,13 +36,13 @@ class SlakAppUnitTest {
 
     @Test(expected = AEADBadTagException::class)
     fun `BackupCrypto rejects wrong passphrase`() {
-        val blob = BackupCrypto.encrypt("""{"schemaVersion":3}""", "right-pass-123", iterations = 15_000)
+        val blob = BackupCrypto.encrypt("""{"schemaVersion":3}""", "right-pass-123", iterations = BackupCrypto.MIN_ALLOWED_ITERATIONS)
         BackupCrypto.decrypt(blob, "wrong-pass-456")
     }
 
     @Test(expected = AEADBadTagException::class)
     fun `BackupCrypto rejects tampered ciphertext byte`() {
-        val blob = BackupCrypto.encrypt("""{"schemaVersion":3}""", "right-pass-123", iterations = 15_000)
+        val blob = BackupCrypto.encrypt("""{"schemaVersion":3}""", "right-pass-123", iterations = BackupCrypto.MIN_ALLOWED_ITERATIONS)
         blob[blob.lastIndex] = (blob[blob.lastIndex].toInt() xor 0xFF).toByte()
         BackupCrypto.decrypt(blob, "right-pass-123")
     }

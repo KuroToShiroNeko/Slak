@@ -16,8 +16,11 @@ const PHONE_RE = /(?:\+?91[\s-]?)?[6-9]\d{9}\b/g;
 const UPI_URI_RE = /upi:\/\/pay\?[^\s"']+/gi;
 const BEARER_RE = /\bbearer\s+[a-zA-Z0-9\-._~+/]+=*/gi;
 
+const MAX_LOG_STRING_LEN = 8192;
+
 export function scrubString(value) {
   return String(value)
+    .slice(0, MAX_LOG_STRING_LEN)
     .replace(UPI_URI_RE, 'upi://pay?[REDACTED]')
     .replace(BEARER_RE, 'Bearer [REDACTED]')
     .replace(EMAIL_RE, '[EMAIL_REDACTED]')

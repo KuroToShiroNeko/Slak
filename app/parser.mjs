@@ -14,8 +14,20 @@ const CATEGORY_KEYWORDS = [
 
 const STOP_WORDS = new Set(['split', 'with', 'between', 'for', 'at', 'by', 'and', 'paid', 'on', 'rs', 'inr']);
 
+const MAX_INPUT_CHARS = 500;
+const INVISIBLE_CHARS_RE = /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+
+export function sanitizeUnicodeText(raw, maxLen = 120) {
+  return String(raw || '')
+    .slice(0, maxLen * 2)
+    .normalize('NFKC')
+    .replace(INVISIBLE_CHARS_RE, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
 export function parseExpenseInput(rawText, customRules = []) {
-  const cleaned = String(rawText || '').trim();
+  const cleaned = sanitizeUnicodeText(rawText, MAX_INPUT_CHARS);
   if (!cleaned) return { ok: false, error: 'Enter an amount and description, e.g. 450 lunch split friend1 friend2.' };
 
   const amountMatch = cleaned.match(/(?:₹|rs\.?|inr)?\s*(\d+(?:,\d+)*(?:\.\d{1,2})?)/i);
@@ -47,9 +59,9 @@ export function parseExpenseInput(rawText, customRules = []) {
       .filter((t) => t.length > 0 && !STOP_WORDS.has(t.toLowerCase()));
     const seen = new Set();
     for (const name of rawNames) {
-      const normalized = name.slice(0, 24);
+      const normalized = sanitizeUnicodeText(name, 24);
       const key = normalized.toLowerCase();
-      if (!seen.has(key)) {
+      if (normalized && !seen.has(key)) {
         seen.add(key);
         participants.push(normalized.charAt(0).toUpperCase() + normalized.slice(1));
       }
@@ -152,17 +164,23 @@ export function decodeGuestPayload(token) {
     if (!raw || raw.v !== 1 || !Array.isArray(raw.b)) return null;
     if (typeof raw.e !== 'number' || !Number.isFinite(raw.e) || raw.e <= 0) return null;
     if (raw.e < Date.now()) {
-      return { expired: true, vaultLabel: String(raw.l || 'Shared balances').slice(0, 60) };
+      return { expired: true, vaultLabel: sanitizeUnicodeText(raw.l || 'Shared balances', 60) };
     }
     return {
       expired: false,
-      vaultLabel: String(raw.l || 'Shared balances').slice(0, 60),
-      payeeName: String(raw.p || 'Payee').slice(0, 40),
-      payeeUpi: String(raw.u || '').slice(0, 80),
+      vaultLabel: sanitizeUnicodeText(raw.l || 'Shared balances', 60),
+      payeeName: sanitizeUnicodeText(raw.p || 'Payee', 40),
+      payeeUpi: sanitizeUnicodeText(raw.u || '', 80),
       expiresAtMs: raw.e,
       balances: raw.b
         .filter((x) => x && typeof x.f === 'string' && typeof x.t === 'string' && Number.isSafeInteger(x.a) && x.a > 0)
-        .map((x) => ({ from: x.f.slice(0, 40), to: x.t.slice(0, 40), amountPaise: x.a })),
+        .slice(0, 30)
+        .map((x) => ({
+          from: sanitizeUnicodeText(x.f, 40),
+          to: sanitizeUnicodeText(x.t, 40),
+          amountPaise: x.a,
+        }))
+        .filter((x) => x.from && x.to),
     };
   } catch {
     return null;

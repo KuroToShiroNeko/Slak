@@ -79,21 +79,24 @@ fun PrivacyScreen(
     val exportBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val pass = backupPassphrase
+        if (uri == null) {
+            backupPassphrase = ""
+            return@rememberLauncherForActivityResult
+        }
+        val passChars = backupPassphrase.toCharArray()
         backupPassphrase = ""
-        holder.exportEncryptedBackupBytes(pass) { res ->
+        holder.exportEncryptedBackupBytes(passChars) { res ->
             res.onSuccess { bytes ->
                 runCatching {
                     context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                        ?: error("Could not open backup destination.")
+                        ?: error("open_failed")
                 }.onSuccess {
                     holder.notify("Encrypted AES-256-GCM backup saved.")
-                }.onFailure { err ->
-                    holder.notify("Backup save failed: ${err.message}")
+                }.onFailure {
+                    holder.notify("Could not write backup file to the selected location.")
                 }
-            }.onFailure { err ->
-                holder.notify(err.message ?: "Backup encryption failed.")
+            }.onFailure {
+                holder.notify("Backup encryption failed. Check passphrase length (min 8 chars).")
             }
         }
     }
@@ -112,18 +115,23 @@ fun PrivacyScreen(
                     val n = stream.read(buf)
                     if (n < 0) break
                     total += n
-                    if (total > maxBytes) error("Backup exceeds 10 MB limit.")
+                    if (total > maxBytes) error("LIMIT_EXCEEDED")
                     out.write(buf, 0, n)
                 }
                 out.toByteArray()
-            } ?: error("Could not read backup file.")
+            } ?: error("OPEN_FAILED")
         }.onSuccess { bytes ->
             pendingRestoreBytes = bytes
             backupPassphrase = ""
             backupError = null
             showBackupRestoreDialog = true
         }.onFailure { err ->
-            holder.notify("Could not open backup: ${err.message}")
+            val msg = if (err.message == "LIMIT_EXCEEDED") {
+                "Backup exceeds 10 MB limit."
+            } else {
+                "Could not open the selected backup file."
+            }
+            holder.notify(msg)
         }
     }
 
@@ -204,11 +212,11 @@ fun PrivacyScreen(
                             backupError = "Passphrase must be at least 8 characters."
                             return@TextButton
                         }
-                        val pass = backupPassphrase
+                        val passChars = backupPassphrase.toCharArray()
                         backupPassphrase = ""
                         showBackupRestoreDialog = false
                         pendingRestoreBytes = null
-                        holder.restoreEncryptedBackupBytes(bytes, pass) { res ->
+                        holder.restoreEncryptedBackupBytes(bytes, passChars) { res ->
                             res.onFailure {
                                 holder.notify("Restore failed: wrong passphrase or corrupted backup.")
                             }

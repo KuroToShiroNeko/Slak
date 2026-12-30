@@ -375,10 +375,12 @@ fun OnboardingScreen(
             Button(
                 onClick = {
                     if (step == 0) {
-                        if (name.isBlank()) {
+                        val sanitized = `in`.slak.feature.capture.ExpenseNlpParser.sanitizeUnicode(name)
+                        if (sanitized.isBlank()) {
                             error = "Enter a display name to continue."
                             return@Button
                         }
+                        name = sanitized.take(40)
                         if (upi.isNotBlank() && !Regex("^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9]{2,32}$").matches(upi.trim())) {
                             error = "Use a valid UPI handle like name@bank (or leave blank)."
                             return@Button

@@ -21,7 +21,9 @@ import javax.crypto.spec.SecretKeySpec
  *   [12 bytes random GCM nonce]
  *   [N bytes AES-256-GCM ciphertext + 16-byte authentication tag]
  *
- * Also computes a SHA-256 hex manifest hash for integrity verification prior to restore.
+ * Defaults to OWASP 2023+ 600,000 PBKDF2-HMAC-SHA256 iterations on encrypt.
+ * Accepts 100,000..1,000,000 on decrypt so legacy v1 (120,000-iter) backups restore
+ * while rejecting weak downgrade headers (< 100,000) or excessive DoS delays (> 1,000,000).
  */
 object BackupCrypto {
     private val MAGIC = byteArrayOf('S'.code.toByte(), 'L'.code.toByte(), 'K'.code.toByte(), 'B'.code.toByte())
@@ -31,7 +33,9 @@ object BackupCrypto {
     private const val TAG_BITS = 128
     private const val KEY_BITS = 256
     private const val HEADER_BYTES = 4 + 1 + 4 + SALT_BYTES + NONCE_BYTES
-    const val DEFAULT_ITERATIONS = 120_000
+    const val DEFAULT_ITERATIONS = 600_000
+    const val MIN_ALLOWED_ITERATIONS = 100_000
+    const val MAX_ALLOWED_ITERATIONS = 1_000_000
     const val MIN_PASSPHRASE_LENGTH = 8
 
     private val secureRandom = SecureRandom()
@@ -41,48 +45,73 @@ object BackupCrypto {
         return digest.joinToString("") { "%02x".format(it) }
     }
 
-    fun encrypt(plaintextUtf8: String, passphrase: String, iterations: Int = DEFAULT_ITERATIONS): ByteArray {
-        require(passphrase.length >= MIN_PASSPHRASE_LENGTH) {
-            "Passphrase must be at least $MIN_PASSPHRASE_LENGTH characters."
+    fun encrypt(
+        plaintextUtf8: String,
+        passphrase: CharArray,
+        iterations: Int = DEFAULT_ITERATIONS,
+    ): ByteArray {
+        try {
+            require(passphrase.size >= MIN_PASSPHRASE_LENGTH) {
+                "Passphrase must be at least $MIN_PASSPHRASE_LENGTH characters."
+            }
+            require(iterations in MIN_ALLOWED_ITERATIONS..MAX_ALLOWED_ITERATIONS) {
+                "Invalid PBKDF2 iteration count."
+            }
+
+            val salt = ByteArray(SALT_BYTES).also { secureRandom.nextBytes(it) }
+            val nonce = ByteArray(NONCE_BYTES).also { secureRandom.nextBytes(it) }
+            val key = deriveKey(passphrase, salt, iterations)
+
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(TAG_BITS, nonce))
+            cipher.updateAAD(headerBytes(iterations, salt, nonce))
+            val ciphertext = cipher.doFinal(plaintextUtf8.toByteArray(Charsets.UTF_8))
+
+            val out = ByteBuffer.allocate(HEADER_BYTES + ciphertext.size)
+            out.put(headerBytes(iterations, salt, nonce))
+            out.put(ciphertext)
+            return out.array()
+        } finally {
+            passphrase.fill('\u0000')
         }
-        require(iterations in 10_000..1_000_000) { "Invalid PBKDF2 iteration count." }
-
-        val salt = ByteArray(SALT_BYTES).also { secureRandom.nextBytes(it) }
-        val nonce = ByteArray(NONCE_BYTES).also { secureRandom.nextBytes(it) }
-        val key = deriveKey(passphrase.toCharArray(), salt, iterations)
-
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(TAG_BITS, nonce))
-        cipher.updateAAD(headerBytes(iterations, salt, nonce))
-        val ciphertext = cipher.doFinal(plaintextUtf8.toByteArray(Charsets.UTF_8))
-
-        val out = ByteBuffer.allocate(HEADER_BYTES + ciphertext.size)
-        out.put(headerBytes(iterations, salt, nonce))
-        out.put(ciphertext)
-        return out.array()
     }
 
-    fun decrypt(blob: ByteArray, passphrase: String): String {
-        require(blob.size > HEADER_BYTES + 16) { "Backup file is truncated or corrupted." }
-        val buf = ByteBuffer.wrap(blob)
-        val magic = ByteArray(4).also { buf.get(it) }
-        require(magic.contentEquals(MAGIC)) { "Not a valid Slak encrypted backup file." }
-        val version = buf.get()
-        require(version == VERSION) { "Unsupported backup format version: $version." }
-        val iterations = buf.int
-        require(iterations in 10_000..1_000_000) { "Backup metadata corrupted (invalid KDF iterations)." }
+    fun encrypt(
+        plaintextUtf8: String,
+        passphrase: String,
+        iterations: Int = DEFAULT_ITERATIONS,
+    ): ByteArray = encrypt(plaintextUtf8, passphrase.toCharArray(), iterations)
 
-        val salt = ByteArray(SALT_BYTES).also { buf.get(it) }
-        val nonce = ByteArray(NONCE_BYTES).also { buf.get(it) }
-        val ciphertext = ByteArray(buf.remaining()).also { buf.get(it) }
-        val key = deriveKey(passphrase.toCharArray(), salt, iterations)
+    fun decrypt(blob: ByteArray, passphrase: CharArray): String {
+        try {
+            require(blob.size > HEADER_BYTES + 16) { "Backup file is truncated or corrupted." }
+            val buf = ByteBuffer.wrap(blob)
+            val magic = ByteArray(4).also { buf.get(it) }
+            require(magic.contentEquals(MAGIC)) { "Not a valid Slak encrypted backup file." }
+            val version = buf.get()
+            require(version == VERSION) { "Unsupported backup format version: $version." }
+            val iterations = buf.int
+            require(iterations in MIN_ALLOWED_ITERATIONS..MAX_ALLOWED_ITERATIONS) {
+                "Backup metadata corrupted (invalid KDF iterations)."
+            }
 
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, nonce))
-        cipher.updateAAD(headerBytes(iterations, salt, nonce))
-        val plaintext = cipher.doFinal(ciphertext)
-        return String(plaintext, Charsets.UTF_8)
+            val salt = ByteArray(SALT_BYTES).also { buf.get(it) }
+            val nonce = ByteArray(NONCE_BYTES).also { buf.get(it) }
+            val ciphertext = ByteArray(buf.remaining()).also { buf.get(it) }
+            val key = deriveKey(passphrase, salt, iterations)
+
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, nonce))
+            cipher.updateAAD(headerBytes(iterations, salt, nonce))
+            val plaintext = cipher.doFinal(ciphertext)
+            return String(plaintext, Charsets.UTF_8)
+        } finally {
+            passphrase.fill('\u0000')
+        }
     }
+
+    fun decrypt(blob: ByteArray, passphrase: String): String =
+        decrypt(blob, passphrase.toCharArray())
 
     fun encryptToBase64(plaintextUtf8: String, passphrase: String): String =
         Base64.getEncoder().encodeToString(encrypt(plaintextUtf8, passphrase))
@@ -107,7 +136,6 @@ object BackupCrypto {
             SecretKeySpec(encoded, "AES")
         } finally {
             spec.clearPassword()
-            passphrase.fill('\u0000')
         }
     }
 }

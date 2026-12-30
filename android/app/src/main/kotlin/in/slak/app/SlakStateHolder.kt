@@ -195,7 +195,8 @@ class SlakStateHolder(
         remainingDays: Int,
         age18: Boolean,
     ): String? {
-        if (name.isBlank()) return "Enter a display name."
+        val cleanName = `in`.slak.feature.capture.ExpenseNlpParser.sanitizeUnicode(name).take(40)
+        if (cleanName.isBlank()) return "Enter a display name."
         if (!age18) return "Confirm 18+ DPDP consent to continue."
         if (upiHandle.isNotBlank() && !Regex("^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9]{2,32}$").matches(upiHandle.trim())) {
             return "Use a valid UPI handle like name@bank."
@@ -205,7 +206,6 @@ class SlakStateHolder(
             return "Amounts cannot be negative."
         }
 
-        val cleanName = name.trim().take(40)
         val cleanUpi = upiHandle.trim().lowercase().take(80)
         scope.launch {
             dbMutex.withLock {
@@ -524,28 +524,36 @@ class SlakStateHolder(
         }
     }
 
-    fun exportEncryptedBackupBytes(passphrase: String, onResult: (Result<ByteArray>) -> Unit) {
+    fun exportEncryptedBackupBytes(passphrase: CharArray, onResult: (Result<ByteArray>) -> Unit) {
         scope.launch {
-            val res = dbMutex.withLock {
-                runCatching {
-                    val json = db.exportSnapshotJson()
-                    `in`.slak.core.ledger.BackupCrypto.encrypt(json, passphrase)
+            val res = try {
+                dbMutex.withLock {
+                    runCatching {
+                        val json = db.exportSnapshotJson()
+                        `in`.slak.core.ledger.BackupCrypto.encrypt(json, passphrase)
+                    }
                 }
+            } finally {
+                passphrase.fill('\u0000')
             }
             onResult(res)
         }
     }
 
-    fun restoreEncryptedBackupBytes(blob: ByteArray, passphrase: String, onResult: (Result<Unit>) -> Unit) {
+    fun restoreEncryptedBackupBytes(blob: ByteArray, passphrase: CharArray, onResult: (Result<Unit>) -> Unit) {
         scope.launch {
-            val res = dbMutex.withLock {
-                runCatching {
-                    val json = `in`.slak.core.ledger.BackupCrypto.decrypt(blob, passphrase)
-                    db.restoreFromSnapshotJson(json)
-                    _state.value = computeSnapshotLocked("Encrypted backup restored.", SlakTab.PULSE)
-                    runCatching { onDataChanged?.invoke() }
-                    Unit
+            val res = try {
+                dbMutex.withLock {
+                    runCatching {
+                        val json = `in`.slak.core.ledger.BackupCrypto.decrypt(blob, passphrase)
+                        db.restoreFromSnapshotJson(json)
+                        _state.value = computeSnapshotLocked("Encrypted backup restored.", SlakTab.PULSE)
+                        runCatching { onDataChanged?.invoke() }
+                        Unit
+                    }
                 }
+            } finally {
+                passphrase.fill('\u0000')
             }
             onResult(res)
         }

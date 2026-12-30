@@ -85,4 +85,24 @@ class LedgerTest {
         assertEquals("−₹1,200", MoneyCodec.formatInr(-120_000L))
         assertEquals("+₹300.50", MoneyCodec.formatInr(30_050L, showPlus = true))
     }
+
+    @Test
+    fun `BackupCrypto defaults to 600k iterations, supports legacy 120k, blocks downgrade, and zeroes CharArray`() {
+        assertEquals(600_000, BackupCrypto.DEFAULT_ITERATIONS)
+        val pass = "CorrectHorseBattery9!".toCharArray()
+        val blob = BackupCrypto.encrypt("{\"ok\":true}", pass, iterations = 120_000)
+        assertTrue(pass.all { it == '\u0000' })
+
+        val readPass = "CorrectHorseBattery9!".toCharArray()
+        assertEquals("{\"ok\":true}", BackupCrypto.decrypt(blob, readPass))
+        assertTrue(readPass.all { it == '\u0000' })
+
+        var rejectedDowngrade = false
+        try {
+            BackupCrypto.encrypt("{\"ok\":true}", "ValidPass123!".toCharArray(), iterations = 10_000)
+        } catch (_: IllegalArgumentException) {
+            rejectedDowngrade = true
+        }
+        assertTrue(rejectedDowngrade)
+    }
 }
