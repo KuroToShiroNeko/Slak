@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0F2F1F">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="description" content="Slak — Local-first personal finance, Safe-to-Spend budgeting, and double-entry bill splitting directly in your browser. Zero accounts, zero cloud PII.">
+  <meta property="og:title" content="Slak — Local-First Finance &amp; Split Engine">
+  <meta property="og:description" content="Split bills without wrecking your personal budget. Double-entry accounting stored strictly on your device.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Slak — Local-First Personal Finance &amp; Split Engine</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23E8D949'/%3E%3Cpath d='M20 42c1-12 10-21 24-22-1 14-10 23-24 22Z' fill='none' stroke='%230D1F17' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div id="live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <div class="brand-title" translate="no">Slak</div>
+          <div id="topbar-cycle" class="brand-sub mono">Local ledger</div>
+        </div>
+      </div>
+
+      <span class="pill-status">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        Local-only · Zero cloud
+      </span>
+    </header>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <!-- ONBOARDING / FIRST RUN (No stock data!) -->
+      <section id="view-setup" class="view-panel" aria-labelledby="setup-heading">
+        <div class="card card-hero stack">
+          <div>
+            <p class="eyebrow">First-time setup</p>
+            <h1 id="setup-heading" style="font-size: 1.65rem; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em;">Set up your local <span translate="no">Slak</span> ledger</h1>
+            <p class="text-sm text-muted" style="margin-top: 8px; max-width: 58ch;">
+              Everything stays strictly inside this browser’s local storage. No account, no cloud server, and no pre-filled sample data.
+            </p>
+          </div>
+
+          <form id="setup-form" class="stack" novalidate>
+            <div class="grid-2">
+              <div class="field">
+                <label for="setup-name">Your display name</label>
+                <input id="setup-name" class="input" type="text" autocomplete="given-name" placeholder="Your name" required>
+                <span id="err-setup-name" class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="setup-upi">Your <span translate="no">UPI</span> handle (optional)</label>
+                <input id="setup-upi" class="input mono-id" type="text" autocomplete="off" spellcheck="false" placeholder="name@bank">
+                <span id="err-setup-upi" class="field-error"></span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="setup-income">Monthly income (₹)</label>
+                <input id="setup-income" class="input mono" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" required>
+                <span id="err-setup-income" class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="setup-bills">Fixed bills (₹)</label>
+                <input id="setup-bills" class="input mono" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+                <span id="err-setup-bills" class="field-error"></span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="setup-savings">Savings goal (₹)</label>
+                <input id="setup-savings" class="input mono" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+                <span id="err-setup-savings" class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="setup-days">Remaining days in cycle</label>
+                <input id="setup-days" class="input mono" type="number" inputmode="numeric" min="1" max="365" value="30" required>
+                <span id="err-setup-days" class="field-error"></span>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input id="setup-age" type="checkbox" required>
+              <span class="text-xs text-muted">I confirm I am 18+ (<span translate="no">DPDP</span> compliance) and understand that my ledger is stored locally on this device only.</span>
+            </label>
+            <span id="err-setup-age" class="field-error"></span>
+
+            <button type="submit" class="btn btn-primary btn-full">Start my local ledger</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 1: PULSE HOME -->
+      <section id="view-pulse" class="view-panel" aria-labelledby="pulse-heading">
+        <div class="stack">
+          <div class="row-between">
+            <h1 id="pulse-heading" style="font-size: 1.25rem; font-weight: 700;">Pulse</h1>
+            <button id="btn-edit-budget" type="button" class="btn btn-ghost btn-sm">Edit budget</button>
+          </div>
+
+          <div class="card card-hero stack">
+            <div class="row-between">
+              <span class="eyebrow">Safe-to-spend today</span>
+              <span id="pulse-status-badge" class="badge badge-neutral">Waiting for setup</span>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 8px;">
+              <span id="pulse-daily-safe" class="hero-amount">₹0</span>
+              <span class="text-sm text-muted" translate="no">INR</span>
+            </div>
+            <p id="pulse-pool-summary" class="text-xs text-muted mono">No transactions logged yet.</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="display: flex; gap: 12px; align-items: stretch;">
+              <span class="accent-stripe stripe-positive" aria-hidden="true"></span>
+              <div class="stack-sm min-w-0">
+                <span class="text-xs text-muted font-semibold">Owed to you</span>
+                <span id="pulse-owed-you" class="stat-value text-positive">₹0</span>
+              </div>
+            </div>
+            <div class="card" style="display: flex; gap: 12px; align-items: stretch;">
+              <span class="accent-stripe stripe-negative" aria-hidden="true"></span>
+              <div class="stack-sm min-w-0">
+                <span class="text-xs text-muted font-semibold">You owe</span>
+                <span id="pulse-you-owe" class="stat-value text-negative">₹0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simplified Debts & UPI Deep Link -->
+          <div class="card stack-sm" aria-labelledby="debts-heading">
+            <div class="row-between">
+              <h2 id="debts-heading" class="eyebrow">Simplified balances</h2>
+              <span class="text-xs text-dim">Min-cash-flow</span>
+            </div>
+            <div id="debts-list" class="stack-sm"></div>
+          </div>
+
+          <!-- Recent Double-Entry Activity -->
+          <div class="stack-sm" aria-labelledby="activity-heading">
+            <div class="row-between">
+              <h2 id="activity-heading" class="eyebrow">Recent activity</h2>
+              <span id="activity-count" class="text-xs text-dim mono">0 entries</span>
+            </div>
+            <div id="activity-list" class="stack-sm"></div>
+          </div>
+
+          <!-- Sinking Funds -->
+          <div class="card-dashed stack-sm" aria-labelledby="goals-heading">
+            <div class="row-between">
+              <h2 id="goals-heading" class="eyebrow">Sinking funds</h2>
+              <button id="btn-toggle-goal-form" type="button" class="btn btn-secondary btn-sm">New goal</button>
+            </div>
+            <form id="goal-form" class="stack-sm" style="display: none;" novalidate>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="goal-name">Goal name</label>
+                  <input id="goal-name" class="input" type="text" placeholder="e.g. Emergency fund">
+                </div>
+                <div class="field">
+                  <label for="goal-target">Target (₹)</label>
+                  <input id="goal-target" class="input mono" type="number" inputmode="decimal" min="1" step="0.01" placeholder="10000">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Create goal</button>
+            </form>
+            <div id="goals-list" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SMART ENTRY & SPLIT -->
+      <section id="view-split" class="view-panel" aria-labelledby="split-heading">
+        <div class="stack">
+          <div>
+            <h1 id="split-heading" style="font-size: 1.25rem; font-weight: 700;">Log &amp; split</h1>
+            <p class="text-xs text-muted" style="margin-top: 4px;">
+              Type naturally or choose a transaction type. Posted entries are immutable double-entry records.
+            </p>
+          </div>
+
+          <form id="entry-form" class="card stack" novalidate>
+            <div class="field">
+              <label for="entry-kind">Entry type</label>
+              <select id="entry-kind" class="select">
+                <option value="EXPENSE">Personal expense / Split bill</option>
+                <option value="INCOME">Income inflow</option>
+                <option value="INTERNAL_TRANSFER">Internal transfer / Credit card payment (neutral)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="nlp-input">Quick entry (amount, description, optional “split name1 name2”)</label>
+              <input id="nlp-input" class="input" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="e.g. 1200 dinner split friend1 friend2">
+              <span id="err-entry" class="field-error"></span>
+            </div>
+
+            <div id="parsed-preview" class="stack-sm"></div>
+
+            <div id="split-controls" class="stack-sm" style="display: none;">
+              <p id="split-mode-label" class="eyebrow">Split mode</p>
+              <div class="segmented" role="tablist" aria-labelledby="split-mode-label">
+                <button type="button" class="seg-btn" role="tab" data-mode="equal" aria-selected="true">Equal</button>
+                <button type="button" class="seg-btn" role="tab" data-mode="exact" aria-selected="false">Exact (₹)</button>
+                <button type="button" class="seg-btn" role="tab" data-mode="shares" aria-selected="false">Shares</button>
+              </div>
+              <div id="custom-split-fields" class="stack-sm"></div>
+              <div class="card-dashed grid-2">
+                <div>
+                  <p class="text-xs text-muted">Your net spend</p>
+                  <p id="preview-net-spend" class="stat-value text-accent" style="margin-top: 4px;">₹0</p>
+                </div>
+                <div style="border-left: 1px solid var(--border); padding-left: 12px;">
+                  <p class="text-xs text-muted">Receivable (<span translate="no">IOU</span>)</p>
+                  <p id="preview-receivable" class="stat-value text-positive" style="margin-top: 4px;">₹0</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="dedup-warning" class="alert-banner alert-warn" style="display: none;">
+              <span id="dedup-text"></span>
+            </div>
+
+            <button id="btn-submit-entry" type="submit" class="btn btn-primary btn-full">Post double-entry record</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: FORECAST & INSIGHTS -->
+      <section id="view-forecast" class="view-panel" aria-labelledby="forecast-heading">
+        <div class="stack">
+          <div>
+            <h1 id="forecast-heading" style="font-size: 1.25rem; font-weight: 700;">Flow forecast</h1>
+            <p class="text-xs text-muted" style="margin-top: 4px;">Computed directly on-device from your posted net-spend entries.</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card stack-sm">
+              <span class="eyebrow">Net personal spend</span>
+              <span id="forecast-net-spend" class="stat-value text-negative">₹0</span>
+              <span class="text-xs text-dim">Excludes IOUs &amp; transfers</span>
+            </div>
+            <div class="card stack-sm">
+              <span class="eyebrow">Income recorded</span>
+              <span id="forecast-income" class="stat-value text-positive">₹0</span>
+              <span class="text-xs text-dim">Posted inflows</span>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <h2 class="eyebrow">Category breakdown</h2>
+            <div id="category-breakdown" class="stack-sm"></div>
+          </div>
+
+          <div class="card-dashed stack-sm">
+            <h2 class="eyebrow">Sunday pulse · Start fresh</h2>
+            <p class="text-xs text-muted">
+              Archive this cycle’s spend counters and start a fresh Safe-to-Spend allowance while keeping your full immutable ledger history intact.
+            </p>
+            <button id="btn-start-fresh" type="button" class="btn btn-secondary">Start fresh cycle</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PRIVACY, BACKUP & SETTINGS -->
+      <section id="view-privacy" class="view-panel" aria-labelledby="privacy-heading">
+        <div class="stack">
+          <div>
+            <h1 id="privacy-heading" style="font-size: 1.25rem; font-weight: 700;">Profile &amp; privacy</h1>
+            <p class="text-xs text-muted" style="margin-top: 4px;">Manage your local identity, backups, consents, and exports.</p>
+          </div>
+
+          <div class="card row-between" style="align-items: center;">
+            <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+              <span id="profile-avatar" class="avatar-mono" role="img" aria-label="Your avatar">SL</span>
+              <div class="min-w-0">
+                <h2 id="profile-name" class="font-bold truncate">Local User</h2>
+                <p id="profile-upi" class="text-xs text-muted mono-id truncate">No UPI handle set</p>
+              </div>
+            </div>
+            <button id="btn-open-budget-settings" type="button" class="btn btn-secondary btn-sm">Edit</button>
+          </div>
+
+          <div class="card stack">
+            <h2 class="eyebrow"><span translate="no">DPDP</span> consent toggles</h2>
+            <div class="toggle-row">
+              <div class="min-w-0">
+                <h3 id="consent-age-lbl" class="text-sm font-semibold">18+ age gate verified</h3>
+                <p class="text-xs text-dim">Required under India <span translate="no">DPDP</span> Act</p>
+              </div>
+              <button type="button" class="switch" role="switch" data-consent="age18Plus" aria-checked="false" aria-labelledby="consent-age-lbl">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </button>
+            </div>
+            <div class="toggle-row">
+              <div class="min-w-0">
+                <h3 id="consent-dedup-lbl" class="text-sm font-semibold">60s duplicate alert guard</h3>
+                <p class="text-xs text-dim">Warns before posting identical entries inside 60&nbsp;s</p>
+              </div>
+              <button type="button" class="switch" role="switch" data-consent="dedupGuard" aria-checked="true" aria-labelledby="consent-dedup-lbl">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </button>
+            </div>
+            <div class="alert-banner alert-info">
+              <span>Zero cloud <span translate="no">PII</span>. Zero <span class="mono-id" translate="no">READ_SMS</span>. Zero ad or lending SDKs.</span>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <h2 class="eyebrow">Backup &amp; portability</h2>
+            <div class="grid-2">
+              <button id="btn-export-csv" type="button" class="btn btn-secondary btn-sm">Export CSV</button>
+              <button id="btn-export-json" type="button" class="btn btn-secondary btn-sm">Download backup</button>
+            </div>
+            <div class="field" style="margin-top: 6px;">
+              <label for="restore-file">Restore from JSON backup</label>
+              <input id="restore-file" class="input" type="file" accept="application/json,.json">
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <h2 class="eyebrow">Local data control</h2>
+            <p class="text-xs text-muted">Deletes your profile, budget, goals, and local ledger entries from this browser permanently.</p>
+            <button id="btn-delete-all" type="button" class="btn btn-danger btn-full">Delete local ledger &amp; keys</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-tab" data-nav="pulse" aria-current="page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m8 3 4 8 5-5 5 15H2L8 3z"></path>
+        </svg>
+        <span>Pulse</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="split">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path>
+          <path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path>
+        </svg>
+        <span>Split</span>
+      </button>
+      <div class="nav-fab-wrap">
+        <button id="btn-fab-add" type="button" class="nav-fab" aria-label="Quick add expense or split">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14"></path><path d="M5 12h14"></path>
+          </svg>
+        </button>
+      </div>
+      <button type="button" class="nav-tab" data-nav="forecast">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 20h10"></path><path d="M10 20c5.5-2.5.8-6.4 3-10"></path>
+          <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"></path>
+          <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"></path>
+        </svg>
+        <span>Forecast</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="privacy">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        <span>Privacy</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./main.mjs"></script>
+</body>
+</html>

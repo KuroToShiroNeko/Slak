@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Core Logic, SQLite Schema & UI Audit Gates
+    name: Tests, SQLite Schema, UI Audit & Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -22,5 +22,8 @@ jobs:
         with:
           node-version: 24
 
-      - name: Run unit, SQLite migration, privacy & UI audit tests
+      - name: Run automated tests (core, SQLite, parser, privacy & UI gates)
         run: npm test
+
+      - name: Build zero-stock-data production bundle
+        run: npm run build

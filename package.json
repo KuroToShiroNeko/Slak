@@ -1,13 +1,14 @@
 {
   "name": "slak",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Slak — Local-First Personal Finance, Smart Budgeting & Frictionless Split Engine",
   "engines": {
     "node": ">=22.5.0"
   },
   "scripts": {
+    "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:core": "node --test tests/core.test.mjs",
     "lint:ui": "node --test tests/ui-audit.test.mjs"

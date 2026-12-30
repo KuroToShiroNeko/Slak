@@ -1,0 +1,100 @@
+/**
+ * Natural-language quick expense parser for Slak Web App.
+ * Example: "1200 dinner split arav yash dhruv"
+ * Zero stock names, zero guessing when ambiguous.
+ */
+
+const CATEGORY_KEYWORDS = [
+  ['Food & dining', ['dinner', 'lunch', 'breakfast', 'chai', 'coffee', 'food', 'pizza', 'swiggy', 'zomato', 'cafe', 'meal', 'snacks', 'burger', 'biryani']],
+  ['Transport', ['uber', 'ola', 'rapido', 'cab', 'auto', 'metro', 'bus', 'train', 'fuel', 'petrol', 'flight', 'toll']],
+  ['Groceries', ['grocery', 'groceries', 'milk', 'blinkit', 'zepto', 'instamart', 'mart', 'veggies', 'fruit']],
+  ['Bills & rent', ['rent', 'wifi', 'electricity', 'bill', 'water', 'gas', 'recharge', 'broadband', 'maid']],
+  ['Entertainment', ['movie', 'concert', 'game', 'netflix', 'spotify', 'trip', 'ticket', 'club']],
+  ['Shopping', ['shirt', 'shoes', 'amazon', 'flipkart', 'myntra', 'shopping', 'laptop', 'book']],
+];
+
+const STOP_WORDS = new Set(['split', 'with', 'between', 'for', 'at', 'by', 'and', 'paid', 'on', 'rs', 'inr']);
+
+export function parseExpenseInput(rawText) {
+  const cleaned = String(rawText || '').trim();
+  if (!cleaned) return { ok: false, error: 'Enter an amount and description, e.g. 450 lunch split friend1 friend2.' };
+
+  const amountMatch = cleaned.match(/(?:₹|rs\.?|inr)?\s*(\d+(?:,\d+)*(?:\.\d{1,2})?)/i);
+  if (!amountMatch) return { ok: false, error: 'Include a positive amount (for example 450).' };
+
+  const numericStr = amountMatch[1].replaceAll(',', '');
+  const parts = numericStr.split('.');
+  const rupees = Number(parts[0]);
+  const paisePart = parts[1] ? Number(parts[1].padEnd(2, '0')) : 0;
+  const amountPaise = rupees * 100 + paisePart;
+  if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
+    return { ok: false, error: 'Amount must be greater than ₹0.' };
+  }
+
+  const afterAmount = cleaned.replace(amountMatch[0], ' ').trim();
+  const splitIdx = afterAmount.toLowerCase().search(/\bsplit\b/);
+
+  let description = '';
+  let participants = [];
+  if (splitIdx !== -1) {
+    description = afterAmount.slice(0, splitIdx).trim();
+    const rawNames = afterAmount
+      .slice(splitIdx + 5)
+      .split(/[\s,]+/)
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0 && !STOP_WORDS.has(t.toLowerCase()));
+    const seen = new Set();
+    for (const name of rawNames) {
+      const normalized = name.slice(0, 24);
+      const key = normalized.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        participants.push(normalized.charAt(0).toUpperCase() + normalized.slice(1));
+      }
+    }
+  } else {
+    description = afterAmount;
+  }
+
+  description = description.replace(/\s+/g, ' ').trim();
+  if (!description) description = participants.length > 0 ? 'Shared expense' : 'Personal expense';
+
+  const lower = `${description} ${cleaned}`.toLowerCase();
+  let category = 'Other';
+  for (const [cat, words] of CATEGORY_KEYWORDS) {
+    if (words.some((w) => new RegExp(`\\b${w}\\b`, 'i').test(lower))) {
+      category = cat;
+      break;
+    }
+  }
+
+  return {
+    ok: true,
+    amountPaise,
+    description: description.slice(0, 80),
+    category,
+    participants: participants.slice(0, 20),
+  };
+}
+
+export function formatInr(paise, { showPlus = false } = {}) {
+  const safe = Number.isSafeInteger(paise) ? paise : 0;
+  const neg = safe < 0;
+  const abs = Math.abs(safe);
+  const rupees = Math.floor(abs / 100);
+  const rem = abs % 100;
+  const formatted = new Intl.NumberFormat('en-IN', {
+    minimumFractionDigits: rem === 0 ? 0 : 2,
+    maximumFractionDigits: rem === 0 ? 0 : 2,
+  }).format(rupees + rem / 100);
+  if (neg) return `−₹${formatted}`;
+  if (showPlus && safe > 0) return `+₹${formatted}`;
+  return `₹${formatted}`;
+}
+
+export function getInitials(name) {
+  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
