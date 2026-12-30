@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.glance.appwidget.updateAll
 import `in`.slak.app.data.SlakDatabase
 import `in`.slak.app.ui.screens.ForecastScreen
 import `in`.slak.app.ui.screens.OnboardingScreen
@@ -38,6 +39,7 @@ import `in`.slak.app.ui.screens.PulseScreen
 import `in`.slak.app.ui.screens.SplitScreen
 import `in`.slak.app.ui.theme.SlakColors
 import `in`.slak.app.ui.theme.SlakTheme
+import `in`.slak.app.widget.SlakGlanceWidget
 
 class MainActivity : ComponentActivity() {
     private lateinit var holder: SlakStateHolder
@@ -45,7 +47,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        holder = SlakStateHolder(SlakDatabase(applicationContext))
+        val appCtx = applicationContext
+        holder = SlakStateHolder(
+            db = SlakDatabase(appCtx),
+            onDataChanged = { SlakGlanceWidget().updateAll(appCtx) },
+        )
+        if (intent?.getStringExtra(SlakGlanceWidget.EXTRA_START_TAB) == "SPLIT") {
+            holder.selectTab(SlakTab.SPLIT)
+        }
 
         setContent {
             SlakTheme {

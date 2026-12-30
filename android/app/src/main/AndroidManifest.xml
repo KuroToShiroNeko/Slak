@@ -41,5 +41,18 @@
             </intent-filter>
         </service>
 
+        <!-- Passive Jetpack Glance Safe-to-Spend Home-Screen Widget -->
+        <receiver
+            android:name=".widget.SlakGlanceWidgetReceiver"
+            android:exported="true"
+            android:label="Slak Safe-to-Spend">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/slak_widget_info" />
+        </receiver>
+
     </application>
 </manifest>

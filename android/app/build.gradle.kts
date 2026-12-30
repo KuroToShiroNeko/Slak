@@ -16,6 +16,34 @@ android {
         versionName = "1.0.0"
     }
 
+    val keystorePath = System.getenv("SLAK_KEYSTORE_PATH")
+    val hasReleaseSigning = !keystorePath.isNullOrBlank() && file(keystorePath).exists()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = System.getenv("SLAK_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SLAK_KEY_ALIAS")
+                keyPassword = System.getenv("SLAK_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
     buildFeatures {
         compose = true
     }
@@ -27,6 +55,10 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
     }
 }
 
@@ -43,5 +75,8 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.glance.appwidget)
     implementation(libs.kotlinx.coroutines.core)
+
+    testImplementation(libs.junit)
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Slak</string>
+    <string name="slak_widget_description">Shows your daily Safe-to-Spend allowance and 1-tap expense log shortcut.</string>
+</resources>

@@ -61,6 +61,7 @@ data class SlakUiState(
 class SlakStateHolder(
     private val db: SlakDatabase,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val onDataChanged: (suspend () -> Unit)? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private val dbMutex = Mutex()
@@ -96,8 +97,8 @@ class SlakStateHolder(
     fun refresh(message: String? = null, switchTab: SlakTab? = null) {
         scope.launch {
             dbMutex.withLock {
-                val next = computeSnapshotLocked(message, switchTab)
-                _state.value = next
+                _state.value = computeSnapshotLocked(message, switchTab)
+                runCatching { onDataChanged?.invoke() }
             }
         }
     }
@@ -222,7 +223,9 @@ class SlakStateHolder(
                         dedupEnabled = existing?.dedupEnabled ?: true,
                     )
                 )
+                db.recordConsent("AGE_18_PLUS", true)
                 _state.value = computeSnapshotLocked("Local SQLite ledger ready.", SlakTab.PULSE)
+                runCatching { onDataChanged?.invoke() }
             }
         }
         return null
@@ -316,6 +319,7 @@ class SlakStateHolder(
                 val posted = db.postJournalEntry(entry, parsed.category)
                 val msg = if (posted) "Posted immutable entry." else "Duplicate entry skipped."
                 _state.value = computeSnapshotLocked(msg, if (posted) SlakTab.PULSE else null)
+                if (posted) runCatching { onDataChanged?.invoke() }
             }
         }
         return null
@@ -346,6 +350,7 @@ class SlakStateHolder(
                 _state.value = computeSnapshotLocked(
                     if (posted) "Logged UPI alert: ${alert.merchant}." else "Duplicate UPI alert cleared.",
                 )
+                if (posted) runCatching { onDataChanged?.invoke() }
             }
         }
     }
@@ -375,6 +380,7 @@ class SlakStateHolder(
                 )
                 val posted = db.postJournalEntry(refund, category)
                 _state.value = computeSnapshotLocked(if (posted) "Posted compensating refund." else "Refund already recorded.")
+                if (posted) runCatching { onDataChanged?.invoke() }
             }
         }
     }
@@ -408,6 +414,7 @@ class SlakStateHolder(
             dbMutex.withLock {
                 db.postJournalEntry(entry, "Settlement")
                 _state.value = computeSnapshotLocked("Settlement recorded.")
+                runCatching { onDataChanged?.invoke() }
             }
         }
     }
@@ -477,6 +484,7 @@ class SlakStateHolder(
                 val p = db.loadProfile() ?: return@withLock
                 db.saveProfile(p.copy(cycleStartMs = System.currentTimeMillis()))
                 _state.value = computeSnapshotLocked("Started fresh cycle. Ledger history preserved.")
+                runCatching { onDataChanged?.invoke() }
             }
         }
     }
@@ -486,6 +494,7 @@ class SlakStateHolder(
             dbMutex.withLock {
                 val p = db.loadProfile() ?: return@withLock
                 db.saveProfile(p.copy(dedupEnabled = enabled))
+                db.recordConsent("DEDUP_60S", enabled)
                 _state.value = computeSnapshotLocked(null)
             }
         }
@@ -515,11 +524,39 @@ class SlakStateHolder(
         }
     }
 
+    fun exportEncryptedBackupBytes(passphrase: String, onResult: (Result<ByteArray>) -> Unit) {
+        scope.launch {
+            val res = dbMutex.withLock {
+                runCatching {
+                    val json = db.exportSnapshotJson()
+                    `in`.slak.core.ledger.BackupCrypto.encrypt(json, passphrase)
+                }
+            }
+            onResult(res)
+        }
+    }
+
+    fun restoreEncryptedBackupBytes(blob: ByteArray, passphrase: String, onResult: (Result<Unit>) -> Unit) {
+        scope.launch {
+            val res = dbMutex.withLock {
+                runCatching {
+                    val json = `in`.slak.core.ledger.BackupCrypto.decrypt(blob, passphrase)
+                    db.restoreFromSnapshotJson(json)
+                    _state.value = computeSnapshotLocked("Encrypted backup restored.", SlakTab.PULSE)
+                    runCatching { onDataChanged?.invoke() }
+                    Unit
+                }
+            }
+            onResult(res)
+        }
+    }
+
     fun wipeAllData() {
         scope.launch {
             dbMutex.withLock {
                 db.wipeAllData()
                 _state.value = computeSnapshotLocked("All local data deleted.", SlakTab.PULSE)
+                runCatching { onDataChanged?.invoke() }
             }
         }
     }

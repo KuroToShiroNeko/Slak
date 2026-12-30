@@ -42,4 +42,40 @@ class TripsTest {
         assertFalse(decodedJson.contains('\t'))
         assertFalse(decodedJson.contains('\u0007'))
     }
+
+    @Test
+    fun `TripSyncEngine handles synced, duplicate, transient retry, future skip, and permanent failure`() {
+        val fakeTransport = object : TripSyncTransport {
+            override fun pushEvent(event: OutboxEvent, correlationId: String): SyncPushResult = when (event.id) {
+                "ok" -> SyncPushResult.Synced
+                "dup" -> SyncPushResult.DuplicateAccepted
+                "temp" -> SyncPushResult.TransientFailure("NETWORK_TIMEOUT")
+                "perm" -> SyncPushResult.PermanentFailure("INVALID_EVENT")
+                else -> SyncPushResult.Synced
+            }
+
+            override fun pullEvents(tripVaultId: String, cursorOccurredAtMs: Long, cursorId: String, limit: Int): SyncPullPage =
+                SyncPullPage(emptyList(), null, null)
+        }
+
+        val events = listOf(
+            OutboxEvent("ok", "idem_ok_001", "v1", "SPLIT_CREATED", "{}", nextAttemptMs = 0L),
+            OutboxEvent("dup", "idem_dup_001", "v1", "SPLIT_CREATED", "{}", nextAttemptMs = 0L),
+            OutboxEvent("temp", "idem_tmp_001", "v1", "SPLIT_CREATED", "{}", nextAttemptMs = 0L),
+            OutboxEvent("perm", "idem_prm_001", "v1", "SPLIT_CREATED", "{}", nextAttemptMs = 0L),
+            OutboxEvent("future", "idem_fut_001", "v1", "SPLIT_CREATED", "{}", nextAttemptMs = 99_999L),
+        )
+        val report = TripSyncEngine.flushOutbox(events, fakeTransport, nowMs = 1_000L, correlationId = "corr-1")
+        assertEquals(2, report.syncedCount)
+        assertEquals(1, report.retriedCount)
+        assertEquals(1, report.deadLetterCount)
+        val byId = report.updatedOutbox.associateBy { it.id }
+        assertEquals(OutboxState.SYNCED, byId["ok"]?.state)
+        assertEquals(OutboxState.SYNCED, byId["dup"]?.state)
+        assertEquals(OutboxState.QUEUED, byId["temp"]?.state)
+        assertEquals(1, byId["temp"]?.retryCount)
+        assertEquals(OutboxState.DEAD_LETTER, byId["perm"]?.state)
+        assertEquals(OutboxState.QUEUED, byId["future"]?.state)
+        assertEquals(0, byId["future"]?.retryCount)
+    }
 }

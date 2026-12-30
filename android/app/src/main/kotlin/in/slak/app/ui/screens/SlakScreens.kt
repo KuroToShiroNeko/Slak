@@ -3,6 +3,8 @@ package `in`.slak.app.ui.screens
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -57,6 +60,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.slak.app.SlakStateHolder
@@ -801,6 +805,147 @@ fun PrivacyScreen(holder: SlakStateHolder, state: SlakUiState, onEditBudget: () 
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var armedDelete by remember { mutableStateOf(false) }
+    var showBackupExportDialog by remember { mutableStateOf(false) }
+    var showBackupRestoreDialog by remember { mutableStateOf(false) }
+    var backupPassphrase by remember { mutableStateOf("") }
+    var backupError by remember { mutableStateOf<String?>(null) }
+    var pendingRestoreBytes by remember { mutableStateOf<ByteArray?>(null) }
+
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val pass = backupPassphrase
+        backupPassphrase = ""
+        holder.exportEncryptedBackupBytes(pass) { res ->
+            res.onSuccess { bytes ->
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                        ?: error("Could not open backup destination.")
+                }.onSuccess {
+                    holder.notify("Encrypted AES-256-GCM backup saved.")
+                }.onFailure { err ->
+                    holder.notify("Backup save failed: ${err.message}")
+                }
+            }.onFailure { err ->
+                holder.notify(err.message ?: "Backup encryption failed.")
+            }
+        }
+    }
+
+    val restoreBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: error("Could not read backup file.")
+        }.onSuccess { bytes ->
+            pendingRestoreBytes = bytes
+            backupPassphrase = ""
+            backupError = null
+            showBackupRestoreDialog = true
+        }.onFailure { err ->
+            holder.notify("Could not open backup: ${err.message}")
+        }
+    }
+
+    if (showBackupExportDialog) {
+        AlertDialog(
+            onDismissRequest = { showBackupExportDialog = false; backupPassphrase = ""; backupError = null },
+            containerColor = SlakColors.Surface1,
+            title = { Text("Encrypt backup (AES-256-GCM)", color = SlakColors.TextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Choose a passphrase (min 8 chars). Save directly to Google Drive or device storage — zero server keys.",
+                        color = SlakColors.TextMuted,
+                        fontSize = 12.sp,
+                    )
+                    OutlinedTextField(
+                        value = backupPassphrase,
+                        onValueChange = { backupPassphrase = it; backupError = null },
+                        label = { Text("Backup passphrase") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        colors = slakTextFieldColors(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    backupError?.let { Text(it, color = SlakColors.NegativeCoral, fontSize = 12.sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (backupPassphrase.length < 8) {
+                            backupError = "Passphrase must be at least 8 characters."
+                            return@TextButton
+                        }
+                        showBackupExportDialog = false
+                        backupError = null
+                        exportBackupLauncher.launch("slak-backup.slakbak")
+                    },
+                ) { Text("Save .slakbak", color = SlakColors.AccentLime) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBackupExportDialog = false; backupPassphrase = ""; backupError = null }) {
+                    Text("Cancel", color = SlakColors.TextMuted)
+                }
+            },
+        )
+    }
+
+    if (showBackupRestoreDialog) {
+        AlertDialog(
+            onDismissRequest = { showBackupRestoreDialog = false; pendingRestoreBytes = null; backupPassphrase = ""; backupError = null },
+            containerColor = SlakColors.Surface1,
+            title = { Text("Restore encrypted backup", color = SlakColors.TextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Enter the passphrase used when creating this .slakbak file. Current local data will be replaced atomically.",
+                        color = SlakColors.TextMuted,
+                        fontSize = 12.sp,
+                    )
+                    OutlinedTextField(
+                        value = backupPassphrase,
+                        onValueChange = { backupPassphrase = it; backupError = null },
+                        label = { Text("Backup passphrase") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        colors = slakTextFieldColors(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    backupError?.let { Text(it, color = SlakColors.NegativeCoral, fontSize = 12.sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val bytes = pendingRestoreBytes ?: return@TextButton
+                        if (backupPassphrase.length < 8) {
+                            backupError = "Passphrase must be at least 8 characters."
+                            return@TextButton
+                        }
+                        val pass = backupPassphrase
+                        backupPassphrase = ""
+                        showBackupRestoreDialog = false
+                        pendingRestoreBytes = null
+                        holder.restoreEncryptedBackupBytes(bytes, pass) { res ->
+                            res.onFailure {
+                                holder.notify("Restore failed: wrong passphrase or corrupted backup.")
+                            }
+                        }
+                    },
+                ) { Text("Decrypt & restore", color = SlakColors.AccentLime) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBackupRestoreDialog = false; pendingRestoreBytes = null; backupPassphrase = ""; backupError = null }) {
+                    Text("Cancel", color = SlakColors.TextMuted)
+                }
+            },
+        )
+    }
     val name = state.profile?.name ?: "Local User"
     val initials = name.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifEmpty { "SL" }
     val versionName = remember(context) {
@@ -861,6 +1006,19 @@ fun PrivacyScreen(holder: SlakStateHolder, state: SlakUiState, onEditBudget: () 
 
         SlakCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("ZERO-KNOWLEDGE BACKUP (DRIVE / FILES)", color = SlakColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                OutlinedButton(
+                    onClick = { backupPassphrase = ""; backupError = null; showBackupExportDialog = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text("Export encrypted backup (.slakbak)", color = SlakColors.AccentLime)
+                }
+                OutlinedButton(
+                    onClick = { restoreBackupLauncher.launch(arrayOf("*/*")) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text("Restore encrypted backup", color = SlakColors.TextPrimary)
+                }
                 OutlinedButton(
                     onClick = {
                         val csv = holder.exportCsv()

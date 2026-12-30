@@ -10,6 +10,8 @@ import `in`.slak.core.ledger.JournalEntry
 import `in`.slak.core.ledger.JournalLine
 import `in`.slak.core.ledger.Paise
 import `in`.slak.feature.capture.AutoRule
+import org.json.JSONArray
+import org.json.JSONObject
 
 data class UserProfile(
     val name: String,
@@ -152,9 +154,11 @@ class SlakDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, 
             """.trimIndent()
         )
         createPendingAlertsTable(db)
+        createOutboxAndConsentTables(db)
 
         recordMigration(db, 1, "0001_initial_double_entry_ledger")
         recordMigration(db, 2, "0002_immutability_triggers_and_pending_upi_alerts")
+        recordMigration(db, 3, "0003_outbox_events_and_consent_records")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -173,6 +177,42 @@ class SlakDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, 
             recordMigration(db, 1, "0001_initial_double_entry_ledger")
             recordMigration(db, 2, "0002_immutability_triggers_and_pending_upi_alerts")
         }
+        if (oldVersion < 3) {
+            createOutboxAndConsentTables(db)
+            recordMigration(db, 3, "0003_outbox_events_and_consent_records")
+        }
+    }
+
+    private fun createOutboxAndConsentTables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS outbox_events (
+              id TEXT PRIMARY KEY,
+              idempotency_key TEXT NOT NULL UNIQUE CHECK (length(trim(idempotency_key)) >= 8),
+              trip_vault_id TEXT NOT NULL,
+              event_type TEXT NOT NULL CHECK (event_type IN ('SPLIT_CREATED', 'SETTLEMENT_RECORDED', 'REFUND_RECORDED')),
+              payload_json TEXT NOT NULL,
+              state TEXT NOT NULL DEFAULT 'QUEUED' CHECK (state IN ('QUEUED', 'IN_FLIGHT', 'SYNCED', 'DEAD_LETTER')),
+              retry_count INTEGER NOT NULL DEFAULT 0 CHECK (retry_count >= 0 AND retry_count <= 10),
+              next_attempt_ms INTEGER NOT NULL DEFAULT 0,
+              last_error_code TEXT,
+              created_at_ms INTEGER NOT NULL CHECK (created_at_ms > 0)
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_outbox_dispatch ON outbox_events(state, next_attempt_ms ASC)")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS consent_records (
+              id TEXT PRIMARY KEY,
+              consent_type TEXT NOT NULL CHECK (consent_type IN ('AGE_18_PLUS', 'NOTIFICATION_LISTENER', 'SHARED_TRIP_SYNC', 'DRIVE_ENCRYPTED_BACKUP', 'DEDUP_60S')),
+              granted INTEGER NOT NULL CHECK (granted IN (0, 1)),
+              policy_version TEXT NOT NULL,
+              recorded_at_ms INTEGER NOT NULL CHECK (recorded_at_ms > 0)
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_consent_latest ON consent_records(consent_type, recorded_at_ms DESC)")
     }
 
     private fun recordMigration(db: SQLiteDatabase, version: Int, name: String) {
@@ -504,11 +544,97 @@ class SlakDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, 
         writableDatabase.delete("auto_rules", "id = ?", arrayOf(id))
     }
 
+    fun recordConsent(consentType: String, granted: Boolean, policyVersion: String = "2026-12-30") {
+        val cv = ContentValues().apply {
+            put("id", "con_${java.util.UUID.randomUUID()}")
+            put("consent_type", consentType)
+            put("granted", if (granted) 1 else 0)
+            put("policy_version", policyVersion)
+            put("recorded_at_ms", System.currentTimeMillis().coerceAtLeast(1L))
+        }
+        writableDatabase.insert("consent_records", null, cv)
+    }
+
     /**
-     * Atomically wipes all local user data and guarantees immutability triggers
-     * are restored even if an error occurs mid-operation.
+     * Exports a complete, portable JSON snapshot of the local ledger for
+     * AES-256-GCM encryption via BackupCrypto (Google Drive / SAF).
      */
-    fun wipeAllData() {
+    fun exportSnapshotJson(): String {
+        val root = JSONObject()
+        root.put("schemaVersion", DB_VERSION)
+        root.put("exportedAtMs", System.currentTimeMillis())
+
+        loadProfile()?.let { p ->
+            root.put(
+                "profile",
+                JSONObject()
+                    .put("name", p.name)
+                    .put("upiHandle", p.upiHandle)
+                    .put("incomePaise", p.incomePaise)
+                    .put("fixedBillsPaise", p.fixedBillsPaise)
+                    .put("savingsGoalPaise", p.savingsGoalPaise)
+                    .put("remainingDays", p.remainingDays)
+                    .put("cycleStartMs", p.cycleStartMs)
+                    .put("age18Verified", p.age18Verified)
+                    .put("dedupEnabled", p.dedupEnabled),
+            )
+        }
+
+        val entriesArr = JSONArray()
+        loadEntries().asReversed().forEach { rec ->
+            val e = rec.entry
+            val linesArr = JSONArray()
+            e.lines.forEach { l ->
+                linesArr.put(
+                    JSONObject()
+                        .put("accountId", l.accountId)
+                        .put("debitPaise", l.debit.value)
+                        .put("creditPaise", l.credit.value),
+                )
+            }
+            entriesArr.put(
+                JSONObject()
+                    .put("id", e.id)
+                    .put("idempotencyKey", e.idempotencyKey)
+                    .put("entryKind", e.entryKind.name)
+                    .put("category", rec.category)
+                    .put("reversesEntryId", e.reversesEntryId ?: JSONObject.NULL)
+                    .put("merchantDisplay", e.merchantDisplay)
+                    .put("occurredAtMs", e.occurredAtMs)
+                    .put("lines", linesArr),
+            )
+        }
+        root.put("entries", entriesArr)
+
+        val goalsArr = JSONArray()
+        loadGoals().forEach { g ->
+            goalsArr.put(JSONObject().put("id", g.id).put("name", g.name).put("targetPaise", g.targetPaise).put("savedPaise", g.savedPaise))
+        }
+        root.put("goals", goalsArr)
+
+        val envArr = JSONArray()
+        loadEnvelopes().forEach { e ->
+            envArr.put(JSONObject().put("id", e.id).put("category", e.category).put("capPaise", e.capPaise))
+        }
+        root.put("envelopes", envArr)
+
+        val rulesArr = JSONArray()
+        loadRules().forEach { r ->
+            rulesArr.put(JSONObject().put("id", r.id).put("keyword", r.keyword).put("category", r.category))
+        }
+        root.put("rules", rulesArr)
+        return root.toString()
+    }
+
+    /**
+     * Atomically restores a decrypted JSON snapshot inside a single SQLite transaction.
+     * Validates schemaVersion and double-entry balance triggers before committing.
+     */
+    fun restoreFromSnapshotJson(snapshotJson: String) {
+        val root = JSONObject(snapshotJson)
+        val version = root.getInt("schemaVersion")
+        require(version in 1..DB_VERSION) { "Unsupported backup schemaVersion: $version" }
+
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -521,14 +647,120 @@ class SlakDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, 
             db.execSQL("DELETE FROM journal_entries")
             db.execSQL("DELETE FROM user_profile")
             createLedgerTriggers(db)
+
+            if (root.has("profile") && !root.isNull("profile")) {
+                val p = root.getJSONObject("profile")
+                val cv = ContentValues().apply {
+                    put("id", 1)
+                    put("name", p.getString("name"))
+                    put("upi_handle", p.optString("upiHandle", ""))
+                    put("income_paise", p.getLong("incomePaise"))
+                    put("fixed_bills_paise", p.getLong("fixedBillsPaise"))
+                    put("savings_goal_paise", p.getLong("savingsGoalPaise"))
+                    put("remaining_days", p.getInt("remainingDays"))
+                    put("cycle_start_ms", p.getLong("cycleStartMs"))
+                    put("age_18_verified", if (p.getBoolean("age18Verified")) 1 else 0)
+                    put("dedup_enabled", if (p.optBoolean("dedupEnabled", true)) 1 else 0)
+                }
+                db.insertOrThrow("user_profile", null, cv)
+            }
+
+            val entriesArr = root.optJSONArray("entries") ?: JSONArray()
+            for (i in 0 until entriesArr.length()) {
+                val e = entriesArr.getJSONObject(i)
+                val id = e.getString("id")
+                val head = ContentValues().apply {
+                    put("id", id)
+                    put("idempotency_key", e.getString("idempotencyKey"))
+                    put("entry_kind", e.getString("entryKind"))
+                    put("category", e.getString("category"))
+                    if (!e.isNull("reversesEntryId")) put("reverses_entry_id", e.getString("reversesEntryId"))
+                    put("merchant_display", e.getString("merchantDisplay"))
+                    put("occurred_at_ms", e.getLong("occurredAtMs"))
+                    put("status", "PENDING")
+                }
+                db.insertOrThrow("journal_entries", null, head)
+                val linesArr = e.getJSONArray("lines")
+                for (j in 0 until linesArr.length()) {
+                    val l = linesArr.getJSONObject(j)
+                    val lcv = ContentValues().apply {
+                        put("id", "${id}_l$j")
+                        put("entry_id", id)
+                        put("account_id", l.getString("accountId"))
+                        put("debit_paise", l.getLong("debitPaise"))
+                        put("credit_paise", l.getLong("creditPaise"))
+                    }
+                    db.insertOrThrow("journal_lines", null, lcv)
+                }
+                db.update("journal_entries", ContentValues().apply { put("status", "POSTED") }, "id = ?", arrayOf(id))
+            }
+
+            val goalsArr = root.optJSONArray("goals") ?: JSONArray()
+            for (i in 0 until goalsArr.length()) {
+                val g = goalsArr.getJSONObject(i)
+                val target = g.getLong("targetPaise")
+                db.insertOrThrow("sinking_goals", null, ContentValues().apply {
+                    put("id", g.getString("id"))
+                    put("name", g.getString("name"))
+                    put("target_paise", target)
+                    put("saved_paise", g.getLong("savedPaise").coerceIn(0L, target))
+                })
+            }
+
+            val envArr = root.optJSONArray("envelopes") ?: JSONArray()
+            for (i in 0 until envArr.length()) {
+                val env = envArr.getJSONObject(i)
+                db.insertOrThrow("budget_envelopes", null, ContentValues().apply {
+                    put("id", env.getString("id"))
+                    put("category", env.getString("category"))
+                    put("cap_paise", env.getLong("capPaise"))
+                })
+            }
+
+            val rulesArr = root.optJSONArray("rules") ?: JSONArray()
+            for (i in 0 until rulesArr.length()) {
+                val r = rulesArr.getJSONObject(i)
+                db.insertOrThrow("auto_rules", null, ContentValues().apply {
+                    put("id", r.getString("id"))
+                    put("keyword", r.getString("keyword"))
+                    put("category", r.getString("category"))
+                })
+            }
+
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
     }
 
+    /**
+     * Atomically wipes all local user data and guarantees immutability triggers
+     * are restored even if an error occurs mid-operation.
+     */
+    fun wipeAllData() {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            dropImmutabilityTriggers(db)
+            db.execSQL("DELETE FROM consent_records")
+            db.execSQL("DELETE FROM outbox_events")
+            db.execSQL("DELETE FROM pending_upi_alerts")
+            db.execSQL("DELETE FROM auto_rules")
+            db.execSQL("DELETE FROM budget_envelopes")
+            db.execSQL("DELETE FROM sinking_goals")
+            db.execSQL("DELETE FROM journal_lines")
+            db.execSQL("DELETE FROM journal_entries")
+            db.execSQL("DELETE FROM user_profile")
+            createLedgerTriggers(db)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        runCatching { DeviceKeystore.deleteKey() }
+    }
+
     companion object {
         const val DB_NAME = "slak_ledger.db"
-        const val DB_VERSION = 2
+        const val DB_VERSION = 3
     }
 }

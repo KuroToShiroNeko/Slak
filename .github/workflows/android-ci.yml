@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   build-android:
-    name: Kotlin JUnit Tests, Debug APK & GitHub Release
+    name: Kotlin JUnit Tests, APK & GitHub Release
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -43,24 +43,51 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Run Kotlin JUnit tests across all domain & feature modules
-        run: gradle :core:ledger:test :core:split-graph:test :core:budget-engine:test :feature:capture:test :feature:trips:test
+      - name: Run all Kotlin JUnit tests (domain, feature & app)
+        run: gradle :core:ledger:test :core:split-graph:test :core:budget-engine:test :feature:capture:test :feature:trips:test :app:testDebugUnitTest
 
-      - name: Build Debug APK
-        run: gradle :app:assembleDebug
-
-      - name: Copy APK to versioned & latest filenames
+      - name: Decode optional release signing keystore
+        id: keystore
+        env:
+          SLAK_KEYSTORE_BASE64: ${{ secrets.SLAK_KEYSTORE_BASE64 }}
         run: |
-          mkdir -p ../release-apk
-          cp app/build/outputs/apk/debug/app-debug.apk ../release-apk/Slak-latest.apk
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            cp app/build/outputs/apk/debug/app-debug.apk "../release-apk/Slak-${GITHUB_REF_NAME}.apk"
+          if [[ -n "${SLAK_KEYSTORE_BASE64}" ]]; then
+            echo "${SLAK_KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/slak-release.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Upload Slak Debug APK artifact
+      - name: Build Signed Release APK or Debug APK
+        env:
+          SLAK_KEYSTORE_PATH: ${{ steps.keystore.outputs.signed == 'true' && format('{0}/slak-release.jks', runner.temp) || '' }}
+          SLAK_KEYSTORE_PASSWORD: ${{ secrets.SLAK_KEYSTORE_PASSWORD }}
+          SLAK_KEY_ALIAS: ${{ secrets.SLAK_KEY_ALIAS }}
+          SLAK_KEY_PASSWORD: ${{ secrets.SLAK_KEY_PASSWORD }}
+        run: |
+          mkdir -p ../release-apk
+          if [[ "${{ steps.keystore.outputs.signed }}" == "true" ]]; then
+            gradle :app:assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../release-apk/Slak-latest.apk
+            if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+              cp app/build/outputs/apk/release/app-release.apk "../release-apk/Slak-${GITHUB_REF_NAME}.apk"
+            fi
+          else
+            gradle :app:assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../release-apk/Slak-latest.apk
+            if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+              cp app/build/outputs/apk/debug/app-debug.apk "../release-apk/Slak-${GITHUB_REF_NAME}.apk"
+            fi
+          fi
+
+      - name: Cleanup temporary keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/slak-release.jks"
+
+      - name: Upload Slak APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Slak-debug-apk
+          name: Slak-apk
           path: release-apk/*.apk
 
       - name: Publish rolling 'latest' APK to GitHub Releases (main push)
@@ -71,7 +98,7 @@ jobs:
           name: Slak Android (Latest Build)
           body: |
             Automated Kotlin + Jetpack Compose build from commit `${{ github.sha }}`.
-            All 5 Kotlin JUnit domain & feature suites passed.
+            All Kotlin JUnit suites (core, feature, app) passed.
           prerelease: false
           make_latest: "true"
           files: release-apk/Slak-latest.apk
