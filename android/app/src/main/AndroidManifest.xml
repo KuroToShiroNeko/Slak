@@ -5,12 +5,17 @@
       Slak Privacy & Google Play Compliance Guarantee:
       - STRICTLY ZERO READ_SMS permission (uses opt-in on-device NotificationListenerService).
       - STRICTLY ZERO READ_CONTACTS permission (uses Android Contact Picker API).
+      - STRICTLY ZERO INTERNET permission in offline-first build (no background data exfiltration possible).
       - Personal ledger stays strictly on device inside native SQLite (slak_ledger.db).
     -->
-    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:usesCleartextTraffic="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="Slak"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">

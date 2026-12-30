@@ -20,6 +20,9 @@ export function parseExpenseInput(rawText, customRules = []) {
 
   const amountMatch = cleaned.match(/(?:₹|rs\.?|inr)?\s*(\d+(?:,\d+)*(?:\.\d{1,2})?)/i);
   if (!amountMatch) return { ok: false, error: 'Include a positive amount (for example 450).' };
+  if (amountMatch.index > 0 && cleaned[amountMatch.index - 1] === '-') {
+    return { ok: false, error: 'Enter a positive amount (use Refund to reverse an entry).' };
+  }
 
   const numericStr = amountMatch[1].replaceAll(',', '');
   const parts = numericStr.split('.');
@@ -147,8 +150,9 @@ export function decodeGuestPayload(token) {
     if (typeof token !== 'string' || token.length < 4 || token.length > 4096) return null;
     const raw = JSON.parse(fromBase64Url(token));
     if (!raw || raw.v !== 1 || !Array.isArray(raw.b)) return null;
-    if (typeof raw.e !== 'number' || raw.e < Date.now()) {
-      return { expired: true, vaultLabel: String(raw.l || 'Shared balances') };
+    if (typeof raw.e !== 'number' || !Number.isFinite(raw.e) || raw.e <= 0) return null;
+    if (raw.e < Date.now()) {
+      return { expired: true, vaultLabel: String(raw.l || 'Shared balances').slice(0, 60) };
     }
     return {
       expired: false,

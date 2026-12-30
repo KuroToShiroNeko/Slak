@@ -16,8 +16,8 @@ for (const file of ['ledger.mjs', 'split-graph.mjs', 'safe-to-spend.mjs', 'redac
 }
 
 const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
-if (/cdn\.tailwindcss\.com|iconify|dicebear|placehold\.co/i.test(indexHtml)) {
-  throw new Error('BUILD_FAIL: Prohibited runtime CDN or placeholder found in dist/index.html');
+if (/cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|iconify|dicebear|placehold\.co/i.test(indexHtml)) {
+  throw new Error('BUILD_FAIL: Prohibited external CDN or font origin found in dist/index.html');
 }
 
 const guestJs = fs.readFileSync(path.join(distDir, 'guest.mjs'), 'utf8');

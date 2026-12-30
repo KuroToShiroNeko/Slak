@@ -47,14 +47,16 @@ export function splitBySharesPaise(totalPaise, weights) {
     return acc + w.shares;
   }, 0);
 
-  let allocated = 0;
+  let allocated = 0n;
+  const totalBig = BigInt(totalPaise);
+  const weightBig = BigInt(totalWeight);
   const result = weights.map((w) => {
-    const exact = Math.floor((totalPaise * w.shares) / totalWeight);
+    const exact = (totalBig * BigInt(w.shares)) / weightBig;
     allocated += exact;
-    return { participantId: w.participantId, sharePaise: exact };
+    return { participantId: w.participantId, sharePaise: Number(exact) };
   });
 
-  const rem = totalPaise - allocated;
+  const rem = Number(totalBig - allocated);
   for (let i = 0; i < rem; i++) {
     result[i % result.length].sharePaise += 1;
   }

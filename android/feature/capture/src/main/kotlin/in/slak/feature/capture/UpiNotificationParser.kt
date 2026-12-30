@@ -1,5 +1,6 @@
 package `in`.slak.feature.capture
 
+import `in`.slak.core.ledger.MoneyCodec
 import `in`.slak.core.ledger.Paise
 
 data class ParsedUpiAlert(
@@ -24,12 +25,7 @@ object UpiNotificationParser {
 
     fun parse(text: String, sourcePackage: String): ParsedUpiAlert? {
         val amountMatch = debitAmountRegex.find(text) ?: return null
-        val cleaned = amountMatch.groupValues[1].replace(",", "")
-        val parts = cleaned.split(".")
-        val rupees = parts[0].toLongOrNull() ?: return null
-        val paise = if (parts.size > 1) parts[1].padEnd(2, '0').take(2).toLongOrNull() ?: return null else 0L
-        val total = rupees * 100L + paise
-        if (total <= 0L) return null
+        val total = MoneyCodec.parseRupeesToPaise(amountMatch.groupValues[1], allowZero = false) ?: return null
 
         val merchant = merchantRegex.find(text)
             ?.groupValues?.getOrNull(1)

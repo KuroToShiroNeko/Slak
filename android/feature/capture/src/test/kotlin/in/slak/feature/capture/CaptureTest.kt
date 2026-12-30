@@ -17,15 +17,18 @@ class CaptureTest {
     }
 
     @Test
-    fun `rejects missing or zero amount`() {
+    fun `rejects missing, zero, negative, or overflow amounts`() {
         assertTrue(ExpenseNlpParser.parse("coffee no amount").isFailure)
         assertTrue(ExpenseNlpParser.parse("0 free").isFailure)
+        assertTrue(ExpenseNlpParser.parse("-500 dinner").isFailure)
+        assertTrue(ExpenseNlpParser.parse("999999999999999999999 coffee").isFailure)
     }
 
     @Test
-    fun `parses UPI debit notification alert`() {
+    fun `parses UPI debit notification alert and handles overflow safely`() {
         val alert = UpiNotificationParser.parse("Paid Rs.180.50 to Chai Point via UPI", "com.phonepe.app")
         assertEquals(18_050L, alert?.amount?.value)
         assertEquals("Chai Point", alert?.merchant)
+        assertEquals(null, UpiNotificationParser.parse("Paid Rs.99999999999999999999 to Test", "com.phonepe.app"))
     }
 }

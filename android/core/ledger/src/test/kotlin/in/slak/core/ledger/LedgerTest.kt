@@ -2,6 +2,7 @@ package `in`.slak.core.ledger
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -66,5 +67,22 @@ class LedgerTest {
         assertTrue(NotificationDeduplicator.isDuplicate(existing, AlertFingerprint(18_000L, 1_060L)))
         assertFalse(NotificationDeduplicator.isDuplicate(existing, AlertFingerprint(18_000L, 1_061L)))
         assertFalse(NotificationDeduplicator.isDuplicate(existing, AlertFingerprint(18_500L, 1_010L)))
+    }
+
+    @Test
+    fun `MoneyCodec parses decimals without IEEE-754 drift and rejects invalid input`() {
+        assertEquals(1999L, MoneyCodec.parseRupeesToPaise("19.99"))
+        assertEquals(1015L, MoneyCodec.parseRupeesToPaise("10.15"))
+        assertEquals(125_050L, MoneyCodec.parseRupeesToPaise("₹1,250.50"))
+        assertEquals(0L, MoneyCodec.parseRupeesToPaise("0", allowZero = true))
+        assertNull(MoneyCodec.parseRupeesToPaise("0", allowZero = false))
+        assertNull(MoneyCodec.parseRupeesToPaise("-100"))
+        assertNull(MoneyCodec.parseRupeesToPaise("10.123"))
+        assertNull(MoneyCodec.parseRupeesToPaise("99999999999999999999"))
+        assertEquals("50000.50", MoneyCodec.paiseToPlainInput(5_000_050L))
+        assertEquals("500", MoneyCodec.paiseToPlainInput(50_000L))
+        assertEquals("₹1,23,456.78", MoneyCodec.formatInr(12_345_678L))
+        assertEquals("−₹1,200", MoneyCodec.formatInr(-120_000L))
+        assertEquals("+₹300.50", MoneyCodec.formatInr(30_050L, showPlus = true))
     }
 }

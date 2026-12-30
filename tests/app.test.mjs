@@ -28,6 +28,7 @@ describe('app:parser — NLP quick expense parsing', () => {
     assert.equal(parseExpenseInput('').ok, false);
     assert.equal(parseExpenseInput('coffee with no amount').ok, false);
     assert.equal(parseExpenseInput('0 free').ok, false);
+    assert.equal(parseExpenseInput('-500 dinner').ok, false);
   });
 
   it('formats INR and computes initials cleanly', () => {
@@ -64,16 +65,17 @@ describe('app:parser — NLP quick expense parsing', () => {
     });
     assert.equal(decodeGuestPayload(expired).expired, true);
     assert.equal(decodeGuestPayload('not-valid-base64!!!'), null);
+    assert.equal(decodeGuestPayload(Buffer.from(JSON.stringify({ v: 1, l: 'Bad', e: 0, b: [] })).toString('base64url')), null);
   });
 });
 
 describe('guest-link:production — zero stock data & CSP hygiene', () => {
-  it('ships strict CSP, no runtime CDNs, no innerHTML, and zero stock sample fixtures', () => {
+  it('ships strict CSP, no runtime CDNs, no Google Fonts, no innerHTML, and zero stock sample fixtures', () => {
     const html = fs.readFileSync('app/index.html', 'utf8');
     const js = fs.readFileSync('app/guest.mjs', 'utf8');
     assert.match(html, /Content-Security-Policy/);
     assert.match(html, /name="referrer"\s+content="no-referrer"/);
-    assert.doesNotMatch(html, /cdn\.tailwindcss\.com|iconify|dicebear|placehold\.co/i);
+    assert.doesNotMatch(html, /cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|iconify|dicebear|placehold\.co/i);
     assert.doesNotMatch(js, /innerHTML|localStorage/);
     assert.doesNotMatch(js, /Swiggy|Uber|Chai Point|Rohan Mehta|Ladakh/i);
     assert.doesNotMatch(html, /Swiggy|Uber|Chai Point|Rohan Mehta|Ladakh/i);

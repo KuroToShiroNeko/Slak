@@ -23,7 +23,8 @@ data class OutboxEvent(
         if (nextRetry > maxRetries) {
             return copy(state = OutboxState.DEAD_LETTER, retryCount = nextRetry)
         }
-        val capMs = min(60_000L, 1_000L shl (nextRetry - 1))
+        val shift = min(nextRetry - 1, 10)
+        val capMs = min(60_000L, 1_000L shl shift)
         val jitterMs = Random.nextLong(0L, capMs + 1L)
         return copy(
             state = OutboxState.QUEUED,

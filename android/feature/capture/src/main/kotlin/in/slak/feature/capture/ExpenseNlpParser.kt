@@ -1,5 +1,6 @@
 package `in`.slak.feature.capture
 
+import `in`.slak.core.ledger.MoneyCodec
 import `in`.slak.core.ledger.Paise
 
 data class AutoRule(val id: String, val keyword: String, val category: String)
@@ -37,16 +38,12 @@ object ExpenseNlpParser {
         }
         val match = amountRegex.find(cleaned)
             ?: return Result.failure(IllegalArgumentException("Include a positive amount (for example 450)."))
-
-        val numeric = match.groupValues[1].replace(",", "")
-        val parts = numeric.split(".")
-        val rupees = parts[0].toLongOrNull()
-            ?: return Result.failure(IllegalArgumentException("Amount is too large."))
-        val paisePart = if (parts.size > 1) parts[1].padEnd(2, '0').take(2).toLongOrNull() ?: 0L else 0L
-        val totalPaise = Math.addExact(Math.multiplyExact(rupees, 100L), paisePart)
-        if (totalPaise <= 0L) {
-            return Result.failure(IllegalArgumentException("Amount must be greater than ₹0."))
+        if (match.range.first > 0 && cleaned[match.range.first - 1] == '-') {
+            return Result.failure(IllegalArgumentException("Enter a positive amount (use Refund to reverse an entry)."))
         }
+
+        val totalPaise = MoneyCodec.parseRupeesToPaise(match.groupValues[1], allowZero = false)
+            ?: return Result.failure(IllegalArgumentException("Enter a valid positive amount (up to 2 decimal places)."))
 
         val afterAmount = cleaned.removeRange(match.range).trim()
         val splitMatch = splitWordRegex.find(afterAmount)

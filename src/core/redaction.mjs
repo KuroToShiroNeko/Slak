@@ -7,16 +7,19 @@ const SENSITIVE_KEYS = new Set([
   'vpa', 'upi', 'upi_id', 'phone', 'mobile', 'email', 'name', 'contact_name',
   'merchant_raw', 'notification_text', 'sms', 'token', 'authorization',
   'cookie', 'secret', 'password', 'key', 'api_key', 'apikey',
+  'pan', 'aadhaar', 'account_number', 'ifsc', 'card_number', 'cvv', 'utr',
 ]);
 
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 const UPI_RE = /\b[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9]{2,32}\b/g;
 const PHONE_RE = /(?:\+?91[\s-]?)?[6-9]\d{9}\b/g;
 const UPI_URI_RE = /upi:\/\/pay\?[^\s"']+/gi;
+const BEARER_RE = /\bbearer\s+[a-zA-Z0-9\-._~+/]+=*/gi;
 
 export function scrubString(value) {
   return String(value)
     .replace(UPI_URI_RE, 'upi://pay?[REDACTED]')
+    .replace(BEARER_RE, 'Bearer [REDACTED]')
     .replace(EMAIL_RE, '[EMAIL_REDACTED]')
     .replace(UPI_RE, '[VPA_REDACTED]')
     .replace(PHONE_RE, '[PHONE_REDACTED]');

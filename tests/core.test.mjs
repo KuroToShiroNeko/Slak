@@ -103,12 +103,19 @@ describe('core:split-graph — paise-exact splits, simplification & UPI URI', ()
     assert.equal(shares.reduce((a, b) => a + b.sharePaise, 0), 10000);
   });
 
-  it('splits by shares and preserves exact total sum', () => {
+  it('splits by shares using BigInt math without overflow and preserves exact total sum', () => {
     const shares = splitBySharesPaise(10001, [
       { participantId: 'a', shares: 1 },
       { participantId: 'b', shares: 2 },
     ]);
     assert.equal(shares.reduce((a, b) => a + b.sharePaise, 0), 10001);
+
+    const bigTotal = 900_000_000_000_000;
+    const bigShares = splitBySharesPaise(bigTotal, [
+      { participantId: 'a', shares: 3 },
+      { participantId: 'b', shares: 7 },
+    ]);
+    assert.equal(bigShares.reduce((a, b) => a + b.sharePaise, 0), bigTotal);
   });
 
   it('simplifies multi-person debts with min-cash-flow invariant', () => {
@@ -181,18 +188,33 @@ describe('observability:redaction — zero PII in structured logs', () => {
       event: 'split.failed',
       email: 'rohan@example.in',
       vpa: 'rohanmehta@okaxis',
+      pan: 'ABCDE1234F',
+      aadhaar: '123456789012',
+      utr: '432198765432',
+      ifsc: 'HDFC0001234',
+      account_number: '50100123456789',
+      card_number: '4111111111111111',
+      cvv: '123',
       nested: {
-        msg: 'Pay rohanmehta@okaxis or call +91 9876543210 via upi://pay?pa=rohanmehta@okaxis&am=300',
+        msg: 'Pay rohanmehta@okaxis or call +91 9876543210 via upi://pay?pa=rohanmehta@okaxis&am=300 Bearer secretToken123',
         phone: '9876543210',
       },
       amountPaise: 30000,
     });
     assert.equal(safe.email, '[REDACTED]');
     assert.equal(safe.vpa, '[REDACTED]');
+    assert.equal(safe.pan, '[REDACTED]');
+    assert.equal(safe.aadhaar, '[REDACTED]');
+    assert.equal(safe.utr, '[REDACTED]');
+    assert.equal(safe.ifsc, '[REDACTED]');
+    assert.equal(safe.account_number, '[REDACTED]');
+    assert.equal(safe.card_number, '[REDACTED]');
+    assert.equal(safe.cvv, '[REDACTED]');
     assert.equal(safe.nested.phone, '[REDACTED]');
     assert.equal(safe.amountPaise, 30000);
     assert.equal(safe.nested.msg.includes('rohanmehta@okaxis'), false);
     assert.equal(safe.nested.msg.includes('9876543210'), false);
+    assert.equal(safe.nested.msg.includes('secretToken123'), false);
     assert.equal(scrubString('contact user@test.in').includes('user@test.in'), false);
   });
 });

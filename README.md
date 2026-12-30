@@ -33,10 +33,10 @@ Split group bills without wrecking your personal budget — built natively in **
 The primary Slak product lives in [`android/`](./android):
 
 - **Zero Stock Data First-Run Onboarding:** Enter your own name, optional UPI handle, monthly income, fixed bills, savings goal, remaining cycle days, and **DPDP 18+ age gate**.
-- **Native SQLite Double-Entry Ledger (`SlakDatabase.kt`):** WAL mode, foreign keys, `Long` paise-only math, `CHECK` constraints, `trg_journal_balance_check` (`SUM(debits) == SUM(credits)`), and `trg_journal_entries_immutable` triggers.
-- **All 5 Compose Material 3 Screens (`SlakScreens.kt`):** `Onboarding`, `Pulse` (Safe-to-Spend hero, Owed/Owe, simplified debts + `upi://pay` + share guest link, expandable `DR`/`CR` journal inspector, immutable compensating refunds, sinking funds), `Split` (Expense/Income/Internal Transfer, live NLP parser, 60s duplicate warning), `Forecast` (category envelopes, IF-THEN auto-rules, Sunday Pulse fresh cycle reset), and `Privacy` (DPDP toggles, opt-in UPI listener shortcut, CSV export, 2-step permanent wipe, `v1.0.0` version label).
-- **KMP-Ready Pure Kotlin Modules + JUnit Tests:** `:core:ledger`, `:core:split-graph`, `:core:budget-engine`, `:feature:capture`, `:feature:trips` (verified passing locally with JDK 17 + Gradle `8.11.1` + Android SDK `35` → **`app-debug.apk` `10.54 MB`**).
-- **Google Play & DPDP Compliance:** Strictly **zero `READ_SMS`**, strictly **zero `READ_CONTACTS`**, `allowBackup="false"`.
+- **Native SQLite Double-Entry Ledger (`SlakDatabase.kt`, DB v2):** WAL mode, foreign keys, `Long` paise-only math, `CHECK` constraints, `schema_migrations`, `trg_journal_balance_check`, full immutability triggers (`no_update` & `no_delete` on posted entries & lines), atomic transactional `wipeAllData()`, and bulk 2-query `loadEntries()` (zero N+1).
+- **All 5 Compose Material 3 Screens (`SlakScreens.kt`):** `Onboarding` (exact `BigDecimal` `MoneyCodec` input parsing), `Pulse` (Safe-to-Spend hero, opt-in pending UPI alert review queue, Owed/Owe, simplified debts + `upi://pay` + share guest link, expandable `DR`/`CR` journal inspector, immutable compensating refunds, sinking funds), `Split` (Expense/Income/Internal Transfer, live NLP parser, 60s duplicate warning), `Forecast` (case-insensitive category envelopes, IF-THEN auto-rules, Sunday Pulse fresh cycle reset), and `Privacy` (DPDP toggles, opt-in UPI listener shortcut, formula-safe CSV export, 2-step permanent wipe, live package version label).
+- **KMP-Ready Pure Kotlin Modules + JUnit Tests:** `:core:ledger`, `:core:split-graph`, `:core:budget-engine`, `:feature:capture`, `:feature:trips` (**`14/14` Kotlin JUnit tests**, **`17/17` Node tests**, `:app:lintDebug` **0 errors** → **`app-debug.apk` `10.45 MB`**, `10,958,534 bytes`).
+- **Google Play & DPDP Compliance:** Strictly **zero `READ_SMS`**, **zero `READ_CONTACTS`**, **zero `INTERNET` permission** (pure offline-first build), `usesCleartextTraffic="false"`, `allowBackup="false"`, and explicit `backup_rules.xml` / `data_extraction_rules.xml`.
 
 ### Installing & Updating the APK via GitHub Releases
 - **Automatic updates on every push/tag:** [`.github/workflows/android-ci.yml`](./.github/workflows/android-ci.yml) runs all 5 Kotlin JUnit test suites, compiles `app-debug.apk`, and publishes **`Slak-latest.apk`** to the rolling `latest` release (plus **`Slak-vX.Y.Z.apk`** for every `v*` git tag).
@@ -51,7 +51,7 @@ The primary Slak product lives in [`android/`](./android):
 
 ## Read-Only Guest UPI Web Link (`app/`)
 
-Per the PRD, friends without Slak shouldn't need an app install to settle up. [`app/`](./app) contains **only** the lightweight, zero-login, read-only Guest Settlement Link viewer (`#guest=...`) deployed to GitHub Pages (`https://kurotoshironeko.github.io/Slak/`). It stores **zero personal budget data**, runs **zero `localStorage`**, uses strict CSP, and links straight to the latest Android APK release.
+Per the PRD, friends without Slak shouldn't need an app install to settle up. [`app/`](./app) contains **only** the lightweight, zero-login, read-only Guest Settlement Link viewer (`#guest=`, **`31.2 KB` built `dist/`**) deployed to GitHub Pages (`https://kurotoshironeko.github.io/Slak/`). It stores **zero personal budget data**, runs **zero `localStorage`**, makes **zero third-party/font network requests**, uses strict CSP, and links straight to the latest Android APK release.
 
 ---
 

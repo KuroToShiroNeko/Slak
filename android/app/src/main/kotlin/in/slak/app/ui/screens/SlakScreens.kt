@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +66,7 @@ import `in`.slak.app.formatPaiseInr
 import `in`.slak.app.ui.theme.SlakColors
 import `in`.slak.core.budget.BudgetStatus
 import `in`.slak.core.ledger.EntryKind
+import `in`.slak.core.ledger.MoneyCodec
 import `in`.slak.core.split.SplitEngine
 import `in`.slak.feature.capture.ExpenseNlpParser
 
@@ -90,13 +97,13 @@ private fun SlakCard(modifier: Modifier = Modifier, content: @Composable () -> U
 @Composable
 fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () -> Unit = {}) {
     val existing = state.profile
-    var name by remember { mutableStateOf(existing?.name.orEmpty()) }
-    var upi by remember { mutableStateOf(existing?.upiHandle.orEmpty()) }
-    var income by remember { mutableStateOf(existing?.let { (it.incomePaise / 100L).toString() }.orEmpty()) }
-    var bills by remember { mutableStateOf(existing?.let { (it.fixedBillsPaise / 100L).toString() }.orEmpty()) }
-    var savings by remember { mutableStateOf(existing?.let { (it.savingsGoalPaise / 100L).toString() }.orEmpty()) }
-    var days by remember { mutableStateOf(existing?.remainingDays?.toString() ?: "30") }
-    var ageOk by remember { mutableStateOf(existing?.age18Verified ?: false) }
+    var name by remember(existing) { mutableStateOf(existing?.name.orEmpty()) }
+    var upi by remember(existing) { mutableStateOf(existing?.upiHandle.orEmpty()) }
+    var income by remember(existing) { mutableStateOf(existing?.let { MoneyCodec.paiseToPlainInput(it.incomePaise) }.orEmpty()) }
+    var bills by remember(existing) { mutableStateOf(existing?.let { MoneyCodec.paiseToPlainInput(it.fixedBillsPaise) }.orEmpty()) }
+    var savings by remember(existing) { mutableStateOf(existing?.let { MoneyCodec.paiseToPlainInput(it.savingsGoalPaise) }.orEmpty()) }
+    var days by remember(existing) { mutableStateOf(existing?.remainingDays?.toString() ?: "30") }
+    var ageOk by remember(existing) { mutableStateOf(existing?.age18Verified ?: false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -107,9 +114,15 @@ fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () ->
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text("FIRST-TIME SETUP", color = SlakColors.AccentLime, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-        Text("Set up your local Slak ledger", color = SlakColors.TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text(
-            "Stored strictly on this device in native SQLite. Zero accounts, zero cloud PII, and zero pre-filled sample data.",
+            "Set up your local Slak ledger",
+            color = SlakColors.TextPrimary,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            "Stored strictly on this device in native SQLite. Zero accounts, zero internet permission, and zero pre-filled sample data.",
             color = SlakColors.TextMuted,
             fontSize = 13.sp,
         )
@@ -118,7 +131,7 @@ fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = { name = it; error = null },
                     label = { Text("Display name") },
                     singleLine = true,
                     colors = slakTextFieldColors(),
@@ -126,7 +139,7 @@ fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () ->
                 )
                 OutlinedTextField(
                     value = upi,
-                    onValueChange = { upi = it },
+                    onValueChange = { upi = it; error = null },
                     label = { Text("UPI handle (optional)") },
                     singleLine = true,
                     colors = slakTextFieldColors(),
@@ -134,7 +147,7 @@ fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () ->
                 )
                 OutlinedTextField(
                     value = income,
-                    onValueChange = { income = it },
+                    onValueChange = { income = it; error = null },
                     label = { Text("Monthly income (₹)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -143,7 +156,7 @@ fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () ->
                 )
                 OutlinedTextField(
                     value = bills,
-                    onValueChange = { bills = it },
+                    onValueChange = { bills = it; error = null },
                     label = { Text("Fixed bills (₹)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -152,7 +165,7 @@ fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () ->
                 )
                 OutlinedTextField(
                     value = savings,
-                    onValueChange = { savings = it },
+                    onValueChange = { savings = it; error = null },
                     label = { Text("Savings goal (₹)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -161,7 +174,7 @@ fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () ->
                 )
                 OutlinedTextField(
                     value = days,
-                    onValueChange = { days = it },
+                    onValueChange = { days = it; error = null },
                     label = { Text("Remaining days in cycle") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -186,16 +199,29 @@ fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () ->
                         fontSize = 12.sp,
                     )
                 }
-                error?.let { Text(it, color = SlakColors.NegativeCoral, fontSize = 12.sp) }
+                error?.let {
+                    Text(
+                        it,
+                        color = SlakColors.NegativeCoral,
+                        fontSize = 12.sp,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
                 Button(
                     onClick = {
-                        val toPaise = { s: String -> ((s.toDoubleOrNull() ?: 0.0) * 100.0).toLong() }
+                        val incomePaise = if (income.isBlank()) 0L else MoneyCodec.parseRupeesToPaise(income, allowZero = true)
+                        val billsPaise = if (bills.isBlank()) 0L else MoneyCodec.parseRupeesToPaise(bills, allowZero = true)
+                        val savingsPaise = if (savings.isBlank()) 0L else MoneyCodec.parseRupeesToPaise(savings, allowZero = true)
+                        if (incomePaise == null || billsPaise == null || savingsPaise == null) {
+                            error = "Enter valid non-negative rupee amounts (max 2 decimal places)."
+                            return@Button
+                        }
                         error = holder.saveOnboarding(
                             name = name,
                             upiHandle = upi,
-                            incomePaise = toPaise(income),
-                            fixedBillsPaise = toPaise(bills),
-                            savingsGoalPaise = toPaise(savings),
+                            incomePaise = incomePaise,
+                            fixedBillsPaise = billsPaise,
+                            savingsGoalPaise = savingsPaise,
                             remainingDays = days.toIntOrNull() ?: 0,
                             age18 = ageOk,
                         )
@@ -216,10 +242,11 @@ fun OnboardingScreen(holder: SlakStateHolder, state: SlakUiState, onSaved: () ->
 fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var showGoalForm by remember { mutableStateOf(false) }
-    var goalName by remember { mutableStateOf("") }
-    var goalTarget by remember { mutableStateOf("") }
-    var expandedId by remember { mutableStateOf<String?>(null) }
+    var showGoalForm by rememberSaveable { mutableStateOf(false) }
+    var goalName by rememberSaveable { mutableStateOf("") }
+    var goalTarget by rememberSaveable { mutableStateOf("") }
+    var goalError by remember { mutableStateOf<String?>(null) }
+    var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -228,7 +255,13 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
         item {
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Pulse", color = SlakColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "Pulse",
+                    color = SlakColors.TextPrimary,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.semantics { heading() },
+                )
                 Text("${state.safeToSpend.effectiveDays}d left", color = SlakColors.TextMuted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
             }
         }
@@ -249,7 +282,7 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                     Text(
                         formatPaiseInr(state.safeToSpend.dailySafe.value),
                         color = if (state.safeToSpend.status == BudgetStatus.OVER_BUDGET) SlakColors.NegativeCoral else SlakColors.AccentLime,
-                        fontSize = 42.sp,
+                        fontSize = 40.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,
                     )
@@ -259,6 +292,39 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                         fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace,
                     )
+                }
+            }
+        }
+
+        // Opt-in Pending UPI Alerts Queue (zero raw text stored)
+        if (state.pendingAlerts.isNotEmpty()) {
+            item {
+                SlakCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("PENDING UPI ALERTS (${state.pendingAlerts.size})", color = SlakColors.AccentLime, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                        state.pendingAlerts.forEach { alert ->
+                            Column(
+                                modifier = Modifier.fillMaxWidth().background(SlakColors.BgCanvas, RoundedCornerShape(14.dp)).padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(alert.merchant, color = SlakColors.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                    Text(formatPaiseInr(alert.amountPaise), color = SlakColors.AccentLime, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        onClick = { holder.approvePendingAlert(alert) },
+                                        colors = ButtonDefaults.buttonColors(containerColor = SlakColors.AccentLime, contentColor = SlakColors.BgCanvas),
+                                        modifier = Modifier.heightIn(min = 48.dp),
+                                    ) { Text("Log entry", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                    TextButton(
+                                        onClick = { holder.dismissPendingAlert(alert.id) },
+                                        modifier = Modifier.heightIn(min = 48.dp),
+                                    ) { Text("Dismiss", color = SlakColors.TextMuted, fontSize = 12.sp) }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -303,7 +369,11 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                                             type = "text/plain"
                                             putExtra(Intent.EXTRA_TEXT, url)
                                         }
-                                        context.startActivity(Intent.createChooser(share, "Share guest link"))
+                                        runCatching { context.startActivity(Intent.createChooser(share, "Share guest link")) }
+                                            .onFailure {
+                                                clipboard.setText(AnnotatedString(url))
+                                                holder.notify("Guest link copied to clipboard.")
+                                            }
                                     }
                                 },
                                 modifier = Modifier.heightIn(min = 48.dp),
@@ -337,6 +407,9 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                                                 }.onSuccess { uri ->
                                                     clipboard.setText(AnnotatedString(uri))
                                                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri))) }
+                                                        .onFailure { holder.notify("Copied UPI pay link to clipboard.") }
+                                                }.onFailure {
+                                                    holder.notify("Check your UPI handle in Profile.")
                                                 }
                                             },
                                             modifier = Modifier.heightIn(min = 48.dp),
@@ -435,18 +508,23 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("SINKING FUNDS", color = SlakColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-                        TextButton(onClick = { showGoalForm = !showGoalForm }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        TextButton(onClick = { showGoalForm = !showGoalForm; goalError = null }, modifier = Modifier.heightIn(min = 48.dp)) {
                             Text(if (showGoalForm) "Cancel" else "New goal", color = SlakColors.AccentLime, fontSize = 12.sp)
                         }
                     }
                     if (showGoalForm) {
-                        OutlinedTextField(value = goalName, onValueChange = { goalName = it }, label = { Text("Goal name") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(value = goalTarget, onValueChange = { goalTarget = it }, label = { Text("Target (₹)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = goalName, onValueChange = { goalName = it; goalError = null }, label = { Text("Goal name") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = goalTarget, onValueChange = { goalTarget = it; goalError = null }, label = { Text("Target (₹)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                        goalError?.let { Text(it, color = SlakColors.NegativeCoral, fontSize = 12.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                         Button(
                             onClick = {
-                                val tgt = ((goalTarget.toDoubleOrNull() ?: 0.0) * 100.0).toLong()
+                                val tgt = MoneyCodec.parseRupeesToPaise(goalTarget, allowZero = false)
+                                if (goalName.isBlank() || tgt == null) {
+                                    goalError = "Enter a goal name and a valid positive target amount."
+                                    return@Button
+                                }
                                 holder.addGoal(goalName, tgt)
-                                goalName = ""; goalTarget = ""; showGoalForm = false
+                                goalName = ""; goalTarget = ""; goalError = null; showGoalForm = false
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = SlakColors.AccentLime, contentColor = SlakColors.BgCanvas),
                             modifier = Modifier.heightIn(min = 48.dp),
@@ -457,6 +535,7 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                     } else {
                         state.goals.forEach { g ->
                             val frac = (g.savedPaise.toFloat() / g.targetPaise.toFloat()).coerceIn(0f, 1f)
+                            val pct = (frac * 100f).toInt()
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
@@ -467,7 +546,16 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
                                         Text("+₹500", color = SlakColors.AccentLime, fontSize = 12.sp)
                                     }
                                 }
-                                LinearProgressIndicator(progress = { frac }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = SlakColors.AccentLime, trackColor = SlakColors.BgCanvas)
+                                LinearProgressIndicator(
+                                    progress = { frac },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(8.dp)
+                                        .clip(CircleShape)
+                                        .semantics { contentDescription = "${g.name} progress $pct percent" },
+                                    color = SlakColors.AccentLime,
+                                    trackColor = SlakColors.BgCanvas,
+                                )
                             }
                         }
                     }
@@ -480,8 +568,8 @@ fun PulseScreen(holder: SlakStateHolder, state: SlakUiState) {
 
 @Composable
 fun SplitScreen(holder: SlakStateHolder, state: SlakUiState) {
-    var input by remember { mutableStateOf("") }
-    var selectedKind by remember { mutableStateOf(EntryKind.EXPENSE) }
+    var input by rememberSaveable { mutableStateOf("") }
+    var selectedKind by rememberSaveable { mutableStateOf(EntryKind.EXPENSE) }
     var error by remember { mutableStateOf<String?>(null) }
     var pendingDupConfirm by remember { mutableStateOf(false) }
 
@@ -491,8 +579,14 @@ fun SplitScreen(holder: SlakStateHolder, state: SlakUiState) {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("Log & split", color = SlakColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("Immutable double-entry posting with integer paise math.", color = SlakColors.TextMuted, fontSize = 12.sp)
+        Text(
+            "Log & split",
+            color = SlakColors.TextPrimary,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text("Immutable double-entry posting with exact integer paise math.", color = SlakColors.TextMuted, fontSize = 12.sp)
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(EntryKind.EXPENSE to "Expense", EntryKind.INCOME to "Income", EntryKind.INTERNAL_TRANSFER to "Transfer").forEach { (k, lbl) ->
@@ -528,25 +622,40 @@ fun SplitScreen(holder: SlakStateHolder, state: SlakUiState) {
                     )
                     if (selectedKind == EntryKind.EXPENSE && parsed.participants.isNotEmpty()) {
                         val selfName = state.profile?.name ?: "You"
-                        val shares = SplitEngine.splitEqual(parsed.amount, listOf(selfName) + parsed.participants)
-                        val mine = shares.first().share.value
-                        val recv = parsed.amount.value - mine
-                        Row(modifier = Modifier.fillMaxWidth().background(SlakColors.BgCanvas, RoundedCornerShape(14.dp)).padding(12.dp)) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Your net spend", color = SlakColors.TextMuted, fontSize = 11.sp)
-                                Text(formatPaiseInr(mine), color = SlakColors.AccentLime, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, fontSize = 18.sp)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text("Receivable (IOU)", color = SlakColors.TextMuted, fontSize = 11.sp)
-                                Text(formatPaiseInr(recv, showPlus = true), color = SlakColors.PositiveEmerald, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, fontSize = 18.sp)
+                        val others = parsed.participants.filterNot { it.equals(selfName, ignoreCase = true) }
+                        if (others.isNotEmpty()) {
+                            val shares = SplitEngine.splitEqual(parsed.amount, listOf(selfName) + others)
+                            val mine = shares.first().share.value
+                            val recv = parsed.amount.value - mine
+                            Row(modifier = Modifier.fillMaxWidth().background(SlakColors.BgCanvas, RoundedCornerShape(14.dp)).padding(12.dp)) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("Your net spend", color = SlakColors.TextMuted, fontSize = 11.sp)
+                                    Text(formatPaiseInr(mine), color = SlakColors.AccentLime, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, fontSize = 18.sp)
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text("Receivable (IOU)", color = SlakColors.TextMuted, fontSize = 11.sp)
+                                    Text(formatPaiseInr(recv, showPlus = true), color = SlakColors.PositiveEmerald, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, fontSize = 18.sp)
+                                }
                             }
                         }
                     }
                 }
                 if (pendingDupConfirm) {
-                    Text("Duplicate amount logged within 60s. Tap again to confirm intentional posting.", color = SlakColors.NegativeCoral, fontSize = 12.sp)
+                    Text(
+                        "Duplicate amount logged within 60s. Tap again to confirm intentional posting.",
+                        color = SlakColors.NegativeCoral,
+                        fontSize = 12.sp,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
-                error?.let { Text(it, color = SlakColors.NegativeCoral, fontSize = 12.sp) }
+                error?.let {
+                    Text(
+                        it,
+                        color = SlakColors.NegativeCoral,
+                        fontSize = 12.sp,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
                 Button(
                     onClick = {
                         val res = holder.postFromNlp(input, selectedKind, forceDuplicate = pendingDupConfirm)
@@ -571,16 +680,24 @@ fun SplitScreen(holder: SlakStateHolder, state: SlakUiState) {
 
 @Composable
 fun ForecastScreen(holder: SlakStateHolder, state: SlakUiState) {
-    var envCat by remember { mutableStateOf("") }
-    var envCap by remember { mutableStateOf("") }
-    var ruleKey by remember { mutableStateOf("") }
-    var ruleCat by remember { mutableStateOf("") }
+    var envCat by rememberSaveable { mutableStateOf("") }
+    var envCap by rememberSaveable { mutableStateOf("") }
+    var envError by remember { mutableStateOf<String?>(null) }
+    var ruleKey by rememberSaveable { mutableStateOf("") }
+    var ruleCat by rememberSaveable { mutableStateOf("") }
+    var ruleError by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Flow forecast", color = SlakColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "Flow forecast",
+            color = SlakColors.TextPrimary,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Surface(modifier = Modifier.weight(1f), shape = RoundedCornerShape(20.dp), color = SlakColors.Surface1) {
                 Column(Modifier.padding(14.dp)) {
@@ -600,23 +717,39 @@ fun ForecastScreen(holder: SlakStateHolder, state: SlakUiState) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("CATEGORY ENVELOPES", color = SlakColors.TextMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                 state.envelopes.forEach { env ->
-                    val spent = state.categoryTotals[env.category] ?: 0L
+                    val spent = state.categoryTotalsLower[env.category.trim().lowercase()] ?: 0L
                     val frac = (spent.toFloat() / env.capPaise.toFloat()).coerceIn(0f, 1f)
                     val over = spent > env.capPaise
+                    val pct = ((spent.toFloat() / env.capPaise.toFloat()) * 100f).toInt()
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("${env.category}: ${formatPaiseInr(spent)} / ${formatPaiseInr(env.capPaise)}", color = if (over) SlakColors.NegativeCoral else SlakColors.TextPrimary, fontSize = 12.sp)
                             TextButton(onClick = { holder.removeEnvelope(env.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Remove", color = SlakColors.TextDim, fontSize = 11.sp) }
                         }
-                        LinearProgressIndicator(progress = { frac }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = if (over) SlakColors.NegativeCoral else SlakColors.PositiveEmerald, trackColor = SlakColors.BgCanvas)
+                        LinearProgressIndicator(
+                            progress = { frac },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(CircleShape)
+                                .semantics { contentDescription = "${env.category} spent $pct percent of envelope" },
+                            color = if (over) SlakColors.NegativeCoral else SlakColors.PositiveEmerald,
+                            trackColor = SlakColors.BgCanvas,
+                        )
                     }
                 }
-                OutlinedTextField(value = envCat, onValueChange = { envCat = it }, label = { Text("Category") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = envCap, onValueChange = { envCap = it }, label = { Text("Monthly cap (₹)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = envCat, onValueChange = { envCat = it; envError = null }, label = { Text("Category") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = envCap, onValueChange = { envCap = it; envError = null }, label = { Text("Monthly cap (₹)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                envError?.let { Text(it, color = SlakColors.NegativeCoral, fontSize = 12.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                 OutlinedButton(
                     onClick = {
-                        holder.addEnvelope(envCat, ((envCap.toDoubleOrNull() ?: 0.0) * 100.0).toLong())
-                        envCat = ""; envCap = ""
+                        val cap = MoneyCodec.parseRupeesToPaise(envCap, allowZero = false)
+                        if (envCat.isBlank() || cap == null) {
+                            envError = "Enter a category name and a positive cap amount."
+                            return@OutlinedButton
+                        }
+                        holder.addEnvelope(envCat, cap)
+                        envCat = ""; envCap = ""; envError = null
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text("Save envelope", color = SlakColors.AccentLime) }
@@ -632,9 +765,20 @@ fun ForecastScreen(holder: SlakStateHolder, state: SlakUiState) {
                         TextButton(onClick = { holder.removeRule(r.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Remove", color = SlakColors.TextDim, fontSize = 11.sp) }
                     }
                 }
-                OutlinedTextField(value = ruleKey, onValueChange = { ruleKey = it }, label = { Text("Keyword") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = ruleCat, onValueChange = { ruleCat = it }, label = { Text("Target category") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
-                OutlinedButton(onClick = { holder.addRule(ruleKey, ruleCat); ruleKey = ""; ruleCat = "" }, modifier = Modifier.heightIn(min = 48.dp)) {
+                OutlinedTextField(value = ruleKey, onValueChange = { ruleKey = it; ruleError = null }, label = { Text("Keyword") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = ruleCat, onValueChange = { ruleCat = it; ruleError = null }, label = { Text("Target category") }, singleLine = true, colors = slakTextFieldColors(), modifier = Modifier.fillMaxWidth())
+                ruleError?.let { Text(it, color = SlakColors.NegativeCoral, fontSize = 12.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                OutlinedButton(
+                    onClick = {
+                        if (ruleKey.isBlank() || ruleCat.isBlank()) {
+                            ruleError = "Enter both a keyword and a target category."
+                            return@OutlinedButton
+                        }
+                        holder.addRule(ruleKey, ruleCat)
+                        ruleKey = ""; ruleCat = ""; ruleError = null
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
                     Text("Save rule", color = SlakColors.AccentLime)
                 }
             }
@@ -655,15 +799,25 @@ fun ForecastScreen(holder: SlakStateHolder, state: SlakUiState) {
 @Composable
 fun PrivacyScreen(holder: SlakStateHolder, state: SlakUiState, onEditBudget: () -> Unit) {
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     var armedDelete by remember { mutableStateOf(false) }
     val name = state.profile?.name ?: "Local User"
     val initials = name.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifEmpty { "SL" }
+    val versionName = remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0" }.getOrDefault("1.0.0")
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Profile & privacy", color = SlakColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "Profile & privacy",
+            color = SlakColors.TextPrimary,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
         SlakCard {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -692,13 +846,16 @@ fun PrivacyScreen(holder: SlakStateHolder, state: SlakUiState, onEditBudget: () 
                     Switch(checked = state.profile?.dedupEnabled ?: true, onCheckedChange = { holder.toggleDedup(it) })
                 }
                 OutlinedButton(
-                    onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+                    onClick = {
+                        runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                            .onFailure { holder.notify("Open Android Settings → Notification access.") }
+                    },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text("Manage opt-in UPI listener", color = SlakColors.TextPrimary)
                 }
-                Text("Zero READ_SMS · Zero READ_CONTACTS · Zero cloud PII", color = SlakColors.PositiveEmerald, fontSize = 12.sp)
-                Text("Slak Android v1.0.0", color = SlakColors.TextDim, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                Text("Zero READ_SMS · Zero READ_CONTACTS · Zero INTERNET", color = SlakColors.PositiveEmerald, fontSize = 12.sp)
+                Text("Slak Android v$versionName", color = SlakColors.TextDim, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
             }
         }
 
@@ -711,7 +868,11 @@ fun PrivacyScreen(holder: SlakStateHolder, state: SlakUiState, onEditBudget: () 
                             type = "text/csv"
                             putExtra(Intent.EXTRA_TEXT, csv)
                         }
-                        context.startActivity(Intent.createChooser(send, "Export Slak CSV"))
+                        runCatching { context.startActivity(Intent.createChooser(send, "Export Slak CSV")) }
+                            .onFailure {
+                                clipboard.setText(AnnotatedString(csv))
+                                holder.notify("CSV copied to clipboard.")
+                            }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
@@ -729,7 +890,7 @@ fun PrivacyScreen(holder: SlakStateHolder, state: SlakUiState, onEditBudget: () 
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0x28FF7A7A), contentColor = SlakColors.NegativeCoral),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
-                    Text(if (armedDelete) "Tap again to confirm permanent wipe" else "Delete local ledger & keys", fontWeight = FontWeight.SemiBold)
+                    Text(if (armedDelete) "Tap again to confirm permanent wipe" else "Delete local ledger", fontWeight = FontWeight.SemiBold)
                 }
             }
         }

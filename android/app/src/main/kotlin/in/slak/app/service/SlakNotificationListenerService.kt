@@ -3,20 +3,17 @@ package `in`.slak.app.service
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import `in`.slak.app.data.PendingUpiAlertRecord
+import `in`.slak.app.data.SlakDatabase
 import `in`.slak.feature.capture.UpiNotificationParser
-
-data class PendingUpiEvent(
-    val amountPaise: Long,
-    val merchant: String,
-    val sourcePackage: String,
-    val epochSeconds: Long,
-)
+import java.util.UUID
+import java.util.concurrent.Executors
 
 object PendingAlertBus {
     @Volatile
-    private var listener: ((PendingUpiEvent) -> Unit)? = null
+    private var listener: (() -> Unit)? = null
 
-    fun register(handler: (PendingUpiEvent) -> Unit) {
+    fun register(handler: () -> Unit) {
         listener = handler
     }
 
@@ -24,14 +21,17 @@ object PendingAlertBus {
         listener = null
     }
 
-    fun emit(event: PendingUpiEvent) {
-        listener?.invoke(event)
+    fun notifyNewAlert() {
+        listener?.invoke()
     }
 }
 
 /**
  * Opt-in on-device UPI notification listener.
- * Strictly ZERO READ_SMS permission and zero raw text persistence/upload.
+ * - Strictly ZERO READ_SMS permission.
+ * - Strictly ZERO raw notification text persistence or upload.
+ * - Durably queues parsed (amount, merchant, package, epochSeconds) into local SQLite
+ *   on a background single-thread executor so alerts survive app kills.
  */
 class SlakNotificationListenerService : NotificationListenerService() {
     private val allowedPackages = setOf(
@@ -41,6 +41,21 @@ class SlakNotificationListenerService : NotificationListenerService() {
         "in.org.npci.upiapp",
         "com.dreamplug.androidapp",
     )
+
+    private val ioExecutor = Executors.newSingleThreadExecutor()
+    private var db: SlakDatabase? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        db = SlakDatabase(applicationContext)
+    }
+
+    override fun onDestroy() {
+        ioExecutor.shutdown()
+        db?.close()
+        db = null
+        super.onDestroy()
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         val notification = sbn?.notification ?: return
@@ -54,13 +69,20 @@ class SlakNotificationListenerService : NotificationListenerService() {
         if (combined.isEmpty()) return
 
         val parsed = UpiNotificationParser.parse(combined, pkg) ?: return
-        PendingAlertBus.emit(
-            PendingUpiEvent(
-                amountPaise = parsed.amount.value,
-                merchant = parsed.merchant,
-                sourcePackage = parsed.sourcePackage,
-                epochSeconds = sbn.postTime / 1000L,
-            )
+        val record = PendingUpiAlertRecord(
+            id = "upi_${UUID.randomUUID()}",
+            amountPaise = parsed.amount.value,
+            merchant = parsed.merchant,
+            sourcePackage = parsed.sourcePackage,
+            epochSeconds = (sbn.postTime / 1000L).coerceAtLeast(1L),
         )
+
+        val database = db ?: return
+        ioExecutor.execute {
+            runCatching {
+                database.insertPendingAlert(record)
+                PendingAlertBus.notifyNewAlert()
+            }
+        }
     }
 }
